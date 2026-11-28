@@ -270,6 +270,14 @@ describe("Professions", function()
 		assert.is_true(professions:hear("Cole Slaw", alchemy(950)))
 	end)
 
+	it("still takes second-hand professions of a character spelled as a forgotten one but for accents", function()
+		seeLists(professions, scope, {}, { "Hugh Jass", "Hügh Jass" })
+		memory:forget("Hugh Jass")
+		local profession = alchemy(950)
+		profession.name = "Hügh Jass"
+		assert.is_true(professions:hear("Cole Slaw", profession))
+	end)
+
 	it("lets a forgotten character's first-hand profession through, and keeps it", function()
 		memory:forget("Hugh Jass")
 		assert.is_true(professions:hear("Hugh Jass", alchemy(950)))
