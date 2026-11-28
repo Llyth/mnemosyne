@@ -31,6 +31,7 @@ local NICKNAME_PROBLEM = {
 	escape = L.NICKNAME_ESCAPE,
 	control = L.NICKNAME_CONTROL,
 	encoding = L.NICKNAME_ENCODING,
+	ascii = L.NICKNAME_ASCII,
 }
 
 local commands = {}

@@ -303,7 +303,7 @@ describe("Sync", function()
 	it("sends many identities in batches that each fit a chunked message", function()
 		now = 99999999999999 -- the longest revisions
 		for i = 1, 100 do
-			memory:hear("Anna Conda" .. letters(i), { nickname = string.rep("é", 32), revision = 99999999999999 })
+			memory:hear("Anna Conda" .. letters(i), { nickname = string.rep("a", 32), revision = 99999999999999 })
 		end
 		local outgoing = sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
 		local count = 0

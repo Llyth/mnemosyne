@@ -38,8 +38,8 @@ describe("Protocol", function()
 			assert.equal("2:N:1731500001", Protocol.write(message))
 		end)
 
-		it("keeps a nickname as typed, accents, other alphabets and separators included", function()
-			for _, nickname in ipairs({ "Éloïse", "トニー", "Tony: the tank", " Tony ", "😀" }) do
+		it("keeps a nickname as typed, punctuation and separators included", function()
+			for _, nickname in ipairs({ "Tony: the tank", " Tony ", "~T0ny!", "<3" }) do
 				local message = { kind = "announcement", nickname = nickname, revision = 7 }
 				assert.same(message, roundTrip(message))
 			end
@@ -193,6 +193,13 @@ describe("Protocol", function()
 			assertDropped("2:A:5:" .. string.rep("é", 33), "nickname")
 		end)
 
+		it("drops a nickname with a character past ASCII, as an older peer still sends", function()
+			for _, nickname in ipairs({ "Zoé", "Дмитрий", "토니", "\208\144nna" }) do
+				assertDropped("2:A:5:" .. nickname, "nickname")
+				assertDropped("2:R:5:" .. nickname, "nickname")
+			end
+		end)
+
 		it("drops an empty nickname", function()
 			assertDropped("2:A:5:", "nickname")
 		end)
@@ -211,21 +218,30 @@ describe("Protocol", function()
 	end)
 
 	describe("checks a nickname", function()
-		it("accepts 32 characters, counted as characters and not bytes", function()
-			assert.is_true(Protocol.checkNickname(string.rep("é", 32)))
-			assert.is_true(Protocol.checkNickname(string.rep("😀", 32)))
+		it("accepts 32 characters of printable ASCII", function()
+			assert.is_true(Protocol.checkNickname(string.rep("a", 32)))
+			assert.is_true(Protocol.checkNickname(" !\"#$%&'()*+,-./0123456789:;<=>?"))
+			assert.is_true(Protocol.checkNickname("@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_"))
+			assert.is_true(Protocol.checkNickname("`abcdefghijklmnopqrstuvwxyz{}~"))
 		end)
 
-		it("accepts the letters of every alphabet", function()
-			for _, nickname in ipairs({ "Zoë", "Élodie", "Дмитрий", "토니", "東京", "e\204\129" }) do
-				assert.is_true(Protocol.checkNickname(nickname))
-			end
-		end)
-
-		it("accepts the spaces that show, which have a width", function()
-			-- No-break, en quad, hair and ideographic spaces.
-			for _, space in ipairs({ "\194\160", "\226\128\128", "\226\128\138", "\227\128\128" }) do
-				assert.is_true(Protocol.checkNickname("To" .. space .. "ny"))
+		it("refuses any character past ASCII: letters of other alphabets, accents, emoji, wide spaces", function()
+			local nicknames = {
+				"Zoë",
+				"Élodie",
+				"Дмитрий",
+				"토니",
+				"東京",
+				"e\204\129", -- e and a combining acute accent
+				"Jo\226\157\164", -- a heart
+				"\208\144nna", -- a Cyrillic A, which looks like a Latin one
+				"To\194\160ny", -- a no-break space
+				"To\227\128\128ny", -- an ideographic space
+			}
+			for _, nickname in ipairs(nicknames) do
+				local ok, why = Protocol.checkNickname(nickname)
+				assert.is_false(ok)
+				assert.equal("ascii", why)
 			end
 		end)
 
@@ -329,7 +345,7 @@ describe("Protocol for syncs", function()
 				identities = {
 					{ name = "Hugh Jass", nickname = "Tony: the tank", revision = 900 },
 					{ name = "Anna Conda", revision = 901 },
-					{ name = "Élise Bérénice", nickname = "Zoé", revision = 902 },
+					{ name = "Élise Bérénice", nickname = "Zoe", revision = 902 },
 				},
 			}
 			assert.same(message, roundTripSplit(message))
@@ -521,6 +537,15 @@ describe("Protocol for syncs", function()
 			assertDropped("2:I:900:Hugh Jass:", "nickname")
 			assertDropped("2:I:900:Hugh Jass:|cffff0000Tony|r", "nickname")
 			assertDropped("2:I:900:Hugh Jass:" .. string.rep("a", 33), "nickname")
+			assertDropped("2:I:900:Hugh Jass:Zoé", "nickname")
+		end)
+
+		it("keeps an accented full name with an ASCII nickname, and drops it with an accented one", function()
+			assert.same(
+				{ kind = "identities", identities = { { name = "Zoé Smith", nickname = "Zoe", revision = 900 } } },
+				Protocol.read("2:I:900:Zoé Smith:Zoe")
+			)
+			assertDropped("2:I:900:Zoé Smith:Zoé", "nickname")
 		end)
 
 		it("drops the end of a sync with anything after it", function()
@@ -781,6 +806,7 @@ describe("Protocol for news", function()
 			["2:P:1:Foo /quit:x"] = "malformed",
 			["2:P:900:Hugh Jass:"] = "nickname",
 			["2:P:900:Hugh Jass:|cffff0000Tony|r"] = "nickname",
+			["2:P:900:Hugh Jass:Zoé"] = "nickname",
 			["2:P:900:Hugh Jass:Tony\n901:Anna Conda"] = "nickname",
 			["2:P:G:Player-1-00000001"] = "malformed",
 		}) do

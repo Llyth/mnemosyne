@@ -237,11 +237,16 @@ local function checkText(text, maxCharacters)
 	return true
 end
 
--- Checks a nickname against the rules: 1 to 32 UTF-8 characters, no '|', no
--- control character. Returns true, or false and why: "empty", "long",
--- "escape", "control" or "encoding".
+-- Checks a nickname against the rules: 1 to 32 printable ASCII characters but
+-- '|'. Nothing past ASCII: no look-alike letters, combining marks or invisible
+-- text from a peer (decision 0001). Returns true, or false and why: "empty",
+-- "long", "escape", "control", "encoding" or "ascii".
 function Protocol.checkNickname(nickname)
-	return checkText(nickname, Protocol.MAX_NICKNAME_CHARACTERS)
+	local ok, reason = checkText(nickname, Protocol.MAX_NICKNAME_CHARACTERS)
+	if ok and nickname:find("[\128-\255]") then
+		return false, "ascii"
+	end
+	return ok, reason
 end
 
 -- Whether a peer's text is a full name: two words of letters joined by one

@@ -20,7 +20,8 @@ WoW Forever's own guild professions view no longer does.
 > window since 1.3.0; since 1.5.0, the **Progress** tab: who has the
 > attunements, entrance keys and summoning items. Nameplates and unit frames come later; the
 > plan is in [docs/decisions/](docs/decisions/) and the words in
-> [CONTEXT.md](CONTEXT.md).
+> [CONTEXT.md](CONTEXT.md). Not released yet: nicknames in plain Latin letters
+> only (see [How it works](#how-it-works)); 1.6.0 still takes any alphabet.
 
 ## Contents
 
@@ -38,13 +39,16 @@ seconds after you enter the world, never in combat, during a loading screen or
 in an instance. You can register it with your nickname, keep it anonymous, or
 ask to be asked again at your next login on it. The nickname is filled in from
 your other registered characters, or else from what other players say about this
-one, and nothing is registered until you click Register. A nickname cannot hold
-invisible characters, except that the invisible mark a phone adds to some emoji
-(as in ❤️) is dropped for you. If an older version registered a nickname with
-other invisible characters, Mnemosyne asks again on that character. Another
-player's nickname an older version saved with invisible characters (the emoji
-mark included) is no longer shown or passed on, until that player updates
-Mnemosyne too. Only a
+one, and nothing is registered until you click Register. A nickname is 1 to 32
+characters, all plain ASCII: Latin letters without accents, digits, spaces and
+punctuation, but not `|`. No accents, other alphabets (Cyrillic, Korean,
+Chinese...) or emoji: a nickname comes from other players, and those
+characters can hide a look-alike or invisible text. If a character of yours was
+registered with any other character, Mnemosyne asks it again for a nickname
+after the update, saying why. It stops sending the old one, which players who
+run an older version keep showing until you choose a new one. Another player's
+nickname an older version saved with such characters is no longer shown or
+passed on, until that player updates Mnemosyne and chooses a new one. Only a
 character's own player can register it, and Mnemosyne never links an anonymous
 character to your other characters in what it shows or shares (see
 [Privacy](#privacy) for what a player who records syncs could still guess).

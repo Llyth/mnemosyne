@@ -13,6 +13,8 @@ ns.L = {
 	NICKNAME_ESCAPE = "A nickname cannot contain ||.",
 	NICKNAME_CONTROL = "A nickname cannot contain control characters.",
 	NICKNAME_ENCODING = "This nickname has characters Mnemosyne cannot read.",
+	-- Also heads the registration prompt when a saved nickname breaks this rule.
+	NICKNAME_ASCII = "A nickname may now use only Latin letters without accents, digits, spaces and punctuation.",
 	HELP = "Commands:",
 	HELP_REGISTER = "/mnemosyne register <nickname>: register the character you are playing",
 	HELP_UNREGISTER = "/mnemosyne unregister: withdraw its registration; players who have Mnemosyne forget it",

@@ -61,18 +61,44 @@ describe("Self", function()
 	end)
 
 	it("registers a nickname without the emoji variation selectors, which show nothing", function()
-		-- U+2764 U+FE0F, the red heart as phones type it, and U+FE0E.
-		assert.is_true(characters:register("Hugh Jass", "Jo\226\157\164\239\184\143"))
-		assert.equal("Jo\226\157\164", characters:registration("Hugh Jass").nickname)
-		assert.is_true(characters:register("Anna Conda", "Ann\226\157\164\239\184\142"))
-		assert.equal("Ann\226\157\164", characters:registration("Anna Conda").nickname)
+		-- U+FE0F, as a phone types it after a character, and U+FE0E.
+		assert.is_true(characters:register("Hugh Jass", "Jo\239\184\143"))
+		assert.equal("Jo", characters:registration("Hugh Jass").nickname)
+		assert.is_true(characters:register("Anna Conda", "Ann\239\184\142"))
+		assert.equal("Ann", characters:registration("Anna Conda").nickname)
+	end)
+
+	it("refuses a nickname past ASCII, and says why", function()
+		for _, nickname in ipairs({ "Zoé", "Дмитрий", "Jo\226\157\164\239\184\143" }) do
+			assert.same({ false, "ascii" }, { characters:register("Hugh Jass", nickname) })
+		end
+		assert.is_nil(characters:registration("Hugh Jass"))
 	end)
 
 	describe("a saved nickname the rules now refuse", function()
 		it("is repaired at load when removing its emoji variation selectors is enough, with a new revision", function()
-			saved["Hugh Jass"] = { nickname = "Jo\226\157\164\239\184\143", revision = 500 }
+			saved["Hugh Jass"] = { nickname = "Jo\239\184\143", revision = 500 }
 			characters = Self.new(saved, clock, settings)
-			assert.same({ nickname = "Jo\226\157\164", revision = 1000 }, characters:registration("Hugh Jass"))
+			assert.same({ nickname = "Jo", revision = 1000 }, characters:registration("Hugh Jass"))
+		end)
+
+		it("asks again for a nickname past ASCII, saying why, until its player answers", function()
+			saved["Hugh Jass"] = { nickname = "Zoé", revision = 500 }
+			characters = Self.new(saved, clock, settings)
+			assert.equal("notAsked", characters:state("Hugh Jass"))
+			assert.is_nil(characters:message("Hugh Jass", "announce"))
+			assert.same({ refused = "ascii" }, characters:prompt("Hugh Jass"))
+			-- Asked later: the next login asks again, still saying why.
+			assert.same({ refused = "ascii" }, Self.new(saved, clock, settings):prompt("Hugh Jass"))
+			assert.is_true(characters:register("Hugh Jass", "Zoe"))
+			assert.is_nil(characters:prompt("Hugh Jass"))
+		end)
+
+		it("pre-fills the latest of the player's other nicknames when asking again", function()
+			saved["Hugh Jass"] = { nickname = "Zoé", revision = 500 }
+			saved["Anna Conda"] = { nickname = "Zoe", revision = 600 }
+			characters = Self.new(saved, clock, settings)
+			assert.same({ nickname = "Zoe", refused = "ascii" }, characters:prompt("Hugh Jass"))
 		end)
 
 		it("sends the character back to being asked at load otherwise, keeping its professions", function()
@@ -81,7 +107,7 @@ describe("Self", function()
 			characters = Self.new(saved, clock, settings)
 			assert.equal("notAsked", characters:state("Hugh Jass"))
 			assert.is_nil(characters:message("Hugh Jass", "answer"))
-			assert.same({}, characters:prompt("Hugh Jass"))
+			assert.same({ refused = "control" }, characters:prompt("Hugh Jass"))
 			assert.equal(professions, saved["Hugh Jass"].professions)
 		end)
 

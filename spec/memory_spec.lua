@@ -100,6 +100,29 @@ describe("Memory", function()
 		assert.equal(reloaded:digest(), memory:digest())
 	end)
 
+	it(
+		"lets go at load a second-hand identity whose nickname is past ASCII, with its counts and queues right",
+		function()
+			memory:hear("Hugh Jass", { nickname = "Tony", revision = 900, source = "Barb Dwyer" })
+			memory:hear("Anna Conda", { nickname = "Ann", revision = 900 })
+			saved.identities["Zoé Smith"] = {
+				nickname = "Zoé",
+				revision = 900,
+				firstHand = false,
+				source = "Barb Dwyer",
+				heard = 1000,
+			}
+			local reloaded = Memory.new(saved, clock)
+			assert.is_nil(saved.identities["Zoé Smith"])
+			assert.is_nil(reloaded:recall("Zoé Smith"))
+			assert.equal(2, reloaded:count())
+			assert.equal(1, reloaded:count(true))
+			assert.equal(1, reloaded.secondHand)
+			assert.is_nil(reloaded.queued["Zoé Smith"])
+			assert.equal(reloaded:digest(), memory:digest())
+		end
+	)
+
 	it("knows a character it heard of, registered or not", function()
 		assert.is_false(memory:knows("Hugh Jass"))
 		memory:hear("Hugh Jass", { nickname = "Tony", revision = 900 })

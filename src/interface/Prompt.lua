@@ -98,7 +98,9 @@ local function try()
 	end
 	local hint = recipeHint(name, true)
 	local dialogInfo = StaticPopupDialogs[DIALOG]
-	dialogInfo.text = (offer.fromPeers and L.PROMPT_FROM_PEERS or L.PROMPT) .. (hint and "\n\n" .. hint or "")
+	-- A saved nickname the rules now refuse: the prompt says why it asks again.
+	local why = offer.refused == "ascii" and L.NICKNAME_ASCII .. "\n\n" or ""
+	dialogInfo.text = why .. (offer.fromPeers and L.PROMPT_FROM_PEERS or L.PROMPT) .. (hint and "\n\n" .. hint or "")
 	if StaticPopup_Show(DIALOG, name, offer.nickname, offer) then
 		asked = true
 		if hint then

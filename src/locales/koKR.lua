@@ -20,6 +20,8 @@ L.NICKNAME_LONG = "별명은 최대 32자까지 가능합니다."
 L.NICKNAME_ESCAPE = "별명에는 ||를 사용할 수 없습니다."
 L.NICKNAME_CONTROL = "별명에는 제어 문자를 사용할 수 없습니다."
 L.NICKNAME_ENCODING = "이 별명에는 Mnemosyne가 읽을 수 없는 문자가 있습니다."
+L.NICKNAME_ASCII =
+	"이제 별명에는 악센트 없는 라틴 문자, 숫자, 공백, 문장 부호만 쓸 수 있습니다."
 L.HELP = "명령어:"
 L.HELP_REGISTER = "/mnemosyne register <별명>: 플레이 중인 캐릭터 등록"
 L.HELP_UNREGISTER =

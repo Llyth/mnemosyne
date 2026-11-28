@@ -13,7 +13,7 @@ A WoW Forever character, named with a first name and a last name, often a word p
 _Avoid_: toon, avatar, alt (for a character in general)
 
 **Nickname**:
-The name a player is really known by in their community, as the player types it: free text, self-declared, never verified, tied to no other service, and neither unique nor owned (two players can both be Tony).
+The name a player is really known by in their community, as the player types it: free text, self-declared, never verified, tied to no other service, and neither unique nor owned (two players can both be Tony). 1 to 32 printable ASCII characters but `|` (decision 0001).
 _Avoid_: Discord nickname, username, handle, tag, battle tag
 
 **Registration**:

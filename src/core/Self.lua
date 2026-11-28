@@ -33,6 +33,7 @@ local function change(self, name, nickname, anonymous)
 	character.revision = nextRevision(self, character.revision)
 	character.nickname = nickname
 	character.anonymous = anonymous
+	character.refused = nil
 end
 
 -- A nickname as the player typed it, tidied: without the emoji variation
@@ -54,16 +55,19 @@ end
 -- A saved nickname the rules now refuse (an older version took it) would stop
 -- reaching updated peers, silently: it is tidied as a typed one is, with a new
 -- revision so peers hear it, or else the character goes back to not asked, so
--- its player sees the registration prompt again.
+-- its player sees the registration prompt again, told why (refused: the reason
+-- Protocol.checkNickname gave, kept until the player answers). Its old
+-- nickname is no longer sent: updated peers would drop it.
 function Self.new(saved, clock, settings)
 	local self = setmetatable({ characters = saved, clock = clock, settings = settings }, Self)
 	for name, character in pairs(saved) do
 		if character.nickname and not ns.Protocol.checkNickname(character.nickname) then
 			local nickname = tidy(character.nickname)
-			if ns.Protocol.checkNickname(nickname) then
+			local ok, reason = ns.Protocol.checkNickname(nickname)
+			if ok then
 				change(self, name, nickname)
 			else
-				character.nickname, character.revision = nil, nil
+				character.nickname, character.revision, character.refused = nil, nil, reason
 			end
 		end
 	end
@@ -252,7 +256,8 @@ end
 -- the nickname of the player's latest registered character, or else what peers
 -- say about this one (heard: Memory's identity for it, if any, flagged
 -- fromPeers). The pre-fill is only an offer: nothing changes until the player
--- registers.
+-- registers. refused: why the rules now refuse the character's saved nickname
+-- (Self.new), when it is asked again for that.
 function Self:prompt(name, heard)
 	if self:state(name) ~= "notAsked" then
 		return nil
@@ -263,12 +268,13 @@ function Self:prompt(name, heard)
 			latest = character
 		end
 	end
+	local refused = self.characters[name] and self.characters[name].refused
 	if latest then
-		return { nickname = latest.nickname }
+		return { nickname = latest.nickname, refused = refused }
 	elseif heard and heard.nickname then
-		return { nickname = heard.nickname, fromPeers = true }
+		return { nickname = heard.nickname, fromPeers = true, refused = refused }
 	end
-	return {}
+	return { refused = refused }
 end
 
 local function copy(list)
