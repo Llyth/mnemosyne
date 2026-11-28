@@ -1,4 +1,5 @@
 local Protocol = require("spec.helpers.addon")("Protocol").Protocol
+local letters = require("spec.helpers.letters")
 
 local function roundTrip(message)
 	return Protocol.read(Protocol.write(message))
@@ -382,7 +383,7 @@ describe("Protocol for syncs", function()
 			local identities = {}
 			for i = 1, Protocol.MAX_LINES do
 				identities[i] =
-					{ name = "Peer" .. i .. " Last", revision = 1, guid = "Player-1-00000001", vouched = true }
+					{ name = "Peer" .. letters(i) .. " Last", revision = 1, guid = "Player-1-00000001", vouched = true }
 			end
 			assert.equal(5, #Protocol.batch(identities)[1]) -- 3 lines each: 5 fit in 16
 		end)
@@ -427,7 +428,7 @@ describe("Protocol for syncs", function()
 		it("drops identities that hold more than a batch, so one message never costs more than 16", function()
 			local lines = {}
 			for i = 1, Protocol.MAX_LINES + 1 do
-				lines[i] = "1:Peer" .. i .. " Last"
+				lines[i] = "1:Peer" .. letters(i) .. " Last"
 			end
 			assertDropped("2:I:" .. table.concat(lines, "\n"), "oversized")
 			lines[#lines] = nil
@@ -437,7 +438,7 @@ describe("Protocol for syncs", function()
 		it("counts a GUID's line toward the 16 lines of a batch", function()
 			local lines = {}
 			for i = 1, Protocol.MAX_LINES / 2 do
-				lines[#lines + 1] = "1:Peer" .. i .. " Last"
+				lines[#lines + 1] = "1:Peer" .. letters(i) .. " Last"
 				lines[#lines + 1] = "G:Player-1-0000000" .. i
 			end
 			assert.equal(Protocol.MAX_LINES / 2, #readSplit("2:I:" .. table.concat(lines, "\n")).identities)
@@ -497,13 +498,18 @@ describe("Protocol for syncs", function()
 				"Hugh \255Jass",
 				"Hugh " .. string.rep("a", 60),
 				"Hugh\227\133\164 Jass", -- a Hangul filler: a look-alike of Hugh Jass
+				"Ab1 Cd",
+				"Hugh /quit",
+				"Hugh-Jass Smith",
+				"O'Hugh Jass",
+				"Hugh Jass.",
 			}) do
 				assertDropped("2:I:900:" .. name .. ":Tony", "malformed")
 			end
 		end)
 
-		it("keeps an identity whose character's name is in Hangul or in Chinese characters", function()
-			for _, name in ipairs({ "민준 김", "東京 太郎" }) do
+		it("keeps an identity whose character's name is in Hangul, Cyrillic, Chinese or accented letters", function()
+			for _, name in ipairs({ "민준 김", "東京 太郎", "Зоя Иванова", "Zoé Smith" }) do
 				assert.same(
 					{ kind = "identities", identities = { { name = name, nickname = "Tony", revision = 900 } } },
 					Protocol.read("2:I:900:" .. name .. ":Tony")
@@ -772,6 +778,7 @@ describe("Protocol for news", function()
 			["2:P:900"] = "malformed",
 			["2:P:0:Hugh Jass:Tony"] = "malformed",
 			["2:P:900:Hugh:Tony"] = "malformed",
+			["2:P:1:Foo /quit:x"] = "malformed",
 			["2:P:900:Hugh Jass:"] = "nickname",
 			["2:P:900:Hugh Jass:|cffff0000Tony|r"] = "nickname",
 			["2:P:900:Hugh Jass:Tony\n901:Anna Conda"] = "nickname",
@@ -836,8 +843,14 @@ describe("Protocol for professions", function()
 			recipes[i] = 1000000 + i * 997
 		end
 		for i = 1, 20 do
-			list[i] =
-				{ name = "Name Number" .. i, skillLine = 171, revision = 9, level = 1, maxLevel = 9, recipes = recipes }
+			list[i] = {
+				name = "Name Number" .. letters(i),
+				skillLine = 171,
+				revision = 9,
+				level = 1,
+				maxLevel = 9,
+				recipes = recipes,
+			}
 		end
 		local batches = Protocol.batchProfessions(list)
 		local count = 0
@@ -987,7 +1000,7 @@ describe("Protocol for progress", function()
 		local list = {}
 		for i = 1, 200 do
 			list[i] = {
-				name = "Name Number" .. i,
+				name = "Name Number" .. letters(i),
 				milestone = 6,
 				revision = 1731500000,
 				state = "progress",

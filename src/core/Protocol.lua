@@ -244,10 +244,14 @@ function Protocol.checkNickname(nickname)
 	return checkText(nickname, Protocol.MAX_NICKNAME_CHARACTERS)
 end
 
--- Whether a peer's text is a full name: two words joined by one space, at most
--- 64 bytes, and text a nickname could be.
+-- Whether a peer's text is a full name: two words of letters joined by one
+-- space, at most 64 bytes, and text a nickname could be. A character's name has
+-- no ASCII but letters: no digit, punctuation or "/". Bytes past ASCII pass,
+-- for accented, Cyrillic, Korean and Chinese names; checkText checks them.
 local function isFullName(name)
-	return #name <= Protocol.MAX_NAME_BYTES and name:find("^%S+ %S+$") ~= nil and checkText(name, #name)
+	return #name <= Protocol.MAX_NAME_BYTES
+		and name:find("^[A-Za-z\128-\255]+ [A-Za-z\128-\255]+$") ~= nil
+		and checkText(name, #name)
 end
 
 local function readRevision(text)
