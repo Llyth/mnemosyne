@@ -190,6 +190,51 @@ describe("Milestones", function()
 			assert.is_nil(normalize(ONYXIA, { state = "maybe" }))
 		end)
 
+		-- Only a chain (finals) is in progress with no quest, item or gems lit.
+		it("drops a bare in-progress cell for a milestone that is not a chain", function()
+			for _, milestone in ipairs(Milestones.LIST) do
+				local bare = normalize(milestone.id, { state = "progress" })
+				if milestone.finals then
+					assert.same({ state = "progress" }, bare)
+				else
+					assert.is_nil(bare, milestone.key)
+				end
+			end
+			assert.is_nil(normalize(UPPER_BLACKROCK_SPIRE, { state = "progress", gems = 0 }))
+		end)
+
+		it("keeps every cell a character's own milestones can show", function()
+			local function each(values, f)
+				f(nil)
+				for _, value in ipairs(values or {}) do
+					f(value)
+				end
+			end
+			for _, milestone in ipairs(Milestones.LIST) do
+				local candidates = {}
+				for _, field in ipairs({ "items", "seals", "progressItems", "gems" }) do
+					for _, item in ipairs(milestone[field] or {}) do
+						candidates[#candidates + 1] = item
+					end
+				end
+				for mask = 0, 2 ^ #candidates - 1 do
+					local held = {}
+					for i, item in ipairs(candidates) do
+						held[item] = math.floor(mask / 2 ^ (i - 1)) % 2 == 1 or nil
+					end
+					each(milestone.quests, function(inLog)
+						each(milestone.quests, function(completed)
+							local cell =
+								Milestones.cells(held, { [completed or 0] = true }, { [inLog or 0] = true })[milestone.id]
+							if cell then
+								assert.same(cell, normalize(milestone.id, cell), milestone.key)
+							end
+						end)
+					end)
+				end
+			end
+		end)
+
 		it("drops a summon in progress: a summon is done or nothing", function()
 			assert.is_nil(normalize(MOR_GRAYHOOF, { state = "progress" }))
 		end)

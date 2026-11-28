@@ -225,8 +225,11 @@ function Milestones.normalize(id, heard)
 	end
 	local gemsFit = gems == nil
 		or (milestone.gems and type(gems) == "number" and gems >= 0 and gems <= 7 and gems % 1 == 0)
+	-- As in cell: only a chain is in progress with no quest, item or gems lit.
+	local stepped = quest ~= nil or item ~= nil or (gemsFit and gems ~= nil and gems > 0) or milestone.finals
 	if
-		absentOrAmong(item, milestone.seals, milestone.progressItems)
+		stepped
+		and absentOrAmong(item, milestone.seals, milestone.progressItems)
 		and absentOrAmong(quest, milestone.quests)
 		and gemsFit
 	then
