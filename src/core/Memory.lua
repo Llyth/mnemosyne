@@ -7,7 +7,8 @@
 -- among second-hand copies the later revision wins; the same revision with
 -- different nicknames is disputed and hidden until the character speaks;
 -- unregistering and anonymous are revisions without a nickname; at most
--- 20,000 second-hand identities are kept (the oldest heard dropped first) and
+-- 20,000 second-hand identities are kept (the oldest heard with a nickname
+-- dropped first, a removal only once no nickname is left) and
 -- at most 1,000 changes (new, later, removed or disputed) accepted from one
 -- peer a day, and 5,000 more it vouches it heard first-hand in the last day.
 -- Staleness too (decision 0003): an identity keeps its
@@ -210,21 +211,22 @@ end
 
 -- Stores an identity (or nil to drop it), keeping the digest's sums, the
 -- names of its bucket and, once built, the index of full names in step.
--- Takes a name out of the drop queue (queue), if it is in it.
+-- Takes a name out of its drop queue (queue), if it is in one.
 local function unqueue(self, name)
-	if not self.queued[name] then
+	local ends = self.queued[name]
+	if not ends then
 		return
 	end
 	local previous, following = self.previous[name], self.following[name]
 	if previous then
 		self.following[previous] = following
 	else
-		self.oldest = following
+		ends.oldest = following
 	end
 	if following then
 		self.previous[following] = previous
 	else
-		self.newest = previous
+		ends.newest = previous
 	end
 	self.queued[name], self.previous[name], self.following[name] = nil, nil, nil
 end
@@ -242,18 +244,20 @@ local function store(self, name, known)
 end
 
 -- Queues the second-hand identity just stored for a name to be dropped after
--- the ones heard before it: the drop queue is a list linked by name, oldest
+-- the ones heard before it: a drop queue is a list linked by name, oldest
 -- first, which store takes a name out of when its identity is replaced or
--- dropped. Each step costs the same however long the queue.
+-- dropped. Removals have a queue of their own, dropped only once no nickname
+-- is left (dropOldest). Each step costs the same however long the queue.
 local function queue(self, name)
-	self.queued[name] = true
-	self.previous[name] = self.newest
-	if self.newest then
-		self.following[self.newest] = name
+	local ends = self.identities[name].nickname and self.nicknames or self.removals
+	self.queued[name] = ends
+	self.previous[name] = ends.newest
+	if ends.newest then
+		self.following[ends.newest] = name
 	else
-		self.oldest = name
+		ends.oldest = name
 	end
-	self.newest = name
+	ends.newest = name
 end
 
 -- One of this account's characters is seen with its GUID (Self:ownsGuid: the
@@ -312,12 +316,13 @@ function Memory.new(saved, clock, forgotten, characters)
 		names = {}, -- bucket -> set of the names held in it, so missing hashes no name
 		folds = {}, -- text -> its folded text, for searches (cachedFold)
 		byFolded = nil, -- folded text -> full name held (or a set of them), built on the first fullName
-		-- The drop queue (queue): the second-hand identities by when heard.
-		queued = {}, -- name -> true while in it
+		-- The drop queues (queue): the second-hand identities by when heard,
+		-- those with a nickname and the removals, each with its oldest and newest name.
+		nicknames = {},
+		removals = {},
+		queued = {}, -- name -> the queue it is in
 		previous = {}, -- name -> the name heard before it
 		following = {}, -- name -> the name heard after it
-		oldest = nil,
-		newest = nil,
 	}, Memory)
 	for bucket = 1, Digest.BUCKETS do
 		self.names[bucket] = {}
@@ -406,10 +411,20 @@ local function countChange(self, peer, now, vouched)
 	return true
 end
 
--- Drops the second-hand identity heard the longest ago: the first in the
--- queue. heard only grows, so the queue stays in the order heard.
+-- Drops the second-hand identity with a nickname heard the longest ago: the
+-- first in its queue (heard only grows, so the queue stays in the order
+-- heard). A removal goes only once no nickname is left, the oldest first:
+-- dropped, the older nickname a peer still holds would come back as new.
+-- Refusing what comes instead would let forged removals fill the memory for good.
 local function dropOldest(self)
-	store(self, self.oldest, nil)
+	local nicknames = self.nicknames
+	-- One disputed by a removal since it was queued is held as a removal now.
+	while nicknames.oldest and not self.identities[nicknames.oldest].nickname do
+		local name = nicknames.oldest
+		unqueue(self, name)
+		queue(self, name)
+	end
+	store(self, nicknames.oldest or self.removals.oldest, nil)
 	self.secondHand = self.secondHand - 1
 end
 
