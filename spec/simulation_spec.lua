@@ -629,16 +629,17 @@ describe("Several peers", function()
 		it("lets a first-hand milestone override a forged copy", function()
 			mallory.progress:hear(
 				"Zed Ex",
-				{ name = a.name, milestone = DIRE_MAUL, revision = now + 1000, state = "progress" }
+				{ name = a.name, milestone = DIRE_MAUL, revision = now + 1000, state = "done" }
 			)
 			mallory.progress:hear("Zed Ex", { name = a.name, milestone = 7, revision = now + 1000, state = "done" })
 			sync(mallory, d)
-			assert.equal("progress", shown(d).state)
+			assert.is_nil(shown(d).item)
 			assert.equal(2, #d.progress:list())
 			sync(a, d)
 			local list = d.progress:list()
 			assert.equal(1, #list)
 			assert.equal(DIRE_MAUL, list[1].milestone)
+			assert.equal(CRESCENT_KEY, list[1].item)
 			assert.is_true(list[1].firstHand)
 		end)
 
