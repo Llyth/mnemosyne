@@ -285,6 +285,53 @@ describe("Sync", function()
 			assert.equal(0, sync:waitingCount())
 		end)
 
+		it(
+			"tells a peer whose digest comes after its done while the waiting list is full that its part is done",
+			function()
+				sync = lazySync()
+				sync:request("Anna Conda", now)
+				sync:request("Cole Slaw", now)
+				sync:request("Dee Zaster", now)
+				sync:receive("Cole Slaw", { kind = "done" })
+				for i = 1, Sync.MAX_WAITING do
+					sync:request("Peer" .. i, now)
+				end
+				assert.same(
+					{ "Cole Slaw done" },
+					sent(produced(sync:receive("Cole Slaw", { kind = "digest", digest = emptyDigest() })))
+				)
+				assert.equal(Sync.MAX_WAITING, sync:waitingCount())
+			end
+		)
+
+		it("drops a digest that came after the peer's done once it waited 2 minutes, sending nothing", function()
+			sync = lazySync()
+			sync:request("Anna Conda", now)
+			sync:request("Cole Slaw", now)
+			sync:request("Dee Zaster", now)
+			sync:receive("Cole Slaw", { kind = "done" })
+			sync:receive("Cole Slaw", { kind = "digest", digest = emptyDigest() })
+			now = now + Sync.TIMEOUT
+			assert.same({}, sent(produced(sync:receive("Anna Conda", { kind = "done" }))))
+			assert.equal(0, sync:waitingCount())
+		end)
+
+		it("starts no sync with a peer asked for while its late digest waits, and still answers it", function()
+			sync = lazySync()
+			sync:request("Anna Conda", now)
+			sync:request("Cole Slaw", now)
+			sync:request("Dee Zaster", now)
+			sync:receive("Cole Slaw", { kind = "done" })
+			sync:receive("Cole Slaw", { kind = "digest", digest = emptyDigest() })
+			assert.same({ {}, false }, { sync:request("Cole Slaw", now) })
+			assert.equal(1, sync:waitingCount())
+			assert.same(
+				{ "Cole Slaw identities", "Cole Slaw done" },
+				sent(produced(sync:receive("Anna Conda", { kind = "done" })))
+			)
+			assert.equal(0, sync:waitingCount())
+		end)
+
 		it("frees the place of an answer the queue stopped asking for, 2 minutes after", function()
 			sync = lazySync()
 			local digest = { kind = "digest", digest = emptyDigest() }
