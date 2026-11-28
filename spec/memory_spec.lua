@@ -543,6 +543,61 @@ describe("Memory, second-hand", function()
 		assert.equal("Tony", memory:recall("Hugh Jass4").nickname)
 	end)
 
+	describe("when full", function()
+		local max
+
+		before_each(function()
+			max = Memory.MAX_SECOND_HAND
+			Memory.MAX_SECOND_HAND = 2
+		end)
+
+		after_each(function()
+			Memory.MAX_SECOND_HAND = max
+		end)
+
+		it("drops a nickname before a removal heard longer ago", function()
+			hearFrom("Peer One", "Xa Va", nil, 900)
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Ya Va", "Ya", 900))
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Za Va", "Za", 900))
+			assert.is_false(hearFrom("Peer Two", "Xa Va", "Tony", 800))
+			assert.is_true((memory:isWithdrawn("Xa Va")))
+			assert.is_nil(memory:recall("Ya Va"))
+			assert.equal(2, memory.secondHand)
+			assert.equal(1, memory:count()) -- the removal is held, not shown
+		end)
+
+		it("drops a nickname before one disputed by a removal since", function()
+			hearFrom("Peer One", "Xa Va", "Xa", 900)
+			hearFrom("Peer Two", "Xa Va", nil, 900) -- disputed: held as a removal
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Ya Va", "Ya", 900))
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Za Va", "Za", 900))
+			assert.is_true((memory:isWithdrawn("Xa Va")))
+			assert.is_nil(memory:recall("Ya Va"))
+			assert.equal(2, memory.secondHand)
+		end)
+
+		it("drops the removal heard longest ago once only removals are left, after a reload too", function()
+			hearFrom("Peer One", "Xa Va", nil, 900)
+			now = now + 1
+			hearFrom("Peer One", "Ya Va", nil, 900)
+			memory = Memory.new(saved, clock)
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Za Va", "Za", 900))
+			assert.is_nil(memory:recall("Xa Va"))
+			assert.is_true((memory:isWithdrawn("Ya Va")))
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Wa Va", "Wa", 900))
+			assert.is_nil(memory:recall("Za Va"))
+			assert.is_true((memory:isWithdrawn("Ya Va")))
+			assert.equal(2, memory.secondHand)
+			assert.equal(1, memory:count()) -- the removal is held, not shown
+		end)
+	end)
+
 	it("keeps its digest the same as one hashed anew, whatever it hears", function()
 		fill()
 		math.randomseed(42)
@@ -1269,7 +1324,7 @@ describe("Memory, copied", function()
 			assert.same({}, copied:search(""))
 			assert.same({}, copied:forgotten())
 			-- Nothing left counted toward the 20,000 second-hand ones, nor queued to drop.
-			assert.same({ 0 }, { copied.secondHand, copied.oldest, next(copied.queued) })
+			assert.same({ 0 }, { copied.secondHand, next(copied.queued) })
 			assert.equal(Memory.new({}, clock):digest(), copied:digest())
 			for i = 1, Memory.MAX_CHANGES_PER_PEER do
 				assert.is_true(hearFrom(copied, "Mallory Knox", "Fake Name" .. i, "Mallory", 900))
