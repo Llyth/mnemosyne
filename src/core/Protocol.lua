@@ -244,14 +244,47 @@ function Protocol.checkNickname(nickname)
 	return checkText(nickname, Protocol.MAX_NICKNAME_CHARACTERS)
 end
 
+-- Code points past ASCII that are no letter of a name, as { first, last }:
+-- spaces, punctuation and symbols a peer could use for a look-alike name.
+-- Latin-1 no-break space, punctuation and symbols; × and ÷; Ogham space;
+-- spaces and General Punctuation; ideographic space; fullwidth ASCII (its
+-- letters too: look-alikes of Latin ones) and halfwidth punctuation.
+local NOT_IN_NAME = {
+	{ 0xA0, 0xBF },
+	{ 0xD7, 0xD7 },
+	{ 0xF7, 0xF7 },
+	{ 0x1680, 0x1680 },
+	{ 0x2000, 0x205F },
+	{ 0x3000, 0x3000 },
+	{ 0xFF01, 0xFF65 },
+}
+
+-- Whether valid UTF-8 text holds a code point of NOT_IN_NAME.
+local function hasNonLetter(text)
+	local i = 1
+	while i <= #text do
+		local codePoint, size = readCharacter(text, i)
+		for _, range in ipairs(NOT_IN_NAME) do
+			if codePoint >= range[1] and codePoint <= range[2] then
+				return true
+			end
+		end
+		i = i + size
+	end
+	return false
+end
+
 -- Whether a peer's text is a full name: two words of letters joined by one
 -- space, at most 64 bytes, and text a nickname could be. A character's name has
 -- no ASCII but letters: no digit, punctuation or "/". Bytes past ASCII pass,
--- for accented, Cyrillic, Korean and Chinese names; checkText checks them.
+-- for accented, Cyrillic, Korean and Chinese names; checkText checks them, and
+-- NOT_IN_NAME refuses spaces and punctuation among them. Mixed scripts pass (a
+-- Cyrillic letter in a Latin name): Russian names need Cyrillic.
 local function isFullName(name)
 	return #name <= Protocol.MAX_NAME_BYTES
 		and name:find("^[A-Za-z\128-\255]+ [A-Za-z\128-\255]+$") ~= nil
 		and checkText(name, #name)
+		and not hasNonLetter(name)
 end
 
 local function readRevision(text)
