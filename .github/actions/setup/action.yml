@@ -13,14 +13,17 @@ runs:
     - name: Install the dev tools
       shell: bash
       run: uv sync --locked
-    # Building Lua and the rocks takes about a minute; the script pins every
-    # version, so its hash is the whole cache key. Caches written on `main`
-    # (cache-warm.yml) are visible to every pull request.
+    # Building Lua and the rocks takes about a minute. The key hashes the
+    # script, which pins busted and luacheck, and uv.lock, which pins
+    # hererocks. Their dependency rocks (and LuaRocks, built as `latest`) are
+    # not pinned: a cache keeps the versions it was built with until either
+    # file changes. Caches written on `main` (cache-warm.yml) are visible to
+    # every pull request.
     - id: lua-cache
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .lua
-        key: lua-${{ runner.os }}-${{ hashFiles('scripts/setup-lua.sh') }}
+        key: lua-${{ runner.os }}-${{ hashFiles('scripts/setup-lua.sh', 'uv.lock') }}
     - name: Build Lua and install busted and luacheck
       if: steps.lua-cache.outputs.cache-hit != 'true'
       shell: bash
