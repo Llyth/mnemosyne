@@ -85,7 +85,8 @@ function commands.forget(text)
 	if not name then
 		return
 	end
-	say((ns.memory:forget(name) and L.FORGOTTEN or L.ALREADY_FORGOTTEN):format(name, name))
+	local forgot, written = ns.memory:forget(name)
+	say((forgot and L.FORGOTTEN or L.ALREADY_FORGOTTEN):format(written, written))
 end
 
 function commands.unforget(text)
@@ -93,6 +94,6 @@ function commands.unforget(text)
 		sayForgotten()
 		return
 	end
-	local name = ns.memory:fullName(text) or text
-	say((ns.memory:unforget(name) and L.UNFORGOTTEN or L.NOT_FORGOTTEN):format(name))
+	local unforgot, written = ns.memory:unforget(text)
+	say((unforgot and L.UNFORGOTTEN or L.NOT_FORGOTTEN):format(written))
 end

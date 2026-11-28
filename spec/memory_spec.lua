@@ -818,6 +818,68 @@ describe("Memory, second-hand", function()
 			assert.same({ ["Zoe Smith"] = true }, forgotten)
 		end)
 
+		it("keeps refusing a character forgotten before the update, accents or case aside", function()
+			forgotten = { ["zoe smith"] = true }
+			memory = Memory.new(saved, clock, forgotten)
+			assert.is_false(memory:hear("Zoé Smith", { nickname = "Zed", revision = 99000, source = "Peer One" }))
+			assert.is_false(memory:hear("Zoe Smith", { nickname = "Zed", revision = 99000, source = "Peer One" }))
+			assert.is_true(memory:isForgotten("ZOÉ SMITH"))
+			memory:hear("Zoé Smith", { nickname = "Zed", revision = 900 })
+			assert.is_true(memory:list("Zed")[1].forgotten)
+		end)
+
+		it("keeps a character forgotten before the update as it was across reloads", function()
+			forgotten = { ["zoe smith"] = true }
+			Memory.new(saved, clock, forgotten):forget("Ann Smith")
+			Memory.new(saved, clock, forgotten)
+			memory = Memory.new(saved, clock, forgotten)
+			assert.same({ ["Zoe Smith"] = true, ["Ann Smith"] = true }, forgotten) -- still a set of names, as 1.6.0 reads it
+			assert.is_false(memory:hear("Zoé Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+			assert.is_true(memory:hear("Ann Smíth", { nickname = "Ann", revision = 900, source = "Peer One" }))
+		end)
+
+		it("forgets exactly a character forgotten since the update, even after reloads", function()
+			memory:forget("Zoe Smith")
+			Memory.new(saved, clock, forgotten)
+			memory = Memory.new(saved, clock, forgotten)
+			assert.is_true(memory:hear("Zoé Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+			assert.is_false(memory:hear("Zoe Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+		end)
+
+		it("refuses a character forgotten by an older version after a downgrade, accents or case aside", function()
+			memory:forget("Zoe Smith")
+			forgotten["ann smith"] = true -- forgotten as typed by 1.6.0, after a downgrade
+			memory = Memory.new(saved, clock, forgotten)
+			assert.is_false(memory:hear("Ann Smíth", { nickname = "Ann", revision = 900, source = "Peer One" }))
+			assert.is_true(memory:hear("Zoé Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+		end)
+
+		it("unforgets a character forgotten before the update, typed with or without its accents", function()
+			for _, typed in ipairs({ "zoe smith", "Zoé Smith" }) do
+				forgotten = { ["zoe smith"] = true }
+				memory = Memory.new({}, clock, forgotten)
+				local changed, name = memory:unforget(typed)
+				assert.is_true(changed)
+				assert.equal("Zoe Smith", name)
+				assert.same({}, memory:forgotten())
+				assert.is_true(memory:hear("Zoé Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+			end
+		end)
+
+		it("forgets no character forgotten before the update once emptied", function()
+			forgotten = { ["zoe smith"] = true }
+			memory = Memory.new(saved, clock, forgotten)
+			memory:empty()
+			assert.is_true(memory:hear("Zoé Smith", { nickname = "Zed", revision = 900, source = "Peer One" }))
+		end)
+
+		it("tells the name it forgot or unforgot, as the server writes it", function()
+			assert.same({ true, "Zoe Smith" }, { memory:forget("zoe smith") })
+			assert.same({ false, "Zoe Smith" }, { memory:forget("ZOE SMITH") })
+			assert.same({ true, "Zoe Smith" }, { memory:unforget("zoe smith") })
+			assert.same({ false, "Zoe Smith" }, { memory:unforget("zoe smith") })
+		end)
+
 		it("forgets the one character a lower-case name matches", function()
 			memory:hear("Zoe Smith", { nickname = "Z", revision = 900, source = "Peer One" })
 			assert.is_true(memory:forget("zoe smith"))
