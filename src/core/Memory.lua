@@ -107,6 +107,17 @@ local function fold(text)
 end
 Memory.fold = fold -- for sorting by name elsewhere (Catalog)
 
+-- A name as the server writes it: each word's first letter upper case, the
+-- rest lower case.
+-- shortcut: upper and lower only change ASCII letters, so an accented or
+-- non-Latin first letter typed in lower case is kept as typed; fold the UTF-8
+-- case too if players forget such names typed so.
+local function asWritten(name)
+	return (name:gsub("(%S)(%S*)", function(first, rest)
+		return first:upper() .. rest:lower()
+	end))
+end
+
 -- Whether a character's name or nickname contains the folded text.
 local function matches(wanted, name, nickname)
 	return fold(name):find(wanted, 1, true) or (nickname and fold(nickname):find(wanted, 1, true))
@@ -275,8 +286,8 @@ end
 -- updates: Self.new then tidies it with a new revision, or asks again.
 -- clock: returns the server time, in seconds.
 -- forgotten: the characters forgotten, as a set of full names
--- (MnemosyneCharacterDB.forgotten); an empty one when left out. A name matches it
--- ignoring case and accents, as a player may type it.
+-- (MnemosyneCharacterDB.forgotten); an empty one when left out. Only the exact
+-- full name is forgotten; fullName finds it from what a player types.
 -- characters: this account's characters (Self), told apart by GUID; none when
 -- left out. Each identity held with the GUID Self knows for its name is taken
 -- as seen with it (ownSeen): the seed (Seed) could hold one gone stale
@@ -295,7 +306,6 @@ function Memory.new(saved, clock, forgotten, characters)
 		newFrom = saved.newFrom,
 		forgottenNames = forgotten or {},
 		characters = characters,
-		folded = {}, -- each forgotten name, by its folded text
 		secondHand = 0,
 		clock = clock,
 		sums = Digest.new(),
@@ -312,10 +322,16 @@ function Memory.new(saved, clock, forgotten, characters)
 	for bucket = 1, Digest.BUCKETS do
 		self.names[bucket] = {}
 	end
+	-- Names forgotten before were kept as typed: write them as the server does.
+	local typed = {}
 	for name in pairs(self.forgottenNames) do
-		if type(name) == "string" then -- the saved file may have been edited by hand
-			self.folded[fold(name)] = name
+		if type(name) == "string" and name ~= asWritten(name) then -- the saved file may have been edited by hand
+			typed[#typed + 1] = name
 		end
+	end
+	for _, name in ipairs(typed) do
+		self.forgottenNames[name] = nil
+		self.forgottenNames[asWritten(name)] = true
 	end
 	local heard, byKey, latest = {}, {}, clock() + DAY
 	for name, known in pairs(saved.identities) do
@@ -716,12 +732,12 @@ end
 -- the memory, to be refused or already held; keep a hidden copy in the digest
 -- if players forget many characters.
 function Memory:forget(name)
-	name = self:fullName(name) or name
+	name = asWritten(name)
+	name = self:fullName(name) or name -- the name as written first, then one that folds the same
 	if self:isForgotten(name) then
 		return false
 	end
 	self.forgottenNames[name] = true
-	self.folded[fold(name)] = name
 	local known = self.identities[name]
 	if known and not known.firstHand then
 		self.secondHand = self.secondHand - 1
@@ -742,25 +758,25 @@ function Memory:empty()
 			saved[key] = nil
 		end
 	end
-	self.folded, self.secondHand = {}, 0
+	self.secondHand = 0
 end
 
 -- Lets a forgotten character's second-hand copies in again. Returns false
 -- when it was not forgotten.
 function Memory:unforget(name)
-	local folded = fold(name)
-	local forgotten = self.folded[folded]
-	if not forgotten then
+	name = asWritten(name)
+	name = self:fullName(name) or name -- the name as written first, then one that folds the same
+	if not self:isForgotten(name) then
 		return false
 	end
-	self.forgottenNames[forgotten] = nil
-	self.folded[folded] = nil
+	self.forgottenNames[name] = nil
 	return true
 end
 
 -- The full name of a character held or forgotten, from the text a player
 -- typed, ignoring case and accents; nil when none matches. The text itself
--- when held or forgotten as typed. The first call indexes the names held.
+-- when held or forgotten as typed; else the first in byte order of those
+-- matching. The first call indexes the names held.
 function Memory:fullName(text)
 	if self.identities[text] or self.forgottenNames[text] then
 		return text
@@ -771,17 +787,24 @@ function Memory:fullName(text)
 			index(self, name, true)
 		end
 	end
-	local held = self.byFolded[fold(text)]
-	if type(held) == "table" then
-		held = next(held)
+	local folded = fold(text)
+	local held = self.byFolded[folded]
+	if type(held) == "string" then
+		return held
 	end
-	return held or self.folded[fold(text)]
+	local first
+	for name in pairs(held or self.forgottenNames) do -- a set of held names, or each forgotten one
+		local matching = held or (type(name) == "string" and fold(name) == folded) -- saved file may be hand-edited
+		if matching and (not first or name < first) then
+			first = name
+		end
+	end
+	return first
 end
 
 -- Whether the player forgot the character.
 function Memory:isForgotten(name)
-	-- Most players forget no one: skip folding the name, asked for every copy listed or pruned.
-	return next(self.folded) ~= nil and self.folded[fold(name)] ~= nil
+	return self.forgottenNames[name] ~= nil
 end
 
 -- The forgotten characters' full names, sorted.
