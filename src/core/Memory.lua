@@ -291,7 +291,10 @@ end
 -- clock: returns the server time, in seconds.
 -- forgotten: the characters forgotten, as a set of full names
 -- (MnemosyneCharacterDB.forgotten); an empty one when left out. Only the exact
--- full name is forgotten; fullName finds it from what a player types.
+-- full name is forgotten; fullName finds it from what a player types. A name
+-- forgotten before this rule, or by an older version since (none in
+-- saved.forgottenExact), still matches ignoring case and accents: it may have
+-- been typed without them. The set stays names only, as 1.6.0 reads it.
 -- characters: this account's characters (Self), told apart by GUID; none when
 -- left out. Each identity held with the GUID Self knows for its name is taken
 -- as seen with it (ownSeen): the seed (Seed) could hold one gone stale
@@ -309,6 +312,7 @@ function Memory.new(saved, clock, forgotten, characters)
 		identities = saved.identities, -- written only through store, which keeps names in step
 		newFrom = saved.newFrom,
 		forgottenNames = forgotten or {},
+		loose = {}, -- folded name -> true, for each forgotten name not in exact
 		characters = characters,
 		secondHand = 0,
 		clock = clock,
@@ -337,6 +341,19 @@ function Memory.new(saved, clock, forgotten, characters)
 	for _, name in ipairs(typed) do
 		self.forgottenNames[name] = nil
 		self.forgottenNames[asWritten(name)] = true
+	end
+	-- Names forgotten since the update, kept apart so a downgrade leaves the set as 1.6.0 reads it.
+	saved.forgottenExact = saved.forgottenExact or {}
+	self.exact = saved.forgottenExact
+	for name in pairs(self.exact) do
+		if not self.forgottenNames[name] then -- unforgotten by an older version
+			self.exact[name] = nil
+		end
+	end
+	for name in pairs(self.forgottenNames) do
+		if type(name) == "string" and not self.exact[name] then
+			self.loose[fold(name)] = true
+		end
 	end
 	local heard, byKey, latest = {}, {}, clock() + DAY
 	for name, known in pairs(saved.identities) do
@@ -616,7 +633,7 @@ function Memory:list(text, max, keep)
 		return cachedFold(self, value)
 	end
 	local function add(name, known)
-		local isForgotten = self.forgottenNames[name] ~= nil
+		local isForgotten = self:isForgotten(name)
 		if keep and not keep(name, known, isForgotten) then
 			return
 		end
@@ -741,7 +758,7 @@ end
 -- until unforgotten; first-hand ones still get through. With no identity
 -- left, it is out of the digest and never passed on; once heard first-hand,
 -- it is passed on like any other. Returns false when it was already
--- forgotten.
+-- forgotten, and the full name.
 -- shortcut: a peer that still holds it keeps that digest bucket differing, so
 -- each sync with it (at most every hour) resends the bucket, about 1/128 of
 -- the memory, to be refused or already held; keep a hidden copy in the digest
@@ -750,15 +767,16 @@ function Memory:forget(name)
 	name = asWritten(name)
 	name = self:fullName(name) or name -- the name as written first, then one that folds the same
 	if self:isForgotten(name) then
-		return false
+		return false, name
 	end
 	self.forgottenNames[name] = true
+	self.exact[name] = true
 	local known = self.identities[name]
 	if known and not known.firstHand then
 		self.secondHand = self.secondHand - 1
 	end
 	store(self, name, nil)
-	return true
+	return true, name
 end
 
 -- Drops every identity, every forgotten character and every peer's daily
@@ -768,7 +786,7 @@ function Memory:empty()
 	for name in pairs(self.identities) do
 		store(self, name, nil)
 	end
-	for _, saved in ipairs({ self.forgottenNames, self.newFrom }) do
+	for _, saved in ipairs({ self.forgottenNames, self.exact, self.loose, self.newFrom }) do
 		for key in pairs(saved) do
 			saved[key] = nil
 		end
@@ -776,16 +794,26 @@ function Memory:empty()
 	self.secondHand = 0
 end
 
--- Lets a forgotten character's second-hand copies in again. Returns false
--- when it was not forgotten.
+-- Lets a forgotten character's second-hand copies in again, and drops each
+-- name forgotten loosely (isForgotten) that folds the same. Returns false
+-- when it was not forgotten, and the full name.
 function Memory:unforget(name)
 	name = asWritten(name)
 	name = self:fullName(name) or name -- the name as written first, then one that folds the same
 	if not self:isForgotten(name) then
-		return false
+		return false, name
 	end
-	self.forgottenNames[name] = nil
-	return true
+	self.forgottenNames[name], self.exact[name] = nil, nil
+	local folded = fold(name)
+	if self.loose[folded] then
+		self.loose[folded] = nil
+		for forgotten in pairs(self.forgottenNames) do
+			if type(forgotten) == "string" and not self.exact[forgotten] and fold(forgotten) == folded then
+				self.forgottenNames[forgotten] = nil
+			end
+		end
+	end
+	return true, name
 end
 
 -- The full name of a character held or forgotten, from the text a player
@@ -817,9 +845,10 @@ function Memory:fullName(text)
 	return first
 end
 
--- Whether the player forgot the character.
+-- Whether the player forgot the character: by its exact name, or ignoring
+-- case and accents for a name forgotten loosely (Memory.new).
 function Memory:isForgotten(name)
-	return self.forgottenNames[name] ~= nil
+	return self.forgottenNames[name] ~= nil or (next(self.loose) ~= nil and self.loose[fold(name)] ~= nil)
 end
 
 -- The forgotten characters' full names, sorted.
