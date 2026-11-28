@@ -410,16 +410,25 @@ local function finish(self, peer, now, cut)
 	end
 end
 
+-- Answers the digest of a peer whose done came first: its sync is over, so
+-- it is answered at once, not kept running (the answer still made holds a
+-- place, finish).
+local function answerLate(self, peer, digest, now, outgoing)
+	self.sessions[peer] = newSession(now)
+	answer(self, peer, digest, now, outgoing)
+	finish(self, peer, now)
+end
+
 -- Puts a peer in the waiting list, or moves it up, with the digest it sent if
--- any, to answer when its sync starts. Returns whether it is in the list, which
--- keeps the 10 most recently heard.
-local function wait(self, peer, heard, digest)
+-- any, to answer when its sync starts (late: its done came first, answerLate).
+-- Returns whether it is in the list, which keeps the 10 most recently heard.
+local function wait(self, peer, heard, digest, late)
 	local waiting = self.waiting
 	local digestHeard = digest and heard
 	for i, entry in ipairs(waiting) do
 		if entry.peer == peer then
 			if not digest then
-				digest, digestHeard = entry.digest, entry.digestHeard
+				digest, digestHeard, late = entry.digest, entry.digestHeard, entry.late
 			end
 			table.remove(waiting, i)
 			break
@@ -435,7 +444,7 @@ local function wait(self, peer, heard, digest)
 	if at > Sync.MAX_WAITING then
 		return false
 	end
-	table.insert(waiting, at, { peer = peer, heard = heard, digest = digest, digestHeard = digestHeard })
+	table.insert(waiting, at, { peer = peer, heard = heard, digest = digest, digestHeard = digestHeard, late = late })
 	waiting[Sync.MAX_WAITING + 1] = nil
 	return true
 end
@@ -448,9 +457,15 @@ local function startWaiting(self, now)
 	while self.waiting[1] and running(self) < Sync.MAX_RUNNING do
 		local entry = table.remove(self.waiting, 1)
 		local peer = entry.peer
-		if not self.sessions[peer] and not refuses(self, peer, now) then
+		local fresh = entry.digest and now - entry.digestHeard < Sync.TIMEOUT
+		if entry.late then
+			-- Its done started the cooldown: only another sync with the peer keeps it from an answer.
+			if fresh and not self.sessions[peer] and not self.answering[peer] then
+				answerLate(self, peer, entry.digest, now, outgoing)
+			end
+		elseif not self.sessions[peer] and not refuses(self, peer, now) then
 			start(self, peer, now, outgoing)
-			if entry.digest and now - entry.digestHeard < Sync.TIMEOUT then
+			if fresh then
 				answer(self, peer, entry.digest, now, outgoing)
 			end
 		end
@@ -532,11 +547,13 @@ function Sync:receive(peer, message)
 			local doneAt = self.doneFirst[peer]
 			self.doneFirst[peer] = nil
 			if doneAt and now - doneAt < Sync.TIMEOUT then
-				-- Its place was freed at the done: answered at once, not kept running (the
-				-- answer still made holds a place, finish).
-				self.sessions[peer] = newSession(now)
-				answer(self, peer, message.digest, now, outgoing)
-				finish(self, peer, now)
+				-- Its place was freed at the done, so it waits for one as any other (not
+				-- refused: the done started the cooldown).
+				if running(self) < Sync.MAX_RUNNING then
+					answerLate(self, peer, message.digest, now, outgoing)
+				elseif not wait(self, peer, now, message.digest, true) then
+					send(outgoing, peer, { kind = "done" })
+				end
 			elseif refuses(self, peer, now) then
 				send(outgoing, peer, { kind = "done" })
 			elseif running(self) >= Sync.MAX_RUNNING then

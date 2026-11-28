@@ -269,6 +269,21 @@ describe("Sync", function()
 			assert.same({ {}, false }, { sync:request("Mallory Knox", now) })
 		end)
 
+		it("makes a digest that comes after the peer's done wait while two syncs run", function()
+			sync = lazySync()
+			sync:request("Anna Conda", now)
+			sync:request("Cole Slaw", now)
+			sync:request("Dee Zaster", now)
+			assert.same({ "Dee Zaster digest" }, sent(sync:receive("Cole Slaw", { kind = "done" })))
+			assert.same({}, sync:receive("Cole Slaw", { kind = "digest", digest = emptyDigest() }))
+			assert.equal(1, sync:waitingCount())
+			assert.same(
+				{ "Cole Slaw identities", "Cole Slaw done" },
+				sent(produced(sync:receive("Anna Conda", { kind = "done" })))
+			)
+			assert.equal(0, sync:waitingCount())
+		end)
+
 		it("frees the place of an answer the queue stopped asking for, 2 minutes after", function()
 			sync = lazySync()
 			local digest = { kind = "digest", digest = emptyDigest() }
