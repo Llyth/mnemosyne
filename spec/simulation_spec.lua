@@ -2,6 +2,7 @@
 -- its own Memory, Self, Sync, News and Protocol reader, wired through an
 -- in-memory transport that carries wire text, chunks included, the way Client
 -- would.
+local letters = require("spec.helpers.letters")
 local ns = require("spec.helpers.addon")(
 	"Protocol",
 	"Digest",
@@ -276,7 +277,7 @@ describe("Several peers", function()
 	it("takes at most 1,000 new identities a day from one peer", function()
 		local mallory = newPeer("Mallory Knox")
 		for i = 1, 1500 do
-			mallory.memory:hear("Fake Name" .. i, { nickname = "Mallory", revision = 900 })
+			mallory.memory:hear("Fake Name" .. letters(i), { nickname = "Mallory", revision = 900 })
 		end
 		sync(mallory, d)
 		assert.equal(Memory.MAX_CHANGES_PER_PEER, d.memory:count())
@@ -288,8 +289,8 @@ describe("Several peers", function()
 	it("lets one peer forge at most 1,000 identities a day, 5,000 more vouched, even held ones", function()
 		local mallory = newPeer("Mallory Knox")
 		for i = 1, Memory.MAX_VOUCHED_PER_PEER + Memory.MAX_CHANGES_PER_PEER + 500 do
-			d.memory:hear("Real Name" .. i, { nickname = "Tony", revision = 900, source = "Peer" .. (i % 2) })
-			mallory.memory:hear("Real Name" .. i, { nickname = "Mallory", revision = now - 1 })
+			d.memory:hear("Real Name" .. letters(i), { nickname = "Tony", revision = 900, source = "Peer" .. (i % 2) })
+			mallory.memory:hear("Real Name" .. letters(i), { nickname = "Mallory", revision = now - 1 })
 		end
 		sync(mallory, d)
 		local forged = 0
@@ -410,7 +411,7 @@ describe("Several peers", function()
 
 		it("lets another character take a peer's changes once it used up its daily limit on one", function()
 			for i = 1, Memory.MAX_CHANGES_PER_PEER do
-				mallory.memory:hear("Fake Name" .. i, { nickname = "Mallory", revision = 900 })
+				mallory.memory:hear("Fake Name" .. letters(i), { nickname = "Mallory", revision = 900 })
 			end
 			sync(mallory, ray)
 			local heard = { nickname = "Ella", revision = 900, source = mallory.name }
@@ -558,13 +559,17 @@ describe("Several peers", function()
 		it("takes at most 2,000 second-hand professions a day from one peer", function()
 			local names = { a, b, c, d, mallory }
 			for i = 1, Professions.MAX_CHANGES_PER_PEER + 100 do
-				names[#names + 1] =
-					{ name = "Fake Name" .. i, scope = Scope.new({}), professions = { seeLists = function() end } }
+				names[#names + 1] = {
+					name = "Fake Name" .. letters(i),
+					scope = Scope.new({}),
+					professions = { seeLists = function() end },
+				}
 			end
 			guild(unpack(names))
 			for i = 1, Professions.MAX_CHANGES_PER_PEER + 100 do
-				local heard = { name = "Fake Name" .. i, skillLine = ALCHEMY, revision = 900, level = 1, maxLevel = 75 }
-				mallory.professions:hear("Zed Ex" .. i % 2, heard)
+				local heard =
+					{ name = "Fake Name" .. letters(i), skillLine = ALCHEMY, revision = 900, level = 1, maxLevel = 75 }
+				mallory.professions:hear("Zed Ex" .. letters(i % 2), heard)
 			end
 			assert.equal(Professions.MAX_CHANGES_PER_PEER + 100, #mallory.professions:list())
 			sync(mallory, d)
@@ -655,7 +660,7 @@ describe("Several peers", function()
 			local names = { a, b, c, d, mallory }
 			for i = 1, Progress.MAX_CHANGES_PER_PEER + 100 do
 				names[#names + 1] = {
-					name = "Fake Name" .. i,
+					name = "Fake Name" .. letters(i),
 					scope = Scope.new({}),
 					professions = { seeLists = function() end },
 					progress = { seeLists = function() end },
@@ -663,8 +668,9 @@ describe("Several peers", function()
 			end
 			guild(unpack(names))
 			for i = 1, Progress.MAX_CHANGES_PER_PEER + 100 do
-				local heard = { name = "Fake Name" .. i, milestone = DIRE_MAUL, revision = 900, state = "done" }
-				mallory.progress:hear("Zed Ex" .. i % 2, heard)
+				local heard =
+					{ name = "Fake Name" .. letters(i), milestone = DIRE_MAUL, revision = 900, state = "done" }
+				mallory.progress:hear("Zed Ex" .. letters(i % 2), heard)
 			end
 			sync(mallory, d)
 			assert.equal(Progress.MAX_CHANGES_PER_PEER, #d.progress:list())

@@ -1,3 +1,4 @@
+local letters = require("spec.helpers.letters")
 local ns = require("spec.helpers.addon")(
 	"Protocol",
 	"Digest",
@@ -202,7 +203,7 @@ describe("Sync", function()
 
 		it("sends the same messages as a whole answer, made as the queue asks for them", function()
 			for i = 1, 3 * Sync.STEP do
-				memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = now - i })
+				memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = now - i })
 			end
 			local digest = { kind = "digest", digest = emptyDigest() }
 			local whole = sync:receive("Barb Dwyer", digest)
@@ -216,7 +217,7 @@ describe("Sync", function()
 
 		it("makes nothing more of its answer once the sync is cut", function()
 			for i = 1, 100 do
-				memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
+				memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
 			end
 			sync = lazySync()
 			local outgoing = sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
@@ -248,7 +249,7 @@ describe("Sync", function()
 
 		it("starts no other sync with a peer while its answer still goes out", function()
 			for i = 1, 3000 do
-				memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
+				memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
 			end
 			local scope = Scope.new({})
 			scope:see({}, { "Mallory Knox" })
@@ -302,7 +303,7 @@ describe("Sync", function()
 	it("sends many identities in batches that each fit a chunked message", function()
 		now = 99999999999999 -- the longest revisions
 		for i = 1, 100 do
-			memory:hear("Anna Conda" .. i, { nickname = string.rep("é", 32), revision = 99999999999999 })
+			memory:hear("Anna Conda" .. letters(i), { nickname = string.rep("é", 32), revision = 99999999999999 })
 		end
 		local outgoing = sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
 		local count = 0
@@ -316,8 +317,8 @@ describe("Sync", function()
 
 	it("sends identities with GUIDs in batches of at most 16 lines, a GUID taking a line", function()
 		for i = 1, 20 do
-			memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
-			memory:see("Anna Conda" .. i, "Player-1-" .. i)
+			memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
+			memory:see("Anna Conda" .. letters(i), "Player-1-" .. i)
 		end
 		local outgoing = sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
 		local count, guids = 0, 0
@@ -335,7 +336,7 @@ describe("Sync", function()
 
 	it("passes on at most what a peer keeps in a day from one peer, the rest in later syncs", function()
 		for i = 1, Memory.MAX_CHANGES_PER_PEER do
-			memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
+			memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
 		end
 		local passedOn, count = {}, 0
 		for _ = 1, 2 do
@@ -351,7 +352,7 @@ describe("Sync", function()
 		assert.equal(2 * Memory.MAX_CHANGES_PER_PEER, count)
 		assert.is_true(passedOn["Hugh Jass"])
 		for i = 1, Memory.MAX_CHANGES_PER_PEER do
-			assert.is_true(passedOn["Anna Conda" .. i])
+			assert.is_true(passedOn["Anna Conda" .. letters(i)])
 		end
 	end)
 
@@ -368,7 +369,7 @@ describe("Sync", function()
 
 	it("passes on first-hand changes of the last day first, the latest first, past the limit", function()
 		for i = 1, 1500 do
-			memory:hear("Barb Dwyer" .. i, { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
+			memory:hear("Barb Dwyer" .. letters(i), { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
 		end
 		memory:hear("Anna Conda", { nickname = "Ann", revision = now - 100 })
 		memory:hear("Ella Vator", { nickname = "Ella", revision = now - 10 })
@@ -379,7 +380,7 @@ describe("Sync", function()
 
 	it("does not put first a first-hand revision far ahead of the clock, which the peer refuses", function()
 		for i = 1, 1500 do
-			memory:hear("Barb Dwyer" .. i, { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
+			memory:hear("Barb Dwyer" .. letters(i), { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
 		end
 		memory:hear("Anna Conda", { nickname = "Ann", revision = now + 10 * Sync.FRESH })
 		memory:hear("Ella Vator", { nickname = "Ella", revision = now - 10 })
@@ -400,10 +401,10 @@ describe("Sync", function()
 
 	it("passes on up to 5,000 first-hand changes of the last day, besides its 1,000 others", function()
 		for i = 1, Memory.MAX_VOUCHED_PER_PEER + 10 do
-			memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = now - i })
+			memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = now - i })
 		end
 		for i = 1, 1500 do
-			memory:hear("Barb Dwyer" .. i, { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
+			memory:hear("Barb Dwyer" .. letters(i), { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
 		end
 		local seen, vouched = {}, 0
 		for _, out in ipairs(sync:receive("Cole Slaw", { kind = "digest", digest = emptyDigest() })) do
@@ -414,7 +415,7 @@ describe("Sync", function()
 			end
 		end
 		assert.equal(Memory.MAX_VOUCHED_PER_PEER, vouched)
-		assert.equal("Anna Conda1", answered("Ella Vator")[1])
+		assert.equal("Anna Condaa", answered("Ella Vator")[1])
 	end)
 
 	it("does not vouch for a first-hand revision ahead of the clock", function()
@@ -441,17 +442,19 @@ describe("Sync", function()
 		for i = 1, Memory.MAX_CHANGES_PER_PEER + 1 do
 			sync:receive("Barb Dwyer", {
 				kind = "identities",
-				identities = { { name = "Anna Conda" .. i, nickname = "Ann", revision = now - 10, vouched = true } },
+				identities = {
+					{ name = "Anna Conda" .. letters(i), nickname = "Ann", revision = now - 10, vouched = true },
+				},
 			})
 		end
-		assert.equal("Ann", memory:recall("Anna Conda" .. (Memory.MAX_CHANGES_PER_PEER + 1)).nickname)
-		assert.equal("Barb Dwyer", memory:recall("Anna Conda1").source)
+		assert.equal("Ann", memory:recall("Anna Conda" .. letters(Memory.MAX_CHANGES_PER_PEER + 1)).nickname)
+		assert.equal("Barb Dwyer", memory:recall("Anna Condaa").source)
 	end)
 
 	it("lets older first-hand identities take turns with second-hand ones", function()
 		for i = 1, 1500 do
-			memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
-			memory:hear("Barb Dwyer" .. i, { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
+			memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
+			memory:hear("Barb Dwyer" .. letters(i), { nickname = "Barb", revision = 900, source = "Peer" .. i % 2 })
 		end
 		local firstHand, secondHand = 0, 0
 		for _, name in ipairs(answered("Cole Slaw")) do
@@ -801,7 +804,7 @@ describe("Sync", function()
 
 	it("makes a guildmate whose answer still went out at 20 minutes wait 6 hours", function()
 		for i = 1, 3000 do
-			memory:hear("Anna Conda" .. i, { nickname = "Ann", revision = 900 })
+			memory:hear("Anna Conda" .. letters(i), { nickname = "Ann", revision = 900 })
 		end
 		local scope = Scope.new({})
 		scope:see({}, { "Mallory Knox" })
@@ -1142,7 +1145,7 @@ describe("Sync", function()
 				now = now + 60
 				sync:receive("Barb Dwyer", {
 					kind = "identities",
-					identities = { { name = "Name Number" .. i, nickname = "Name", revision = 900 } },
+					identities = { { name = "Name Number" .. letters(i), nickname = "Name", revision = 900 } },
 				})
 				sync:tick()
 			end
