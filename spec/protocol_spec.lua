@@ -503,6 +503,13 @@ describe("Protocol for syncs", function()
 				"Hugh-Jass Smith",
 				"O'Hugh Jass",
 				"Hugh Jass.",
+				-- Spaces, punctuation and fullwidth forms past ASCII: look-alikes.
+				"\194\160Hugh Jass", -- a leading no-break space
+				"Hugh\226\128\130Jass Xy", -- an en space
+				"Hugh J\239\188\154ss", -- a fullwidth colon
+				"\239\188\168ugh Jass", -- a fullwidth H
+				"Hugh\194\183 Jass", -- a middle dot
+				"Hugh\226\128\144Jass Xy", -- a Unicode hyphen
 			}) do
 				assertDropped("2:I:900:" .. name .. ":Tony", "malformed")
 			end
