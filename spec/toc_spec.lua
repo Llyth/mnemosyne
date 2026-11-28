@@ -38,4 +38,16 @@ describe("the .toc", function()
 			file:close()
 		end
 	end)
+
+	it("lists every source file", function()
+		local listed = {}
+		for _, path in ipairs(files) do
+			listed[path:gsub("\\", "/")] = true
+		end
+		local found = assert(io.popen('find src -name "*.lua"'))
+		for path in found:lines() do
+			assert.is_true(listed[path], path .. " is missing from the .toc")
+		end
+		found:close()
+	end)
 end)
