@@ -154,6 +154,10 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_Communities", function()
 	end
 
 	hooksecurefunc(chat, "AddMessage", function(_, _, _, message)
+		-- In chat lockdown the message is a secret table: indexing it raises.
+		if not canaccesstable(message) then
+			return
+		end
 		local id = message.messageId
 		if not isKnown(id) then
 			return

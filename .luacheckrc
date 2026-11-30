@@ -85,6 +85,7 @@ read_globals = {
 	"UnitIsPlayer",
 	"UnitName",
 	"UnitNameUnmodified",
+	"canaccesstable",
 	"date",
 	"geterrorhandler",
 	"hooksecurefunc",
