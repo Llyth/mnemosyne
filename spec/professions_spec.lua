@@ -1,4 +1,13 @@
-local ns = require("spec.helpers.addon")("Protocol", "Digest", "Memory", "Scope", "Self", "Copies", "Professions")
+local ns = require("spec.helpers.addon")(
+	"Protocol",
+	"Digest",
+	"Memory",
+	"Scope",
+	"Self",
+	"Copies",
+	"RecipeData",
+	"Professions"
+)
 local Memory, Professions, Protocol, Scope, Self = ns.Memory, ns.Professions, ns.Protocol, ns.Scope, ns.Self
 
 describe("Professions", function()
@@ -440,10 +449,48 @@ describe("Professions", function()
 
 	it("drops from the copies it holds the recipes the game cannot place, once it places one", function()
 		recipeLines = {}
-		professions:hear("Anna Conda", alchemy(900, { 2329, 99999 }))
-		recipeLines = { [2329] = ALCHEMY }
+		professions:hear("Anna Conda", alchemy(900, { 2330, 99999 }))
+		recipeLines = { [2330] = ALCHEMY }
 		professions:prune()
+		assert.same({ 2330 }, shown("Hugh Jass")[1].recipes)
+	end)
+
+	it("drops a peer's recipe RecipeData places in another profession, even while the game places none", function()
+		recipeLines = { [7421] = ALCHEMY }
+		professions:hear("Anna Conda", alchemy(900, { 2329, 7421 }))
 		assert.same({ 2329 }, shown("Hugh Jass")[1].recipes)
+	end)
+
+	it("drops a peer's recipe that needs a higher skill level than its profession has", function()
+		professions:hear("Anna Conda", alchemy(900, { 2329, 3172, 2333 })) -- 2329 needs 1, 3172 110, 2333 140
+		assert.same({ 2329 }, shown("Hugh Jass")[1].recipes) -- at level 75
+		professions:hear("Anna Conda", {
+			name = "Hugh Jass",
+			skillLine = ALCHEMY,
+			level = 110,
+			maxLevel = 150,
+			recipes = { 2329, 3172, 2333 },
+			revision = 950,
+		})
+		assert.same({ 2329, 3172 }, shown("Hugh Jass")[1].recipes)
+	end)
+
+	it("drops from the copies it holds the recipes RecipeData drops, the game asked for none", function()
+		recipeLines = {}
+		professions:hear("Anna Conda", alchemy(900, { 2329, 2333 }))
+		saved.held["Hugh Jass"].skills[ALCHEMY].recipes = { 2329, 7421, 2333 } -- as saved before RecipeData
+		local lookups = 0
+		local loaded = Professions.new(saved, clock, memory, characters, settings, scope, function()
+			lookups = lookups + 1
+		end)
+		loaded:prune()
+		assert.same({ 2329 }, saved.held["Hugh Jass"].skills[ALCHEMY].recipes)
+		assert.equal(0, lookups)
+	end)
+
+	it("gives a recipe's skill line and the skill level it needs from RecipeData, nil for another", function()
+		assert.same({ ALCHEMY, 140 }, { Professions.recipe(2333) })
+		assert.same({}, { Professions.recipe(99999) })
 	end)
 
 	it("says a recipe belongs to a profession unless the game places it in another or cannot place it", function()
@@ -1095,10 +1142,10 @@ describe("Professions", function()
 			return recipeLines[recipe]
 		end)
 		seeLists(loaded, scope, {}, { "Hugh Jass", "Anna Conda" })
-		assert.equal(2, lookups)
+		assert.equal(1, lookups) -- 2330: RecipeData places 2329
 		seeLists(loaded, scope, {}, { "Hugh Jass", "Anna Conda" })
 		loaded:prepare()
-		assert.equal(2, lookups)
+		assert.equal(1, lookups)
 	end)
 
 	it("checks a held copy again while the game could not place all its recipes", function()
@@ -1170,12 +1217,12 @@ describe("Professions", function()
 			return recipeLines[recipe]
 		end)
 		loaded:prune()
-		assert.equal(4, lookups)
+		assert.equal(2, lookups) -- 2330 of each: RecipeData places 2329
 		loaded:prune()
-		assert.equal(6, lookups)
+		assert.equal(3, lookups)
 		recipeLines = { [2329] = ALCHEMY, [2330] = ENCHANTING }
 		loaded:prune()
-		assert.equal(10, lookups)
+		assert.equal(5, lookups)
 		assert.same({ 2329 }, saved.held["Hugh Jass"].skills[ALCHEMY].recipes)
 		assert.same({ 2329 }, saved.held["Cole Slaw"].skills[ALCHEMY].recipes)
 	end)

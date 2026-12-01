@@ -1,4 +1,5 @@
-local ns = require("spec.helpers.addon")("Protocol", "Digest", "Memory", "Copies", "Professions", "Catalog")
+local ns =
+	require("spec.helpers.addon")("Protocol", "Digest", "Memory", "Copies", "RecipeData", "Professions", "Catalog")
 local Catalog = ns.Catalog
 
 local TAILORING, ALCHEMY, COOKING, FIRST_AID, MINING, HERBALISM = 197, 171, 185, 129, 186, 182

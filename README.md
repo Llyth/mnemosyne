@@ -245,7 +245,9 @@ guildmates and friends also know, and asks you once to open each window. **Share
 characters, shares them when you sync with another player; off, or for a
 character you don't register, other players forget them. Your registered
 characters also say which professions they don't have, so a profession another
-player made up for one of them is dropped when it syncs. A guildmate gets the
+player made up for one of them is dropped when it syncs. A recipe another
+player passes on is dropped when it belongs to another profession, or needs a
+higher skill level than the profession has. A guildmate gets the
 professions of your guild roster and of your own characters (only your own with
 **Pass on what I know** off); a friend outside your guild gets only your own
 characters'. While you play a character you haven't registered, your other
