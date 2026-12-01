@@ -94,15 +94,16 @@ local function recipeIcon(recipeID)
 	return icons[recipeID]
 end
 
--- A recipe row's tooltip: its item's, else the recipe link's, right of the row.
+-- A recipe row's tooltip: the recipe link's (its reagents), else its item's,
+-- right of the row.
 local function showRecipe(row)
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
-	local item = craftedItem(row.recipe)
-	local link = not item and C_TradeSkillUI.GetRecipeLink(row.recipe)
-	if item then
-		GameTooltip:SetItemByID(item)
-	elseif link then
+	local link = C_TradeSkillUI.GetRecipeLink(row.recipe)
+	local item = not link and craftedItem(row.recipe)
+	if link then
 		GameTooltip:SetHyperlink(link)
+	elseif item then
+		GameTooltip:SetItemByID(item)
 	else
 		GameTooltip:SetText(row.name:GetText())
 	end
