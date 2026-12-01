@@ -342,6 +342,12 @@ local function newView(content, viewWidth)
 		refresh()
 	end)
 	text(page, "GameFontNormalSmall", 7, 36, RECIPES_WIDTH - 14):SetText(L.PROFESSIONS_RECIPES)
+	-- The recipes' sort, by name or by skill level then name: saved for the account.
+	local sort = ns.widgets.button(page, L.PROFESSIONS_SORT_NAME, -(RECIPES_WIDTH - 30), 30, 70, function()
+		MnemosyneDB.settings.sortRecipesBySkill = not MnemosyneDB.settings.sortRecipesBySkill or nil
+		refresh()
+	end)
+	ns.widgets.fit(sort, L.PROFESSIONS_SORT_SKILL, L.PROFESSIONS_SORT_NAME)
 	local recipes = scrolledList(page, 0, 52, RECIPES_WIDTH, {
 		{ "name", 27, RECIPES_WIDTH - 100 },
 		{ "count", RECIPES_WIDTH - 68, 40 },
@@ -399,7 +405,9 @@ local function newView(content, viewWidth)
 		titleIcon:SetTexture(professionIcon(skillLine))
 		local wanted = search:GetText()
 		local online = Client.onlineNames()
-		local recipeList = catalog:recipes(skillLine, wanted)
+		local bySkill = MnemosyneDB.settings.sortRecipesBySkill == true
+		sort:SetText(bySkill and L.PROFESSIONS_SORT_SKILL or L.PROFESSIONS_SORT_NAME)
+		local recipeList = catalog:recipes(skillLine, wanted, bySkill)
 		recipes:show(#recipeList, function(row, i)
 			row.recipe = recipeList[i].recipe
 			row.name:SetText(recipeList[i].name)
