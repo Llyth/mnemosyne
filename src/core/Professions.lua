@@ -8,7 +8,8 @@
 -- first-hand wins, disputes, removals, staleness, who is kept, the daily
 -- limit); Professions adds the game's skill lines, what a profession says
 -- (its level, maximum and recipes), and its recipes: those a peer places in
--- another profession are dropped, and those others know are found.
+-- another profession, or above its skill level, are dropped, and those others
+-- know are found.
 local _, ns = ...
 
 local Copies = ns.Copies
@@ -42,6 +43,21 @@ Professions.KEY = "skillLine"
 Professions.FIELDS = { "level", "maxLevel", "recipes" } -- a removal has no level
 Professions.write = Protocol.writeProfession
 
+-- The recipes RecipeData lists, by spell ID: their skill line, and the skill
+-- level each needs.
+local skillLineOf, skillOf = {}, {}
+for skillLine, recipes in pairs(ns.RecipeData) do
+	for recipe, skill in pairs(recipes) do
+		skillLineOf[recipe], skillOf[recipe] = skillLine, skill
+	end
+end
+
+-- A recipe's skill line and the skill level it needs, from RecipeData, or nil
+-- for a recipe it does not list.
+function Professions.recipe(recipe)
+	return skillLineOf[recipe], skillOf[recipe]
+end
+
 -- saved: the table Professions keeps its professions in
 -- (MnemosyneCharacterDB.professions).
 -- clock, memory, characters, settings, scope, playerName: as Copies.new takes them.
@@ -67,32 +83,40 @@ function Professions.belongsTo(lookedUp, skillLine)
 	return lookedUp ~= nil and (not Professions.SKILL_LINES[lookedUp] or lookedUp == skillLine)
 end
 
--- A peer's recipes of a profession without those the game places in another
--- (1.1.x saved a window's recipes under the profession opened before) or
--- cannot place: a hostile peer could fill each copy with 600 made-up IDs. All
--- are kept while the game has placed no recipe this session (its lookup
--- missing, or answering nothing), so real recipes are never lost to it. The
--- same table when none is dropped; then whether checking them again would
--- change nothing.
-local function ownRecipes(self, skillLine, recipes)
+-- A peer's recipes of a profession at a skill level without those placed in
+-- another profession (1.1.x saved a window's recipes under the profession
+-- opened before) or nowhere: a hostile peer could fill each copy with 600
+-- made-up IDs. RecipeData places a recipe it lists, and drops it above the
+-- skill level too, since it cannot have been learned; the game places the
+-- others. Those are all kept while the game has placed no recipe this session
+-- (its lookup missing, or answering nothing), so real recipes are never lost
+-- to it. The same table when none is dropped; then whether checking them again
+-- would change nothing.
+local function ownRecipes(self, skillLine, level, recipes)
 	if not recipes then
 		return nil, true
 	end
-	local lookedUp = {}
+	local lookedUp, unlisted = {}, false
 	for i, recipe in ipairs(recipes) do
-		lookedUp[i] = self.recipeSkillLine(recipe)
-		self.placesRecipes = self.placesRecipes or lookedUp[i] ~= nil
-	end
-	if not self.placesRecipes then
-		return recipes, false
+		if not skillLineOf[recipe] then
+			unlisted = true
+			lookedUp[i] = self.recipeSkillLine(recipe)
+			self.placesRecipes = self.placesRecipes or lookedUp[i] ~= nil
+		end
 	end
 	local kept = {}
 	for i, recipe in ipairs(recipes) do
-		if Professions.belongsTo(lookedUp[i], skillLine) then
+		local keep
+		if skillLineOf[recipe] then
+			keep = skillLineOf[recipe] == skillLine and not (level and skillOf[recipe] > level)
+		else
+			keep = not self.placesRecipes or Professions.belongsTo(lookedUp[i], skillLine)
+		end
+		if keep then
 			kept[#kept + 1] = recipe
 		end
 	end
-	return #kept < #recipes and kept or recipes, true
+	return #kept < #recipes and kept or recipes, self.placesRecipes or not unlisted
 end
 
 -- This account's characters' professions, as Self reads them (Copies' hooks):
@@ -116,12 +140,11 @@ end
 
 -- Places a peer's recipes as it is heard (ownRecipes).
 function Professions:clean(skillLine, heard)
-	heard.recipes = ownRecipes(self, skillLine, heard.recipes)
+	heard.recipes = ownRecipes(self, skillLine, heard.level, heard.recipes)
 end
 
 -- Drops quietly the professions no longer kept (Copies:prune). Then drops from
--- the peers' professions held the recipes the game
--- places in another profession or cannot place, each copy once this session
+-- the peers' professions held the recipes ownRecipes drops, each copy once this session
 -- after the game placed a recipe; while it has placed none, one copy a prune,
 -- to find whether it does now. only (name -> character held), when given:
 -- those characters only, as a sync starts (prepare).
@@ -134,7 +157,7 @@ function Professions:prune(only)
 				local checked = self.checked[profession]
 				if checked == nil or (checked == false and (self.placesRecipes or not probed)) then
 					probed = probed or (checked == false and not self.placesRecipes)
-					local recipes, placed = ownRecipes(self, skillLine, profession.recipes)
+					local recipes, placed = ownRecipes(self, skillLine, profession.level, profession.recipes)
 					if recipes ~= profession.recipes then
 						profession.recipes = recipes
 						self.hashes[profession] = nil

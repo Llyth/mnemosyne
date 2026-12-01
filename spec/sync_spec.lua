@@ -6,6 +6,7 @@ local ns = require("spec.helpers.addon")(
 	"Self",
 	"Scope",
 	"Copies",
+	"RecipeData",
 	"Professions",
 	"Milestones",
 	"Progress",
