@@ -104,15 +104,18 @@ function Catalog:professions()
 end
 
 -- A profession's recipes whose name contains the text, ignoring case and
--- accents: { recipe, name, characters (how many know it) }, by name.
-function Catalog:recipes(skillLine, text)
+-- accents: { recipe, name, skill (the skill level it needs, nil when
+-- RecipeData does not list it), characters (how many know it) }, by name; with
+-- bySkill, by skill level first, those without one last.
+function Catalog:recipes(skillLine, text, bySkill)
 	local found, byRecipe = {}, {}
 	for _, entry in ipairs(self.entries) do
 		if entry.skillLine == skillLine then
 			for _, id in ipairs(entry.recipes or {}) do
 				local recipe = byRecipe[id]
 				if not recipe then
-					recipe = { recipe = id, name = named(self.lookups.recipe, id), characters = 0 }
+					local _, skill = ns.Professions.recipe(id)
+					recipe = { recipe = id, name = named(self.lookups.recipe, id), skill = skill, characters = 0 }
 					byRecipe[id] = recipe
 					if ns.Memory.matches(text, recipe.name) then
 						found[#found + 1] = recipe
@@ -122,7 +125,14 @@ function Catalog:recipes(skillLine, text)
 			end
 		end
 	end
-	sortByName(found, "recipe")
+	sortByName(found, "recipe", bySkill and function(a, b)
+		if a.skill ~= b.skill then
+			if not (a.skill and b.skill) then
+				return b.skill == nil
+			end
+			return a.skill < b.skill
+		end
+	end)
 	return found
 end
 
