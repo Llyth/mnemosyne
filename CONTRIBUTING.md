@@ -68,7 +68,7 @@ Configuration and automation:
 | `.github/workflows/ci.yml` | CI on pull requests (not on push to `main`), see [Checks](#checks) |
 | `.github/workflows/pr-meta.yml` | One job per new pull request: assigns it to its author and labels it from its title, falling back to `chore` |
 | `.github/workflows/release.yml`, `.github/configs/draft-release.yml` | Release notes drafted on every merge to `main` that changes the addon; a manual run builds, uploads and publishes, see [Releases](#releases) |
-| `.github/workflows/cache-warm.yml`, `.github/actions/setup/` | The shared setup (uv, and the Lua build cached by the hash of `scripts/setup-lua.sh`), and its caches refilled on `main` so pull requests start warm |
+| `.github/workflows/cache-warm.yml`, `.github/actions/setup/` | The shared setup (uv, and the Lua build cached by the hash of `scripts/setup-lua.sh` and `uv.lock`), and its caches refilled on `main` so pull requests start warm |
 | `.github/workflows/trivy.yml`, `trivy.yaml` | Weekly Trivy scan of `main`, the same as the CI `trivy` job |
 | `.github/dependabot.yml` | Weekly updates of the dev tools, the actions and the pre-commit hooks, with a 7-day cooldown |
 | `.github/ISSUE_TEMPLATE/` | The bug report form, which asks for the in-game debug report |
@@ -216,7 +216,7 @@ Dependabot (`.github/dependabot.yml`) opens weekly pull requests, with a 7-day
 cooldown, for the dev tools in `uv.lock` (grouped as `dev-tools`, labeled
 `no-release`), the GitHub Actions (pinned by commit SHA) and the pre-commit hooks.
 busted and luacheck are pinned in `scripts/setup-lua.sh` and bumped by hand; the
-cache key follows the script, so CI rebuilds them on the next run. The packager
+cache key follows the script (and `uv.lock`), so CI rebuilds them on the next run. The packager
 (`BigWigsMods/packager`) is an action, so Dependabot bumps it; read its changelog
 for Forever changes before merging. The addon itself embeds no library.
 
