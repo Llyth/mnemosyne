@@ -148,6 +148,20 @@ describe("Outbox", function()
 		assert.same({ "answer:WHISPER:Anna Conda", "answer:WHISPER:Anna Conda", "answer:WHISPER:Barb Dwyer" }, sent)
 	end)
 
+	it("spends the whole burst on a throttled message, so the next ones that cost wait for it to refill", function()
+		for i = 1, 3 do
+			outbox:add("ask", "GUILD", "Peer " .. i)
+		end
+		results["Peer 1"] = "retry"
+		outbox:flush(port)
+		results["Peer 1"] = nil
+		outbox:flush(port)
+		assert.equal(1, #sent)
+		now = 1
+		outbox:flush(port)
+		assert.same({ "ask:GUILD:Peer 1", "ask:GUILD:Peer 1" }, sent)
+	end)
+
 	it("drops the rest of a sync once the peer cannot get it", function()
 		outbox:addSyncs({ sync("Anna Conda", "a1"), sync("Anna Conda", "a2") })
 		outbox:addSyncs({ sync("Barb Dwyer", "b1"), sync("Barb Dwyer", "b2") })

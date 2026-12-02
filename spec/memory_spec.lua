@@ -555,6 +555,16 @@ describe("Memory, second-hand", function()
 			Memory.MAX_SECOND_HAND = max
 		end)
 
+		it("gives back the place of a second-hand identity it forgets", function()
+			hearFrom("Peer One", "Xa Va", "Xa", 900)
+			now = now + 1
+			hearFrom("Peer One", "Ya Va", "Ya", 900)
+			memory:forget("Xa Va")
+			now = now + 1
+			assert.is_true(hearFrom("Peer One", "Za Va", "Za", 900))
+			assert.is_not_nil(memory:recall("Ya Va"))
+		end)
+
 		it("drops a nickname before a removal heard longer ago", function()
 			hearFrom("Peer One", "Xa Va", nil, 900)
 			now = now + 1
