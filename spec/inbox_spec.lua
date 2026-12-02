@@ -316,4 +316,73 @@ describe("Inbox", function()
 		inbox:forget("Anna Conda")
 		assert.equal(1, inbox:peerCount())
 	end)
+
+	describe("whispers waiting out combat or lockdown", function()
+		local function park(sender, count)
+			for i = 1, count do
+				inbox:park(sender, "WHISPER", "chunk " .. i)
+			end
+		end
+
+		it("lets a whisper wait while paused and hands it over once the pause ends", function()
+			paused = true
+			assert.is_true(inbox:park("Anna Conda", "WHISPER", "hello"))
+			assert.is_nil(inbox:unpark())
+			assert.equal(1, inbox:parked())
+			paused = false
+			assert.same({ "Anna Conda", "WHISPER", "hello" }, { inbox:unpark() })
+			assert.equal(0, inbox:parked())
+			assert.is_nil(inbox:unpark())
+		end)
+
+		it("lets only a whisper wait, while paused or while others wait", function()
+			assert.is_false(inbox:park("Anna Conda", "WHISPER", "hello"))
+			paused = true
+			assert.is_false(inbox:park("Anna Conda", "GUILD", "hello"))
+			inbox:park("Anna Conda", "WHISPER", "first")
+			paused = false
+			assert.is_true(inbox:park("Barb Dwyer", "WHISPER", "second"))
+			assert.equal("first", select(3, inbox:unpark()))
+			assert.equal("second", select(3, inbox:unpark()))
+			assert.is_false(inbox:park("Anna Conda", "WHISPER", "third"))
+		end)
+
+		it("drops a whisper from outside the scope instead of letting it wait", function()
+			paused = true
+			assert.is_true(inbox:park("Mallory Knox", "WHISPER", "hello"))
+			assert.equal(0, inbox:parked())
+			assert.same({ "Mallory Knox scope" }, dropped)
+		end)
+
+		it("drops one peer's whispers past its share, and still lets another peer's wait", function()
+			paused = true
+			park("Mallory Fludd", Inbox.PARK_MAX)
+			assert.equal(Inbox.PARK_PER_SENDER, inbox:parked())
+			assert.equal(Inbox.PARK_MAX - Inbox.PARK_PER_SENDER, #dropped)
+			assert.equal("Mallory Fludd flood", dropped[1])
+			inbox:park("Anna Conda", "WHISPER", "chunk")
+			assert.equal(Inbox.PARK_PER_SENDER + 1, inbox:parked())
+		end)
+
+		it("gives a peer its share back as its whispers are handed over", function()
+			paused = true
+			park("Anna Conda", Inbox.PARK_PER_SENDER)
+			paused = false
+			inbox:unpark()
+			inbox:park("Anna Conda", "WHISPER", "one more")
+			assert.equal(Inbox.PARK_PER_SENDER, inbox:parked())
+			assert.same({}, dropped)
+		end)
+
+		it("drops any whisper once 1,000 wait", function()
+			paused = true
+			for i = 1, Inbox.PARK_MAX / Inbox.PARK_PER_SENDER do
+				park("Peer " .. i, Inbox.PARK_PER_SENDER)
+			end
+			assert.equal(Inbox.PARK_MAX, inbox:parked())
+			inbox:park("Anna Conda", "WHISPER", "chunk")
+			assert.equal(Inbox.PARK_MAX, inbox:parked())
+			assert.same({ "Anna Conda paused" }, dropped)
+		end)
+	end)
 end)

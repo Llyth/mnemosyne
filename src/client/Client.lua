@@ -886,47 +886,29 @@ function handlers.PLAYER_REGEN_ENABLED()
 	end
 end
 
--- Whispers heard in combat or lockdown (syncs, mostly) wait to be read until
--- it ends, a few at each look: nothing could be sent meanwhile, and reading
--- a sync costs. At most 1,000 wait; one more is dropped, as a lost chunk.
-local PARK_MAX = 1000
+-- Whispers heard in combat or lockdown wait in Inbox (Inbox:park) until it
+-- ends, then are read a few at each look.
 local REPLAY_EVERY, REPLAY_COUNT = 0.25, 10 -- seconds, whispers read at each look
-local parked, parkedFirst, parkedLast = {}, 1, 0
 local replayTicker
 local receive -- the whisper's way to Inbox, defined below
 
 local function replay()
-	if Client.isPaused() then
-		return
-	end
 	for _ = 1, REPLAY_COUNT do
-		local message = parked[parkedFirst]
-		if not message then
+		local sender, channel, text = inbox:unpark()
+		if not sender then
 			break
 		end
-		parked[parkedFirst], parkedFirst = nil, parkedFirst + 1
-		receive(message[1], message[2], message[3])
+		receive(text, channel, sender)
 	end
-	if parkedFirst > parkedLast then
-		parkedFirst, parkedLast = 1, 0
+	if inbox:parked() == 0 then
 		replayTicker:Cancel()
 		replayTicker = nil
 	end
 end
 
-local function park(text, channel, sender)
-	if parkedLast - parkedFirst + 1 >= PARK_MAX then
-		Debug.dropped(sender, "paused", text)
-		return
-	end
-	parkedLast = parkedLast + 1
-	parked[parkedLast] = { text, channel, sender }
-	replayTicker = replayTicker or C_Timer.NewTicker(REPLAY_EVERY, replay)
-end
-
 -- A message from a peer goes to Inbox once known to hold no secret value
--- (comparing one raises an error); a whisper in scope waits while paused, or
--- while others wait (park).
+-- (comparing one raises an error); a whisper waits while paused, or while
+-- others wait (Inbox:park).
 function handlers.CHAT_MSG_ADDON(prefix, text, channel, sender)
 	local isKnown = Client.isKnown
 	if not isKnown(prefix) or prefix ~= Protocol.PREFIX then
@@ -936,13 +918,9 @@ function handlers.CHAT_MSG_ADDON(prefix, text, channel, sender)
 		Debug.dropped(nil, "secret", "?")
 		return
 	end
-	if channel == "WHISPER" and (replayTicker or Client.isPaused()) then
-		-- Checked before it waits, as Inbox would: anyone's whispers would
-		-- otherwise fill the 1,000 places and drop the syncs in scope.
-		if Client.inScope(sender) then
-			park(text, channel, sender)
-		else
-			Debug.dropped(sender, "scope", text)
+	if inbox:park(sender, channel, text) then
+		if inbox:parked() > 0 then
+			replayTicker = replayTicker or C_Timer.NewTicker(REPLAY_EVERY, replay)
 		end
 		return
 	end

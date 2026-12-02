@@ -18,6 +18,14 @@ ns.Inbox = Inbox
 
 Inbox.ANSWER_COOLDOWN = 60 -- seconds before answering the same sender again
 Inbox.LOGIN_WINDOW, Inbox.LOGIN_SYNCS = 60, 3 -- after login, sync with the first 3 peers answering within a minute
+-- Whispers waiting out combat or lockdown (park): at most 1,000, and 250 from
+-- one sender, so one sender's flood drops only its own. 250 is a minute of a
+-- peer's sync at the paced queue's 1 KB a second (Outbox, chunks of 255 bytes:
+-- about 4 a second), four minutes from a peer in an instance (1 a second); a
+-- quarter of the places, so the 2 syncs running at once (Sync.MAX_RUNNING)
+-- and one flooding sender still leave a quarter for everyone else.
+Inbox.PARK_MAX = 1000
+Inbox.PARK_PER_SENDER = 250
 
 -- The channels of the group: a message there from a peer is a group member's.
 local GROUP_CHANNELS = { PARTY = true, RAID = true, INSTANCE_CHAT = true }
@@ -73,6 +81,10 @@ function Inbox.new(deps)
 		loginAt = deps.clock(),
 		loginSyncs = 0,
 		toldNewer = false, -- the notice that a newer Mnemosyne exists, once a session
+		parkedQueue = {}, -- { sender, channel, text }, from parkedFirst to parkedLast
+		parkedFirst = 1,
+		parkedLast = 0,
+		parkedBy = {}, -- sender -> how many of its whispers wait
 	}, Inbox)
 end
 
@@ -146,6 +158,53 @@ end
 -- Forgets having heard a peer (the echo peer, once turned off).
 function Inbox:forget(peer)
 	self.heardAt[peer] = nil
+end
+
+-- How many whispers wait (park).
+function Inbox:parked()
+	return self.parkedLast - self.parkedFirst + 1
+end
+
+-- Whispers heard in combat or lockdown (syncs, mostly) wait to be read until
+-- it ends: nothing could be sent meanwhile, and reading a sync costs. A
+-- whisper also waits while others do, so they are read in order. Out of scope,
+-- it is dropped before it waits, as receive would: anyone's whispers would
+-- otherwise fill the places and drop the syncs in scope. One more than
+-- PARK_MAX ("paused"), or than a sender's PARK_PER_SENDER ("flood"), is
+-- dropped, as a lost chunk.
+-- Returns false when the message is to be received now.
+function Inbox:park(sender, channel, text)
+	if channel ~= "WHISPER" or (self:parked() == 0 and not self.paused()) then
+		return false
+	end
+	if not self.inScope(sender) then
+		self.log.dropped(sender, "scope", text)
+	elseif (self.parkedBy[sender] or 0) >= Inbox.PARK_PER_SENDER then
+		self.log.dropped(sender, "flood", text)
+	elseif self:parked() >= Inbox.PARK_MAX then
+		self.log.dropped(sender, "paused", text)
+	else
+		self.parkedLast = self.parkedLast + 1
+		self.parkedQueue[self.parkedLast] = { sender, channel, text }
+		self.parkedBy[sender] = (self.parkedBy[sender] or 0) + 1
+	end
+	return true
+end
+
+-- Hands over the whisper that waited longest, to receive: its sender, channel
+-- and text; nothing while paused or when none waits.
+function Inbox:unpark()
+	local message = self.parkedQueue[self.parkedFirst]
+	if not message or self.paused() then
+		return nil
+	end
+	self.parkedQueue[self.parkedFirst], self.parkedFirst = nil, self.parkedFirst + 1
+	if self.parkedFirst > self.parkedLast then
+		self.parkedFirst, self.parkedLast = 1, 0
+	end
+	local sender = message[1]
+	self.parkedBy[sender] = self.parkedBy[sender] > 1 and self.parkedBy[sender] - 1 or nil
+	return sender, message[2], message[3]
 end
 
 -- Takes a message the server delivered from sender on channel (both known).
