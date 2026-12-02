@@ -490,17 +490,18 @@ describe("Memory, second-hand", function()
 	end)
 
 	it("keeps its drop queue small however often an identity changes", function()
+		collectgarbage("collect")
+		local before = collectgarbage("count")
 		for revision = 1, 10000 do
 			now = 1000 + revision
 			-- Each from one of many peers, as a peer brings at most 1,000 changes a day.
 			local peer = "Barb Dwyer" .. math.ceil(revision / Memory.MAX_CHANGES_PER_PEER)
 			assert.is_true(hearFrom(peer, "Anna Conda", "Ann", revision))
 		end
-		local queued = 0
-		for _ in pairs(memory.queued) do
-			queued = queued + 1
-		end
-		assert.equal(1, queued)
+		collectgarbage("collect")
+		-- In kilobytes: one identity and 10 peers' counts, where an entry kept for each
+		-- change would take some 250.
+		assert.is_true(collectgarbage("count") - before < 32)
 	end)
 
 	it("still drops the identity heard first once its drop queue is compacted", function()
@@ -565,6 +566,16 @@ describe("Memory, second-hand", function()
 			assert.is_not_nil(memory:recall("Ya Va"))
 		end)
 
+		-- Whether it counts only the second-hand identities it holds: one of them
+		-- heard first-hand leaves a place, which the next one heard takes without
+		-- dropping the removal held.
+		local function leavesAPlace(heardFirstHand, removal)
+			now = now + 1
+			memory:hear(heardFirstHand, { nickname = "Tony", revision = 900 })
+			assert.is_true(hearFrom("Peer Three", "Qa Va", "Qa", 900))
+			return (memory:isWithdrawn(removal))
+		end
+
 		it("drops a nickname before a removal heard longer ago", function()
 			hearFrom("Peer One", "Xa Va", nil, 900)
 			now = now + 1
@@ -574,8 +585,8 @@ describe("Memory, second-hand", function()
 			assert.is_false(hearFrom("Peer Two", "Xa Va", "Tony", 800))
 			assert.is_true((memory:isWithdrawn("Xa Va")))
 			assert.is_nil(memory:recall("Ya Va"))
-			assert.equal(2, memory.secondHand)
 			assert.equal(1, memory:count()) -- the removal is held, not shown
+			assert.is_true(leavesAPlace("Za Va", "Xa Va"))
 		end)
 
 		it("drops a nickname before one disputed by a removal since", function()
@@ -587,7 +598,7 @@ describe("Memory, second-hand", function()
 			assert.is_true(hearFrom("Peer One", "Za Va", "Za", 900))
 			assert.is_true((memory:isWithdrawn("Xa Va")))
 			assert.is_nil(memory:recall("Ya Va"))
-			assert.equal(2, memory.secondHand)
+			assert.is_true(leavesAPlace("Za Va", "Xa Va"))
 		end)
 
 		it("drops the removal heard longest ago once only removals are left, after a reload too", function()
@@ -603,8 +614,8 @@ describe("Memory, second-hand", function()
 			assert.is_true(hearFrom("Peer One", "Wa Va", "Wa", 900))
 			assert.is_nil(memory:recall("Za Va"))
 			assert.is_true((memory:isWithdrawn("Ya Va")))
-			assert.equal(2, memory.secondHand)
 			assert.equal(1, memory:count()) -- the removal is held, not shown
+			assert.is_true(leavesAPlace("Wa Va", "Ya Va"))
 		end)
 	end)
 
@@ -1395,9 +1406,20 @@ describe("Memory, copied", function()
 			copied:empty()
 			assert.same({}, copied:search(""))
 			assert.same({}, copied:forgotten())
-			-- Nothing left counted toward the 20,000 second-hand ones, nor queued to drop.
-			assert.same({ 0 }, { copied.secondHand, next(copied.queued) })
 			assert.equal(Memory.new({}, clock):digest(), copied:digest())
+			-- Nothing left counted toward the second-hand ones it keeps, nor queued to
+			-- drop: it takes as many again, then drops the one heard first.
+			local max = Memory.MAX_SECOND_HAND
+			Memory.MAX_SECOND_HAND = 2
+			finally(function()
+				Memory.MAX_SECOND_HAND = max
+			end)
+			hearFrom(copied, "Barb Dwyer", "Ella Vator", "Ella", 900)
+			hearFrom(copied, "Barb Dwyer", "Hugh Jass", "Tony", 900)
+			assert.equal(2, copied:count())
+			hearFrom(copied, "Barb Dwyer", "Ida Know", "Ida", 900)
+			assert.is_nil(copied:recall("Ella Vator"))
+			assert.equal("Tony", copied:recall("Hugh Jass").nickname)
 			for i = 1, Memory.MAX_CHANGES_PER_PEER do
 				assert.is_true(hearFrom(copied, "Mallory Knox", "Fake Name" .. i, "Mallory", 900))
 			end
