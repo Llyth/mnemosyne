@@ -623,7 +623,7 @@ end
 -- nickname contains the text, ignoring case and accents. Returns a list of
 -- { name, nickname, firstHand, source, heard, disputed, forgotten }, copies,
 -- sorted by nickname (Memory.byNickname), and how many it found.
--- max: at most this many entries, the first by nickname (all when left out).
+-- max: at most this many identities, the first by nickname (all when left out).
 -- keep(name, identity, forgotten): whether to list one, identity nil for a
 -- forgotten character not held; all when left out. Only those count.
 function Memory:list(text, max, keep)
@@ -643,13 +643,13 @@ function Memory:list(text, max, keep)
 		if max and #found >= max and not (last and precedes(foldOf, name, nickname, last)) then
 			return
 		end
-		local entry = { name = name, forgotten = isForgotten or nil }
+		local identity = { name = name, forgotten = isForgotten or nil }
 		if known then
-			entry.nickname, entry.firstHand, entry.source = known.nickname, known.firstHand, known.source
-			entry.heard, entry.disputed = known.heard, known.disputed
+			identity.nickname, identity.firstHand, identity.source = known.nickname, known.firstHand, known.source
+			identity.heard, identity.disputed = known.heard, known.disputed
 		end
 		if not max then
-			found[#found + 1] = entry
+			found[#found + 1] = identity
 			return
 		end
 		-- Kept sorted, and at most max long: a search of the whole memory sorts
@@ -658,7 +658,7 @@ function Memory:list(text, max, keep)
 		while at > 1 and precedes(foldOf, name, nickname, found[at - 1]) do
 			at = at - 1
 		end
-		table.insert(found, at, entry)
+		table.insert(found, at, identity)
 		found[max + 1] = nil
 	end
 	local function listed(name)

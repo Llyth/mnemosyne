@@ -528,11 +528,11 @@ function Self:professions(name)
 	for skillLine, profession in pairs(professionsOf(self, name)) do
 		local last = profession.shared
 		if last then
-			local entry = { skillLine = skillLine, revision = last.revision }
+			local stamped = { skillLine = skillLine, revision = last.revision }
 			if shared and last.level then
-				entry.level, entry.maxLevel, entry.recipes = last.level, last.maxLevel, copy(last.recipes)
+				stamped.level, stamped.maxLevel, stamped.recipes = last.level, last.maxLevel, copy(last.recipes)
 			end
-			found[#found + 1] = entry
+			found[#found + 1] = stamped
 		end
 	end
 	table.sort(found, function(a, b)
@@ -624,9 +624,9 @@ function Self:currentProgress(name)
 	local found = {}
 	for id, milestone in pairs(progressOf(self, name)) do
 		if milestone.state then
-			local entry = cellOf(milestone)
-			entry.milestone = id
-			found[#found + 1] = entry
+			local cell = cellOf(milestone)
+			cell.milestone = id
+			found[#found + 1] = cell
 		end
 	end
 	table.sort(found, byMilestone)
@@ -670,9 +670,9 @@ function Self:progress(name)
 	for id, milestone in pairs(progressOf(self, name)) do
 		local last = milestone.shared
 		if last then
-			local entry = shared and last.state and cellOf(last) or {}
-			entry.milestone, entry.revision = id, last.revision
-			found[#found + 1] = entry
+			local cell = shared and last.state and cellOf(last) or {}
+			cell.milestone, cell.revision = id, last.revision
+			found[#found + 1] = cell
 		end
 	end
 	table.sort(found, byMilestone)

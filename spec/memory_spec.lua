@@ -936,8 +936,8 @@ describe("Memory, second-hand", function()
 
 		local function names(results)
 			local list = {}
-			for _, entry in ipairs(results) do
-				list[#list + 1] = entry.name
+			for _, identity in ipairs(results) do
+				list[#list + 1] = identity.name
 			end
 			return list
 		end

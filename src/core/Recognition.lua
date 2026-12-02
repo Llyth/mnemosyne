@@ -267,26 +267,26 @@ function Recognition:rows(text, max)
 			end
 		end
 	end
-	local entries, found = self.memory:list(text, math.max(max - total, 0), function(name, identity, forgotten)
+	local identities, found = self.memory:list(text, math.max(max - total, 0), function(name, identity, forgotten)
 		return not isOwn(self, name) and (forgotten or self:shows(identity))
 	end)
-	for _, entry in ipairs(entries) do
-		local nickname, heard = entry.nickname or L.PANEL_FORGOTTEN, ""
-		if entry.disputed then
+	for _, identity in ipairs(identities) do
+		local nickname, heard = identity.nickname or L.PANEL_FORGOTTEN, ""
+		if identity.disputed then
 			nickname = L.PANEL_DISPUTED
 		end
-		if entry.source then
-			heard = L.PANEL_FROM:format(entry.source)
-		elseif entry.firstHand then
+		if identity.source then
+			heard = L.PANEL_FROM:format(identity.source)
+		elseif identity.firstHand then
 			-- Forgetting refuses only second-hand copies: this one came back first-hand.
-			heard = entry.forgotten and L.PANEL_FIRST_HAND_FORGOTTEN or L.PANEL_FIRST_HAND
+			heard = identity.forgotten and L.PANEL_FIRST_HAND_FORGOTTEN or L.PANEL_FIRST_HAND
 		end
 		rows[#rows + 1] = {
-			name = entry.name,
+			name = identity.name,
 			nickname = nickname,
 			heard = heard,
-			ago = entry.heard and self:ago(entry.heard) or "",
-			forgotten = entry.forgotten,
+			ago = identity.heard and self:ago(identity.heard) or "",
+			forgotten = identity.forgotten,
 		}
 	end
 	return rows, total + found
