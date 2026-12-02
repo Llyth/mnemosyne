@@ -136,6 +136,14 @@ function Protocol.releaseVersion(text)
 	end
 end
 
+-- The release a peer runs, from the version it sent or one saved by an earlier
+-- copy: only its numbers ("1.4.0" from "1.4.0-beta.1"), since the player sees
+-- it and a peer chooses the rest. Returns it, or nil when it is not a version.
+function Protocol.peerRelease(text)
+	local version = Protocol.releaseVersion(text)
+	return version and version:match("^%d+%.%d+%.%d+")
+end
+
 local KIND_NAME = {}
 for name, letter in pairs(KIND_LETTER) do
 	KIND_NAME[letter] = name
@@ -688,7 +696,7 @@ local function readWhole(text, maxBytes)
 		identity.guid = guid and readGuid(guid)
 		return { kind = kind, identity = identity }
 	elseif kind == "version" then
-		local version = Protocol.releaseVersion(rest:match("^:(.*)$"))
+		local version = Protocol.peerRelease(rest:match("^:(.*)$"))
 		if not version then
 			return nil, "malformed"
 		end

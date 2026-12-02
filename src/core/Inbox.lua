@@ -50,12 +50,16 @@ local SYNC_KINDS = {
 -- log: Debug (isOn, received, dropped).
 -- onNewer(version): tells the player a newer Mnemosyne exists: a newer release,
 -- when it gives the version a peer runs, or else a newer protocol.
--- versions: the saved versions of Mnemosyne peers run, by name.
+-- versions: the saved versions of Mnemosyne peers run, by name; each cut to
+-- its release's numbers (Protocol.peerRelease), or forgotten when not one.
 -- version(): this account's version of Mnemosyne (Protocol.releaseVersion),
 -- nil in a copy the packager did not build.
 -- paused(): whether nothing would go out now (combat or lockdown): a sync
 -- asked for waits (Sync:request); never paused when left out.
 function Inbox.new(deps)
+	for name, version in pairs(deps.versions) do
+		deps.versions[name] = Protocol.peerRelease(version)
+	end
 	return setmetatable({
 		clock = deps.clock,
 		serverClock = deps.serverClock,
