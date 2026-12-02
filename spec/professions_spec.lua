@@ -1157,6 +1157,30 @@ describe("Professions", function()
 		assert.same({ 2329 }, shown("Hugh Jass")[1].recipes)
 	end)
 
+	it("checks the recipes of the copies it holds a few at a time, at each prune and as it warms", function()
+		for _, name in ipairs({ "Hugh Jass", "Cole Slaw", "Anna Conda" }) do
+			local profession = alchemy()
+			profession.name = name
+			professions:hear("Anna Conda", profession)
+			saved.held[name].skills[ALCHEMY].recipes = { 2329, 7421 } -- as saved before RecipeData
+		end
+		local loaded = Professions.new(saved, clock, memory, characters, settings, scope)
+		loaded.CHECKS = 1
+		local function unchecked()
+			local count = 0
+			for _, character in pairs(saved.held) do
+				count = count + #character.skills[ALCHEMY].recipes - 1
+			end
+			return count
+		end
+		assert.is_true(loaded:warm(1))
+		assert.equal(2, unchecked())
+		loaded:prune()
+		assert.equal(1, unchecked())
+		loaded:warm(1)
+		assert.equal(0, unchecked())
+	end)
+
 	it("hashes a few professions at a time before the first digest, the same digest after", function()
 		professions:hear("Anna Conda", alchemy())
 		professions:hear("Anna Conda", { name = "Cole Slaw", skillLine = ALCHEMY, revision = 900 })
@@ -1164,7 +1188,8 @@ describe("Professions", function()
 		local digest =
 			Professions.new({ held = saved.held, seen = saved.seen }, clock, memory, characters, settings, scope)
 				:digest("Barb Dwyer")
-		assert.is_true(professions:warm(2))
+		assert.is_true(professions:warm(2)) -- checks the recipes of two
+		assert.is_true(professions:warm(2)) -- of the third, then hashes one
 		assert.is_false(professions:warm(2))
 		assert.is_false(professions:warm(2))
 		assert.equal(digest, professions:digest("Barb Dwyer"))

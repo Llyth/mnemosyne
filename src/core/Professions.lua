@@ -143,30 +143,76 @@ function Professions:clean(skillLine, heard)
 	heard.recipes = ownRecipes(self, skillLine, heard.level, heard.recipes)
 end
 
+Professions.CHECKS = 15 -- copies not checked yet whose recipes a prune checks at most (warm checks the others)
+
+-- Drops from a peer's profession held the recipes ownRecipes drops, and
+-- remembers that it checked them (checked).
+local function check(self, skillLine, profession)
+	local recipes, placed = ownRecipes(self, skillLine, profession.level, profession.recipes)
+	if recipes ~= profession.recipes then
+		profession.recipes = recipes
+		self.hashes[profession] = nil
+	end
+	self.checked[profession] = placed
+end
+
 -- Drops quietly the professions no longer kept (Copies:prune). Then drops from
 -- the peers' professions held the recipes ownRecipes drops, each copy once this session
 -- after the game placed a recipe; while it has placed none, one copy a prune,
--- to find whether it does now. only (name -> character held), when given:
+-- to find whether it does now. Checks at most CHECKS copies not checked yet,
+-- so the first prune does not check a big guild's all in one frame: warm and
+-- the next prunes check the others. only (name -> character held), when given:
 -- those characters only, as a sync starts (prepare).
 function Professions:prune(only)
 	Copies.prune(self, only)
-	local probed = false
+	local probed, left = false, self.CHECKS
 	for _, character in pairs(only or self.held) do
 		if not character.own then
 			for skillLine, profession in pairs(character.skills) do
 				local checked = self.checked[profession]
-				if checked == nil or (checked == false and (self.placesRecipes or not probed)) then
-					probed = probed or (checked == false and not self.placesRecipes)
-					local recipes, placed = ownRecipes(self, skillLine, profession.level, profession.recipes)
-					if recipes ~= profession.recipes then
-						profession.recipes = recipes
-						self.hashes[profession] = nil
-					end
-					self.checked[profession] = placed
+				if checked == nil and left > 0 then
+					left = left - 1
+					check(self, skillLine, profession)
+				elseif checked == false and (self.placesRecipes or not probed) then
+					probed = probed or not self.placesRecipes
+					check(self, skillLine, profession)
 				end
 			end
 		end
 	end
+end
+
+-- Checks the recipes of up to count peers' professions held not checked yet
+-- (as prune does), then hashes the copies (Copies:warm), count at most
+-- together, so neither the first prune nor the first sync's digest does them
+-- all in one frame. Returns whether some are left. Each call goes on from the
+-- character the last one stopped at; once it went through them all, it only
+-- hashes: a copy heard later is checked as it is heard, and by prune.
+function Professions:warm(count)
+	if not self.recipesWarmed then
+		local name = self.checkingAt
+		local character = name and self.held[name]
+		if not character then
+			name, character = next(self.held)
+		end
+		while name do
+			if not character.own then
+				for skillLine, profession in pairs(character.skills) do
+					if self.checked[profession] == nil then
+						if count == 0 then
+							self.checkingAt = name
+							return true
+						end
+						count = count - 1
+						check(self, skillLine, profession)
+					end
+				end
+			end
+			name, character = next(self.held, name)
+		end
+		self.recipesWarmed = true
+	end
+	return Copies.warm(self, count)
 end
 
 -- What a profession says, as one text: two copies say the same when it matches.
