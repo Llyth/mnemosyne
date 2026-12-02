@@ -147,6 +147,26 @@ describe("Inbox", function()
 			assert.same({}, targets())
 		end)
 
+		it("keeps only the release's numbers of a peer's version, and tells only those", function()
+			local told = {}
+			inbox.onNewer = function(release)
+				told[#told + 1] = release
+			end
+			inbox:receive("Anna Conda", "GUILD", "2:V:9.9.9-mnemo-dl.xyz")
+			assert.equal("9.9.9", versions["Anna Conda"])
+			assert.same({ "9.9.9" }, told)
+		end)
+
+		it(
+			"keeps only the release's numbers of a version saved by an earlier copy, and forgets one that is not",
+			function()
+				local saved =
+					{ ["Anna Conda"] = "9.9.9-mnemo-dl.xyz", ["Barb Dwyer"] = "1.4.0", ["Cole Slaw"] = "|cffff0000" }
+				Inbox.new({ clock = clock, versions = saved })
+				assert.same({ ["Anna Conda"] = "9.9.9", ["Barb Dwyer"] = "1.4.0" }, saved)
+			end
+		)
+
 		it("drops a version from outside the scope", function()
 			inbox:receive("Mallory Knox", "WHISPER", version)
 			assert.is_nil(versions["Mallory Knox"])

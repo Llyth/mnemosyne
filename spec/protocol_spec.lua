@@ -109,7 +109,12 @@ describe("Protocol", function()
 			assertDropped("2:V:vv1.4.0", "malformed")
 			assertDropped("2:V:1.4.0 beta", "malformed")
 			assertDropped("2:V:1.4.0-" .. ("a"):rep(20), "malformed")
-			assert.same({ kind = "version", version = "1.4.0-beta.1" }, Protocol.read("2:V:1.4.0-beta.1"))
+		end)
+
+		it("keeps only the release's numbers from a peer's version, since the player sees it", function()
+			assert.same({ kind = "version", version = "1.4.0" }, Protocol.read("2:V:1.4.0-beta.1"))
+			assert.same({ kind = "version", version = "9.9.9" }, Protocol.read("2:V:9.9.9-mnemo-dl.xyz"))
+			assert.same({ kind = "version", version = "9.9.9" }, Protocol.read("2:V:v9.9.9.example.com"))
 		end)
 
 		it("reads the version a 1.4.0 peer sends, its release's tag, without the v", function()
