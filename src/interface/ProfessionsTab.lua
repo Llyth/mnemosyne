@@ -348,6 +348,22 @@ local function newView(content, viewWidth)
 		refresh()
 	end)
 	ns.widgets.fit(sort, L.PROFESSIONS_SORT_SKILL, L.PROFESSIONS_SORT_NAME)
+	-- The sort's direction, ascending or descending: an arrow, saved for the account.
+	local order = CreateFrame("Button", nil, page)
+	order:SetSize(20, 20)
+	order:SetPoint("TOPLEFT", RECIPES_WIDTH - 28, -31)
+	order:SetNormalTexture("Interface\\Buttons\\UI-SortArrow")
+	order:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+	order:SetScript("OnClick", function()
+		MnemosyneDB.settings.sortRecipesDescending = not MnemosyneDB.settings.sortRecipesDescending or nil
+		refresh()
+	end)
+	order:SetScript("OnEnter", function(self)
+		GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+		GameTooltip:SetText(self.label)
+		GameTooltip:Show()
+	end)
+	order:SetScript("OnLeave", hideTooltip)
 	local recipes = scrolledList(page, 0, 52, RECIPES_WIDTH, {
 		{ "name", 27, RECIPES_WIDTH - 100 },
 		{ "count", RECIPES_WIDTH - 68, 40 },
@@ -407,7 +423,11 @@ local function newView(content, viewWidth)
 		local online = Client.onlineNames()
 		local bySkill = MnemosyneDB.settings.sortRecipesBySkill == true
 		sort:SetText(bySkill and L.PROFESSIONS_SORT_SKILL or L.PROFESSIONS_SORT_NAME)
-		local recipeList = catalog:recipes(skillLine, wanted, bySkill)
+		local descending = MnemosyneDB.settings.sortRecipesDescending == true
+		-- The arrow points down for ascending, as Blizzard's sort arrows; flipped for descending.
+		order:GetNormalTexture():SetTexCoord(0, 0.5625, descending and 1 or 0, descending and 0 or 1)
+		order.label = descending and L.PROFESSIONS_DESCENDING or L.PROFESSIONS_ASCENDING
+		local recipeList = catalog:recipes(skillLine, wanted, bySkill, descending)
 		recipes:show(#recipeList, function(row, i)
 			row.recipe = recipeList[i].recipe
 			row.name:SetText(recipeList[i].name)

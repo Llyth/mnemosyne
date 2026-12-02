@@ -36,9 +36,10 @@ local function named(lookup, id)
 	return lookup and lookup(id) or tostring(id)
 end
 
--- Sorts found by folded name, then by id; before(a, b) comes first when it
--- decides. Each name is folded once, not in every comparison.
-local function sortByName(found, idKey, before)
+-- Sorts found by folded name, then by id, the other way round when descending;
+-- before(a, b) comes first when it decides. Each name is folded once, not in
+-- every comparison.
+local function sortByName(found, idKey, before, descending)
 	local folded = {}
 	for _, item in ipairs(found) do
 		folded[item] = ns.Memory.fold(item.name)
@@ -47,6 +48,9 @@ local function sortByName(found, idKey, before)
 		local first = before and before(a, b)
 		if first ~= nil then
 			return first
+		end
+		if descending then
+			a, b = b, a
 		end
 		if folded[a] ~= folded[b] then
 			return folded[a] < folded[b]
@@ -106,8 +110,9 @@ end
 -- A profession's recipes whose name contains the text, ignoring case and
 -- accents: { recipe, name, skill (the skill level it needs, nil when
 -- RecipeData does not list it), characters (how many know it) }, by name; with
--- bySkill, by skill level first, those without one last.
-function Catalog:recipes(skillLine, text, bySkill)
+-- bySkill, by skill level first, those without one last; descending turns
+-- both orders round, those without a skill level still last.
+function Catalog:recipes(skillLine, text, bySkill, descending)
 	local found, byRecipe = {}, {}
 	for _, entry in ipairs(self.entries) do
 		if entry.skillLine == skillLine then
@@ -125,14 +130,16 @@ function Catalog:recipes(skillLine, text, bySkill)
 			end
 		end
 	end
-	sortByName(found, "recipe", bySkill and function(a, b)
-		if a.skill ~= b.skill then
-			if not (a.skill and b.skill) then
-				return b.skill == nil
+	local bySkillFirst = bySkill
+		and function(a, b)
+			if a.skill ~= b.skill then
+				if not (a.skill and b.skill) then
+					return b.skill == nil
+				end
+				return descending and a.skill > b.skill or not descending and a.skill < b.skill
 			end
-			return a.skill < b.skill
 		end
-	end or nil)
+	sortByName(found, "recipe", bySkillFirst or nil, descending)
 	return found
 end
 

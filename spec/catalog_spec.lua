@@ -176,7 +176,7 @@ describe("Catalog", function()
 			)
 		end)
 
-		it("lists a profession's recipes by the skill level they need, then by name, unlisted ones last", function()
+		it("lists a profession's recipes by skill level then name, or by name, either way round", function()
 			local catalog = Catalog.new(
 				{
 					{
@@ -198,6 +198,8 @@ describe("Catalog", function()
 			assert.same({ "7", "Alpha", "Bravo", "Mike", "Zulu" }, names(catalog:recipes(TAILORING, "")))
 			assert.same({ "7", "Alpha", "Bravo", "Mike", "Zulu" }, names(catalog:recipes(TAILORING, "", false)))
 			assert.equal(25, catalog:recipes(TAILORING, "Mike", true)[1].skill)
+			assert.same({ "Alpha", "Mike", "Bravo", "Zulu", "7" }, names(catalog:recipes(TAILORING, "", true, true)))
+			assert.same({ "Zulu", "Mike", "Bravo", "Alpha", "7" }, names(catalog:recipes(TAILORING, "", false, true)))
 		end)
 
 		it("names a recipe the game cannot name by its ID", function()
