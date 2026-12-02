@@ -196,6 +196,7 @@ describe("Catalog", function()
 			)
 			assert.same({ "Zulu", "Bravo", "Mike", "Alpha", "7" }, names(catalog:recipes(TAILORING, "", true)))
 			assert.same({ "7", "Alpha", "Bravo", "Mike", "Zulu" }, names(catalog:recipes(TAILORING, "")))
+			assert.same({ "7", "Alpha", "Bravo", "Mike", "Zulu" }, names(catalog:recipes(TAILORING, "", false)))
 			assert.equal(25, catalog:recipes(TAILORING, "Mike", true)[1].skill)
 		end)
 

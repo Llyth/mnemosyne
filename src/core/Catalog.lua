@@ -132,7 +132,7 @@ function Catalog:recipes(skillLine, text, bySkill)
 			end
 			return a.skill < b.skill
 		end
-	end)
+	end or nil)
 	return found
 end
 
