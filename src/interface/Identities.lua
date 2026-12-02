@@ -88,14 +88,12 @@ local function newView(content, viewWidth)
 			end
 			row.button = button(row, "", -(viewWidth - 35), 0, 70, function(self)
 				local name = self:GetParent().name:GetText()
+				-- Either redraws every view that shows, this one included.
 				if self:GetParent().forgotten then
 					commands.unforget(name)
 				else
 					commands.forget(name)
 				end
-				-- Every view that shows: Mnemosyne's window and the Guild &
-				-- Communities window can both list the character.
-				ns.Window.refresh()
 			end)
 			fit(row.button, L.PANEL_FORGET, L.PANEL_UNDO)
 			row.whisper = button(row, L.WINDOW_WHISPER, 0, 0, 70, function(self)

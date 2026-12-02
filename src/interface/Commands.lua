@@ -87,6 +87,11 @@ function commands.forget(text)
 	end
 	local forgot, written = ns.memory:forget(name)
 	say((forgot and L.FORGOTTEN or L.ALREADY_FORGOTTEN):format(written, written))
+	-- Every view that shows: Mnemosyne's window and the Guild & Communities
+	-- window can both list the character.
+	if forgot then
+		ns.Window.refresh()
+	end
 end
 
 function commands.unforget(text)
@@ -96,4 +101,7 @@ function commands.unforget(text)
 	end
 	local unforgot, written = ns.memory:unforget(text)
 	say((unforgot and L.UNFORGOTTEN or L.NOT_FORGOTTEN):format(written))
+	if unforgot then
+		ns.Window.refresh()
+	end
 end

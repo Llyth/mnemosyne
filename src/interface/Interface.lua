@@ -48,6 +48,7 @@ function commands.register(nickname, fromPrompt)
 	end
 	say(L.REGISTERED:format(ns.characters:registration(name).nickname))
 	Client.announce(not fromPrompt)
+	ns.Window.refresh()
 	return true
 end
 
@@ -58,6 +59,7 @@ function commands.unregister()
 	end
 	say(L.UNREGISTERED)
 	Client.announce(false)
+	ns.Window.refresh()
 end
 
 -- Keeps the character anonymous, from the registration prompt or the
@@ -65,6 +67,7 @@ end
 function Interface.keepAnonymous()
 	if ns.characters:keepAnonymous(Client.playerName()) then
 		Client.announce(false)
+		ns.Window.refresh()
 	end
 	say(L.KEPT_ANONYMOUS)
 end
