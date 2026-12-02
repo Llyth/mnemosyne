@@ -102,7 +102,12 @@ end
 -- of this account (MnemosyneDB.characterEarlySyncs), character -> peer -> "heard" (its
 -- digest of professions was answered), "progress" (its digest of progress
 -- was) or "synced" (it had its early sync); those saved before each character
--- kept its own (a mark by peer) are let go.
+-- kept its own (a mark by peer) are let go. A mark acts only while the peer
+-- cools (refuses), so one below "synced" is let go here once the character
+-- holds no sync time for the peer: the next sync writes it again, or, if the
+-- peer's digest of progress goes unanswered, owes one early sync, marked "synced".
+-- shortcut: "synced" (and a later release's mark) is kept for good, so a peer
+-- has one early sync only, one short entry per peer that had it.
 -- playerName: returns the full name of the character played, the one that
 -- syncs; nil before login, when nothing syncs.
 -- scope: the Scope, which tells friends and guildmates, who sync more often; with none,
@@ -126,7 +131,15 @@ function Sync.new(saved, clock, memory, settings, professions, progress, early, 
 		end
 	end
 	for character, marks in pairs(early) do
-		if type(marks) ~= "table" then
+		if type(marks) == "table" then
+			local times = saved[character] or {}
+			for peer, mark in pairs(marks) do
+				if rank(mark) < RANK.synced and times[peer] == nil then
+					marks[peer] = nil
+				end
+			end
+		end
+		if type(marks) ~= "table" or next(marks) == nil then
 			early[character] = nil
 		end
 	end

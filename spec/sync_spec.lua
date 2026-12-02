@@ -1544,5 +1544,42 @@ describe("Sync", function()
 				end
 			)
 		end)
+
+		it("lets go at load the early syncs of peers out of the cooldown, but never an early sync had", function()
+			saved[played] = { ["Cole Slaw"] = now - 60 }
+			early[played] = {
+				["Anna Conda"] = "progress",
+				["Barb Dwyer"] = "heard",
+				["Cole Slaw"] = "progress", -- still cooling
+				["Hugh Jass"] = "synced",
+				["Mip Wiq"] = "achievements", -- a later release's mark, then a downgrade
+			}
+			early["Cole Slaw"] = { ["Anna Conda"] = "progress" } -- another character's
+			sync = Sync.new(saved, clock, memory, settings, professions, progress, early, playing, scope)
+			assert.same({
+				[played] = { ["Cole Slaw"] = "progress", ["Hugh Jass"] = "synced", ["Mip Wiq"] = "achievements" },
+			}, early)
+		end)
+
+		it(
+			"syncs early only once with an older peer, which never sends its progress, even past the cooldown",
+			function()
+				sync:request("Barb Dwyer", now)
+				sync:receive("Barb Dwyer", { kind = "professionDigest", digest = NONE })
+				sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
+				sync:receive("Barb Dwyer", { kind = "done" })
+				now = now + LISTED / 4
+				assert.is_true(select(2, sync:request("Barb Dwyer", now)))
+				sync:receive("Barb Dwyer", { kind = "done" })
+				now = now + Sync.COOLDOWN
+				sync = Sync.new(saved, clock, memory, settings, professions, progress, early, playing, scope)
+				assert.is_true(select(2, sync:request("Barb Dwyer", now)))
+				sync:receive("Barb Dwyer", { kind = "professionDigest", digest = NONE })
+				sync:receive("Barb Dwyer", { kind = "digest", digest = emptyDigest() })
+				sync:receive("Barb Dwyer", { kind = "done" })
+				now = now + LISTED / 4
+				assert.same({ {}, false }, { sync:request("Barb Dwyer", now) })
+			end
+		)
 	end)
 end)
