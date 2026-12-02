@@ -664,6 +664,18 @@ describe("Professions", function()
 			assert.is_true(pauses >= 1)
 		end)
 
+		it("passes on the rest from a point that moves with the clock, so later syncs pass on the others", function()
+			professions:hear("Anna Conda", alchemy())
+			professions:hear("Anna Conda", { name = "Cole Slaw", skillLine = ALCHEMY, revision = 900 })
+			professions.MAX_CHANGES_PER_PEER = 1
+			local passed = professions:answer("Anna Conda", other():digest("Barb Dwyer"))
+			now = now + 1
+			local later = professions:answer("Anna Conda", other():digest("Barb Dwyer"))
+			professions.MAX_CHANGES_PER_PEER = nil
+			assert.same({ 1, 1 }, { #passed, #later })
+			assert.same({ "Cole Slaw 171", "Hugh Jass 171" }, names({ passed[1], later[1] }))
+		end)
+
 		it("passes on what the peer lacks, a removal included, with the GUID it knows", function()
 			professions:hear("Anna Conda", alchemy())
 			professions:see("Hugh Jass", "Player-1-00000001")
@@ -1195,6 +1207,18 @@ describe("Professions", function()
 		assert.equal(digest, professions:digest("Barb Dwyer"))
 	end)
 
+	it("goes on hashing from the character it stopped at, leaving one heard since to be hashed when needed", function()
+		professions:hear("Anna Conda", alchemy())
+		professions:hear("Anna Conda", { name = "Cole Slaw", skillLine = ALCHEMY, revision = 900 })
+		professions:prune() -- checks their recipes, so warm only hashes
+		assert.is_true(professions:warm(1))
+		-- One more on each: the one it went through and the one it stopped at.
+		professions:hear("Anna Conda", { name = "Hugh Jass", skillLine = TAILORING, revision = 900 })
+		professions:hear("Anna Conda", { name = "Cole Slaw", skillLine = TAILORING, revision = 900 })
+		professions:prune()
+		assert.is_false(professions:warm(2))
+	end)
+
 	it("leaves the drops to the lists' reads as a sync starts", function()
 		professions:hear("Anna Conda", alchemy())
 		memory:forget("Hugh Jass")
@@ -1259,6 +1283,13 @@ describe("Professions", function()
 		Professions.new(saved, clock, memory, characters, settings, scope)
 		assert.is_nil(saved.newFrom["Anna Conda"])
 		assert.is_not_nil(saved.newFrom["Cole Slaw"])
+	end)
+
+	it("lets go of when a character was seen once it has not been for 30 days, as the lists are read", function()
+		now = now + Professions.KEPT_FOR
+		seeLists(professions, scope, {}, { "Cole Slaw" })
+		assert.is_nil(saved.seen["Hugh Jass"])
+		assert.equal(now, saved.seen["Cole Slaw"])
 	end)
 
 	it("loads what it saved", function()

@@ -359,6 +359,19 @@ describe("Self", function()
 			assert.same({ nickname = "Antoine" }, characters:prompt("Hugh Jass"))
 		end)
 
+		it("pre-fills the latest registered character's nickname, whichever of them it is", function()
+			local names = { "Anna Conda", "Barb Dwyer", "Cole Slaw", "Dee Zaster", "Ella Vator" }
+			local nicknames = { "Ann", "Barb", "Cole", "Dee", "Ella" }
+			for latest = 1, #names do
+				characters = Self.new({}, clock, settings)
+				for i, name in ipairs(names) do
+					now = i == latest and 2000 or 1000 + i
+					characters:register(name, nicknames[i])
+				end
+				assert.same({ nickname = nicknames[latest] }, characters:prompt("Hugh Jass"))
+			end
+		end)
+
 		it("pre-fills what peers say about the character when no other character is registered", function()
 			local heard = { nickname = "Tony", revision = 900, firstHand = false, heard = 950 }
 			assert.same({ nickname = "Tony", fromPeers = true }, characters:prompt("Hugh Jass", heard))

@@ -638,6 +638,18 @@ describe("Protocol for syncs", function()
 			assert.same(identities(16, true), reader:read("Hugh Jass", chunks[#chunks]))
 		end)
 
+		it("starts over when a chunk of the same id says another count: the sender's ids came round again", function()
+			local cut = writer:split(Protocol.write(identities(16, true)))
+			local again = Protocol.newWriter():split(Protocol.write(identities(16))) -- after a reload: id 1 again
+			assert.equal(cut[1]:match("^2:C:(%d+):"), again[1]:match("^2:C:(%d+):"))
+			assert.is_true(#cut > #again)
+			reader:read("Hugh Jass", cut[1])
+			-- Its first chunk last: one the old message holds already would start it over anyway.
+			local chunks = { unpack(again, 2) }
+			chunks[#chunks + 1] = again[1]
+			assert.same(identities(16), deliver("Hugh Jass", chunks))
+		end)
+
 		it("reads the sender's next message when one was cut short", function()
 			local cut = writer:split(Protocol.write(identities(16, true)))
 			reader:read("Hugh Jass", cut[1])
@@ -872,6 +884,16 @@ describe("Protocol for professions", function()
 			count = count + #readWhole(text).professions
 		end
 		assert.equal(20, count)
+	end)
+
+	it("leaves out a profession that could never fit in a message a peer reads whole", function()
+		local recipes = {}
+		for i = 1, 1500 do
+			recipes[i] = 1000000 + i * 997
+		end
+		local huge = { name = "Anna Conda", skillLine = 171, revision = 9, level = 1, maxLevel = 9, recipes = recipes }
+		assert.is_true(#Protocol.writeProfession(huge) > Protocol.MAX_CHUNKED_BYTES)
+		assert.same({ { tailoring, tailoring } }, Protocol.batchProfessions({ tailoring, huge, tailoring }))
 	end)
 
 	describe("drops what it cannot trust", function()
