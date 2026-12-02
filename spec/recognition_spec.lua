@@ -490,6 +490,25 @@ describe("Recognition", function()
 				assert.equal(1, total)
 			end)
 
+			it("lists the name once, as the other character's, not yours, once seen taken", function()
+				memory:hear("Zed Zulu", { nickname = "Bob", revision = 2000 })
+				characters:seeName("Zed Zulu", OTHER) -- in chat, as the game shows it
+				local rows, total = recognition:rows("Zed", 50)
+				assert.same({ "Zed Zulu", "Bob", nil }, { rows[1].name, rows[1].nickname, rows[1].own })
+				assert.equal(1, total)
+			end)
+
+			it(
+				"lists the name once, as the other character's, once it speaks first-hand with a GUID a peer passed on",
+				function()
+					memory:hear("Zed Zulu", { nickname = "Bob", revision = 1900, source = "Barb Dwyer", guid = OTHER })
+					memory:hear("Zed Zulu", { nickname = "Bob", revision = 2000 })
+					local rows, total = recognition:rows("Zed", 50)
+					assert.same({ "Zed Zulu", "Bob", nil }, { rows[1].name, rows[1].nickname, rows[1].own })
+					assert.equal(1, total)
+				end
+			)
+
 			it(
 				"shows the other character's first-hand nickname once it speaks, whatever GUID a peer passed on for yours",
 				function()

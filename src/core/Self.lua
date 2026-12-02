@@ -221,7 +221,8 @@ end
 
 -- The registered and anonymous characters whose name or nickname contains the
 -- text (Memory.matches), sorted by nickname (Memory.byNickname): { name, nickname }, nickname nil for
--- an anonymous one.
+-- an anonymous one. A name another player's character has taken (owns) is
+-- listed too, for Copies:prepare to stop holding its copies as this account's.
 function Self:list(text)
 	local found = {}
 	for name, character in pairs(self.characters) do
@@ -587,11 +588,13 @@ end
 
 -- Every one of this account's characters, sorted by name, whatever its
 -- state: the Progress tab lists them for their own player, with progress or
--- none.
+-- none. A name another player's character has taken (owns) is left to it.
 function Self:names()
 	local found = {}
 	for name in pairs(self.characters) do
-		found[#found + 1] = name
+		if self:owns(name) then
+			found[#found + 1] = name
+		end
 	end
 	table.sort(found)
 	return found

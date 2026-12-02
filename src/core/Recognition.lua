@@ -251,17 +251,20 @@ end
 -- text (Memory:list), sorted by nickname: { name, nickname, heard, ago,
 -- forgotten }, where heard says first-hand or from whom. This account's own
 -- characters come first, marked own (Self:list), and what peers say about them
--- is left out. A disputed identity
+-- is left out; a name another player's character has taken (isOwn, by the GUID
+-- the memory holds too) is left to it, so a name is listed once. A disputed identity
 -- shows as disputed, a forgotten character without an identity as forgotten;
 -- second-hand identities are left out while they do not show, forgotten
 -- characters never. Returns at most max rows, and how many were found.
 function Recognition:rows(text, max)
 	local L, rows, total = self.L, {}, 0
 	for _, own in ipairs(self.characters and self.characters:list(text) or {}) do
-		total = total + 1
-		if total <= max then
-			local nickname = own.nickname or L.PANEL_ANONYMOUS
-			rows[total] = { name = own.name, nickname = nickname, heard = L.PANEL_YOURS, ago = "", own = true }
+		if isOwn(self, own.name) then -- as the identities below are told apart
+			total = total + 1
+			if total <= max then
+				local nickname = own.nickname or L.PANEL_ANONYMOUS
+				rows[total] = { name = own.name, nickname = nickname, heard = L.PANEL_YOURS, ago = "", own = true }
+			end
 		end
 	end
 	local entries, found = self.memory:list(text, math.max(max - total, 0), function(name, identity, forgotten)
