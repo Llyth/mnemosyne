@@ -62,19 +62,21 @@ describe("Inbox", function()
 		})
 	end)
 
-	-- Whom the outbox sends to, each once, in the order first sent to.
-	local function targets()
+	-- Whom the outbox sends to, each once, in the order first sent to; when
+	-- withKinds, each with what it is sent ("answer", "digest", ...), once each,
+	-- the rest of a message sent in chunks left out.
+	local function targets(withKinds)
 		local sent, seen = {}, {}
 		local port = {
 			paused = function()
 				return false
 			end,
 			compose = function(job)
-				return { text = job.text or job.key, target = job.target }
+				return { text = job.text or job.key, target = job.target, kind = job.kind }
 			end,
 			send = function(out)
-				local target = out.target or "?"
-				if not seen[target] then
+				local target = (out.target or "?") .. (withKinds and " " .. out.kind or "")
+				if not seen[target] and not (withKinds and out.kind == "chunk") then
 					seen[target] = true
 					sent[#sent + 1] = target
 				end
@@ -203,12 +205,11 @@ describe("Inbox", function()
 		end)
 
 		it("compares each part as a number, and ignores what follows the patch", function()
-			ownVersion = "1.9.0"
-			hear("Anna Conda", "1.10.0")
-			assert.same({ "1.10.0" }, told)
-			inbox.toldNewer = false
 			ownVersion = "2.0.0-beta.1"
 			hear("Barb Dwyer", "2.0.0")
+			assert.same({}, told)
+			ownVersion = "1.9.0"
+			hear("Anna Conda", "1.10.0")
 			assert.same({ "1.10.0" }, told)
 		end)
 
@@ -297,7 +298,7 @@ describe("Inbox", function()
 		inbox:loggedIn()
 		now = now + Inbox.LOGIN_WINDOW
 		inbox:receive("Anna Conda", "PARTY", ask)
-		assert.is_table(sync.sessions["Anna Conda"])
+		assert.same({ "Anna Conda answer", "Anna Conda digest" }, targets(true))
 	end)
 
 	it("does not sync with a group member announcing itself as the group grows", function()
@@ -310,7 +311,7 @@ describe("Inbox", function()
 	it("lets a group member's sync wait in combat or lockdown", function()
 		paused = true
 		inbox:receive("Anna Conda", "PARTY", ask)
-		assert.is_nil(sync.sessions["Anna Conda"])
+		assert.same({ "Anna Conda answer" }, targets(true))
 		assert.equal(1, sync:waitingCount())
 	end)
 
