@@ -264,7 +264,7 @@ local function newView(content, viewWidth, place)
 
 	-- Draws a cell: ✓ and the item's icon; in progress, a short text and the
 	-- icon of what it leads to, or Upper Blackrock Spire's three gems; else -.
-	local function fillCell(cell, milestone, entry)
+	local function fillCell(cell, milestone, copy)
 		cell.milestone, cell.item, cell.quest, cell.note, cell.status = milestone, nil, nil, nil, nil
 		cell.mark:Hide()
 		cell.icon:Hide()
@@ -274,23 +274,23 @@ local function newView(content, viewWidth, place)
 		cell.text:SetTextColor(1, 1, 1)
 		cell.text:SetPoint("TOPLEFT", 0, -4)
 		cell.text:SetWidth(width - 2)
-		cell:SetAlpha(entry and entry.source and 0.6 or 1)
+		cell:SetAlpha(copy and copy.source and 0.6 or 1)
 		local shown = NONE
 		if milestone.placeholder then
 			cell.text:SetTextColor(GREY, GREY, GREY)
 			cell.note = L.PROGRESS_NOT_YET
-		elseif entry and entry.state == "done" then
-			cell.item = entry.item or milestone.items[1]
+		elseif copy and copy.state == "done" then
+			cell.item = copy.item or milestone.items[1]
 			cell.mark:SetPoint("LEFT", 0, 0)
 			cell.mark:Show()
 			cell.icon:SetPoint("LEFT", 15, 0)
 			cell.icon:SetTexture(itemIcon(cell.item))
 			cell.icon:Show()
 			shown = ""
-		elseif entry and entry.state == "progress" then
-			cell.quest, cell.item = entry.quest, entry.item
+		elseif copy and copy.state == "progress" then
+			cell.quest, cell.item = copy.quest, copy.item
 			if milestone.gems then
-				local held = Grid.gems(entry)
+				local held = Grid.gems(copy)
 				for i, gem in ipairs(cell.gems) do
 					gem.item, gem.milestone = milestone.gems[i], milestone.id
 					gem.texture:SetTexture(itemIcon(gem.item))
@@ -298,24 +298,24 @@ local function newView(content, viewWidth, place)
 					gem.texture:SetAlpha(held[i] and 1 or 0.35)
 					gem:Show()
 				end
-				shown = among(entry.item, milestone.seals) and L.PROGRESS_SEAL or ""
+				shown = among(copy.item, milestone.seals) and L.PROGRESS_SEAL or ""
 				cell.text:SetPoint("TOPLEFT", 46, -4)
 				cell.text:SetWidth(math.max(1, width - 48))
 			else
 				cell.item = cell.item or not cell.quest and milestone.items[1] or nil
 				cell.icon:SetPoint("LEFT", 0, 0)
-				cell.icon:SetTexture(itemIcon(entry.item or milestone.items[1]))
+				cell.icon:SetTexture(itemIcon(copy.item or milestone.items[1]))
 				cell.icon:Show()
 				shown = L.PROGRESS_IN_PROGRESS
 				cell.text:SetPoint("TOPLEFT", 18, -4)
 				cell.text:SetWidth(math.max(1, width - 20))
 			end
 			cell.status = shown ~= "" and shown or L.PROGRESS_IN_PROGRESS
-		elseif entry and entry.disputed then
+		elseif copy and copy.disputed then
 			cell.note = L.PROGRESS_DISPUTED
 		end
-		if entry and entry.source then
-			cell.note = L.PROGRESS_HEARD_FROM:format(entry.source)
+		if copy and copy.source then
+			cell.note = L.PROGRESS_HEARD_FROM:format(copy.source)
 			shown = shown ~= "" and L.SECOND_HAND:format(shown) or shown
 		end
 		cell.text:SetText(shown)

@@ -23,13 +23,13 @@ function Grid.columns(category)
 	return found
 end
 
--- entries: Progress:list(). showSecondHand: the setting; while it is off,
+-- cells: Progress:list(). showSecondHand: the setting; while it is off,
 -- second-hand copies are left out (disputed ones too), your own characters'
 -- never. nickname(name): the character's nickname as it shows and bare (for
 -- sorting), or nil when its identity does not show. own (optional): your
 -- own characters' names, each a row even with no progress (shown when
 -- everyone shows).
-function Grid.new(entries, showSecondHand, nickname, own)
+function Grid.new(cells, showSecondHand, nickname, own)
 	local characters, byName = {}, {}
 	local function characterOf(name)
 		local character = byName[name]
@@ -42,12 +42,12 @@ function Grid.new(entries, showSecondHand, nickname, own)
 		end
 		return character
 	end
-	for _, entry in ipairs(entries) do
-		-- A dispute is between second-hand copies: a disputed entry is second-hand.
-		if showSecondHand or entry.own or (entry.firstHand ~= false and not entry.disputed) then
-			local character = characterOf(entry.name)
-			character.cells[entry.milestone] = entry
-			character.own = character.own or entry.own
+	for _, cell in ipairs(cells) do
+		-- A dispute is between second-hand copies: a disputed cell is second-hand.
+		if showSecondHand or cell.own or (cell.firstHand ~= false and not cell.disputed) then
+			local character = characterOf(cell.name)
+			character.cells[cell.milestone] = cell
+			character.own = character.own or cell.own
 		end
 	end
 	for _, name in ipairs(own or {}) do

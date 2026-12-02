@@ -14,7 +14,7 @@ function Catalog.isSecondary(skillLine)
 	return ns.Professions.SKILL_LINES[skillLine] == "secondary"
 end
 
--- entries: Professions:list(). showSecondHand: the setting; while it is off,
+-- copies: Professions:list(). showSecondHand: the setting; while it is off,
 -- second-hand professions are left out, your own characters' never.
 -- lookups: { profession = function(skillLine), recipe = function(recipeID),
 -- nickname = function(name) }, each giving the name to show, or nil: a
@@ -22,14 +22,14 @@ end
 -- identity does not show has no nickname. known: the game's professions, a
 -- table keyed by skill line (Professions.SKILL_LINES), shown even when nobody
 -- has them (nil for none).
-function Catalog.new(entries, showSecondHand, lookups, known)
+function Catalog.new(copies, showSecondHand, lookups, known)
 	local shown = {}
-	for _, entry in ipairs(entries) do
-		if not entry.disputed and (showSecondHand or entry.own or entry.firstHand ~= false) then
-			shown[#shown + 1] = entry
+	for _, copy in ipairs(copies) do
+		if not copy.disputed and (showSecondHand or copy.own or copy.firstHand ~= false) then
+			shown[#shown + 1] = copy
 		end
 	end
-	return setmetatable({ entries = shown, lookups = lookups, known = known or {} }, Catalog)
+	return setmetatable({ copies = shown, lookups = lookups, known = known or {} }, Catalog)
 end
 
 local function named(lookup, id)
@@ -83,10 +83,10 @@ function Catalog:professions()
 	for skillLine in pairs(self.known) do
 		add(skillLine)
 	end
-	for _, entry in ipairs(self.entries) do
-		local profession = add(entry.skillLine)
+	for _, copy in ipairs(self.copies) do
+		local profession = add(copy.skillLine)
 		profession.characters = profession.characters + 1
-		for _, recipe in ipairs(entry.recipes or {}) do
+		for _, recipe in ipairs(copy.recipes or {}) do
 			if not profession.known[recipe] then
 				profession.known[recipe] = true
 				profession.recipes = profession.recipes + 1
@@ -114,9 +114,9 @@ end
 -- both orders round, those without a skill level still last.
 function Catalog:recipes(skillLine, text, bySkill, descending)
 	local found, byRecipe = {}, {}
-	for _, entry in ipairs(self.entries) do
-		if entry.skillLine == skillLine then
-			for _, id in ipairs(entry.recipes or {}) do
+	for _, copy in ipairs(self.copies) do
+		if copy.skillLine == skillLine then
+			for _, id in ipairs(copy.recipes or {}) do
 				local recipe = byRecipe[id]
 				if not recipe then
 					local _, skill = ns.Professions.recipe(id)
@@ -144,15 +144,15 @@ function Catalog:recipes(skillLine, text, bySkill, descending)
 end
 
 -- A character's row: { name, nickname, level, maxLevel, own, source, online }.
-local function row(self, entry, online)
+local function row(self, copy, online)
 	return {
-		name = entry.name,
-		nickname = self.lookups.nickname and self.lookups.nickname(entry.name),
-		level = entry.level,
-		maxLevel = entry.maxLevel,
-		own = entry.own,
-		source = entry.source,
-		online = online[entry.name] == true,
+		name = copy.name,
+		nickname = self.lookups.nickname and self.lookups.nickname(copy.name),
+		level = copy.level,
+		maxLevel = copy.maxLevel,
+		own = copy.own,
+		source = copy.source,
+		online = online[copy.name] == true,
 	}
 end
 
@@ -167,11 +167,11 @@ end
 -- of names), then by skill level.
 function Catalog:knowers(skillLine, recipe, online)
 	local found = {}
-	for _, entry in ipairs(self.entries) do
-		if entry.skillLine == skillLine then
-			for _, id in ipairs(entry.recipes or {}) do
+	for _, copy in ipairs(self.copies) do
+		if copy.skillLine == skillLine then
+			for _, id in ipairs(copy.recipes or {}) do
 				if id == recipe then
-					found[#found + 1] = row(self, entry, online)
+					found[#found + 1] = row(self, copy, online)
 				end
 			end
 		end
@@ -189,9 +189,9 @@ end
 -- ignoring case and accents, as rows, by skill level.
 function Catalog:characters(skillLine, text, online)
 	local found = {}
-	for _, entry in ipairs(self.entries) do
-		if entry.skillLine == skillLine then
-			local character = row(self, entry, online)
+	for _, copy in ipairs(self.copies) do
+		if copy.skillLine == skillLine then
+			local character = row(self, copy, online)
 			if ns.Memory.matches(text, character.name, character.nickname) then
 				found[#found + 1] = character
 			end

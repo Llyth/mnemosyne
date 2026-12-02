@@ -12,8 +12,8 @@ local function nickname(name)
 	end
 end
 
--- Progress:list() entries, sorted by name then milestone.
-local function entries()
+-- Progress:list() cells, sorted by name then milestone.
+local function cells()
 	return {
 		{ name = "Anna Conda", milestone = BRD, state = "done", item = 11000, firstHand = false, source = "Hugh Jass" },
 		{
@@ -55,7 +55,7 @@ describe("Grid", function()
 
 	describe("rows", function()
 		it("lists the characters with progress in a category, by nickname then name", function()
-			local grid = Grid.new(entries(), true, nickname)
+			local grid = Grid.new(cells(), true, nickname)
 			-- Zoé and Tony by nickname, the others by name.
 			assert.same(
 				{ "Bob Ross", "Sal Monella", "Hugh Jass", "Zed Zed", "Anna Conda" },
@@ -64,17 +64,17 @@ describe("Grid", function()
 		end)
 
 		it("gives each row its nickname as it shows, whether it is yours, and its cells by milestone", function()
-			local row = Grid.new(entries(), true, nickname):rows("entrances", "")[5]
+			local row = Grid.new(cells(), true, nickname):rows("entrances", "")[5]
 			assert.equal("Anna Conda", row.name)
 			assert.equal("~Zoé", row.nickname)
 			assert.is_nil(row.own)
 			assert.equal("done", row.cells[BRD].state)
 			assert.equal(5, row.cells[UBRS].gems)
-			assert.is_true(Grid.new(entries(), true, nickname):rows("entrances", "")[2].own)
+			assert.is_true(Grid.new(cells(), true, nickname):rows("entrances", "")[2].own)
 		end)
 
 		it("leaves out a character with only a disputed cell there, unless everyone shows", function()
-			local grid = Grid.new(entries(), true, nickname)
+			local grid = Grid.new(cells(), true, nickname)
 			assert.same({ "Mip Wiq" }, names(grid:rows("leveling", "")))
 			local everyone = names(grid:rows("entrances", "", true))
 			assert.same({ "Bob Ross", "Mip Wiq", "Sal Monella", "Hugh Jass", "Zed Zed", "Anna Conda" }, everyone)
@@ -82,25 +82,25 @@ describe("Grid", function()
 		end)
 
 		it("shows everyone heard of in any category when asked", function()
-			local rows = Grid.new(entries(), true, nickname):rows("summons", "", true)
+			local rows = Grid.new(cells(), true, nickname):rows("summons", "", true)
 			assert.equal(6, #rows)
 			assert.same({}, rows[1].cells)
 		end)
 
 		it("leaves out second-hand cells while second-hand is off, but never your own", function()
-			local grid = Grid.new(entries(), false, nickname)
+			local grid = Grid.new(cells(), false, nickname)
 			assert.same({ "Bob Ross", "Sal Monella", "Hugh Jass", "Zed Zed" }, names(grid:rows("entrances", "")))
 		end)
 
 		it("leaves out a disputed cell while second-hand is off, as any second-hand one", function()
-			local rows = Grid.new(entries(), false, nickname):rows("entrances", "", true)
+			local rows = Grid.new(cells(), false, nickname):rows("entrances", "", true)
 			for _, row in ipairs(rows) do
 				assert.is_nil(row.cells[BRD] and row.cells[BRD].disputed)
 			end
 		end)
 
 		it("shows your own characters with no progress, every cell empty, only when everyone shows", function()
-			local grid = Grid.new(entries(), true, nickname, { "Ella Vator", "Hugh Jass" })
+			local grid = Grid.new(cells(), true, nickname, { "Ella Vator", "Hugh Jass" })
 			assert.is_nil(names(grid:rows("summons", ""))[1])
 			local rows = grid:rows("summons", "", true)
 			local ella
@@ -112,13 +112,13 @@ describe("Grid", function()
 		end)
 
 		it("finds characters by name or nickname, ignoring case and accents", function()
-			local grid = Grid.new(entries(), true, nickname)
+			local grid = Grid.new(cells(), true, nickname)
 			assert.same({ "Anna Conda" }, names(grid:rows("entrances", "zoe")))
 			assert.same({ "Hugh Jass" }, names(grid:rows("entrances", "HUGH")))
 		end)
 
 		it("puts done first, then in progress, then the others, when sorted by a milestone", function()
-			local grid = Grid.new(entries(), true, nickname)
+			local grid = Grid.new(cells(), true, nickname)
 			assert.same(
 				{ "Anna Conda", "Bob Ross", "Sal Monella", "Hugh Jass", "Zed Zed" },
 				names(grid:rows("entrances", "", false, BRD))
@@ -126,7 +126,7 @@ describe("Grid", function()
 		end)
 
 		it("sorts Upper Blackrock Spire by the gems lacking, then which", function()
-			local grid = Grid.new(entries(), true, nickname)
+			local grid = Grid.new(cells(), true, nickname)
 			-- Tony done; Sal Monella's seal lacks none; Bob Ross lacks Bloodaxe (4),
 			-- Zoé Smolderthorn (2): one each, Smolderthorn first; Zed Zed lacks all.
 			assert.same(
@@ -145,7 +145,7 @@ describe("Grid", function()
 		end)
 
 		it("lists the rows lacking a gem, leaving out those with the Seal", function()
-			local rows = Grid.new(entries(), true, nickname):rows("entrances", "")
+			local rows = Grid.new(cells(), true, nickname):rows("entrances", "")
 			assert.same({ "Bob Ross", "Zed Zed" }, names(Grid.lacking(rows, UBRS, 3)))
 			assert.same({ "Zed Zed", "Anna Conda" }, names(Grid.lacking(rows, UBRS, 2)))
 		end)

@@ -28,8 +28,8 @@ local lookups = {
 	end,
 }
 
--- Professions:list() entries, sorted by name then skill line.
-local function entries()
+-- Professions:list() copies, sorted by name then skill line.
+local function copies()
 	return {
 		{
 			name = "Anna Conda",
@@ -66,7 +66,7 @@ end
 describe("Catalog", function()
 	describe("professions", function()
 		it("lists the primary professions by name, then the secondary ones", function()
-			local catalog = Catalog.new(entries(), true, lookups)
+			local catalog = Catalog.new(copies(), true, lookups)
 			assert.same({ "Alchemy", "Tailoring", "Cooking" }, names(catalog:professions()))
 			assert.same({ false, false, true }, {
 				catalog:professions()[1].secondary,
@@ -76,7 +76,7 @@ describe("Catalog", function()
 		end)
 
 		it("counts each profession's distinct recipes and its characters, leaving out disputed ones", function()
-			local tailoring = Catalog.new(entries(), true, lookups):professions()[2]
+			local tailoring = Catalog.new(copies(), true, lookups):professions()[2]
 			assert.same({
 				skillLine = TAILORING,
 				name = "Tailoring",
@@ -88,13 +88,13 @@ describe("Catalog", function()
 		end)
 
 		it("counts a profession whose window was never opened, with no recipe", function()
-			local alchemy = Catalog.new(entries(), true, lookups):professions()[1]
+			local alchemy = Catalog.new(copies(), true, lookups):professions()[1]
 			assert.equal(0, alchemy.recipes)
 			assert.equal(1, alchemy.characters)
 		end)
 
 		it("leaves out second-hand professions while second-hand is off, but never your own", function()
-			local tailoring = Catalog.new(entries(), false, lookups):professions()[2]
+			local tailoring = Catalog.new(copies(), false, lookups):professions()[2]
 			assert.equal(2, tailoring.characters)
 			assert.equal(2, tailoring.recipes)
 		end)
@@ -107,7 +107,7 @@ describe("Catalog", function()
 		end)
 
 		it("lists every known profession, with no character and no recipe when nobody has it", function()
-			local catalog = Catalog.new(entries(), true, lookups, { [TAILORING] = true, [FIRST_AID] = true })
+			local catalog = Catalog.new(copies(), true, lookups, { [TAILORING] = true, [FIRST_AID] = true })
 			local professions = catalog:professions()
 			assert.same({ "Alchemy", "Tailoring", "Cooking", "First Aid" }, names(professions))
 			assert.same({
@@ -156,7 +156,7 @@ describe("Catalog", function()
 
 	describe("recipes", function()
 		it("lists a profession's recipes by name, each with how many characters know it", function()
-			local recipes = Catalog.new(entries(), true, lookups):recipes(TAILORING, "")
+			local recipes = Catalog.new(copies(), true, lookups):recipes(TAILORING, "")
 			assert.same({
 				{ recipe = 11, name = "Brown Linen Vest", characters = 2 },
 				{ recipe = 12, name = "Élan Robe", characters = 1 },
@@ -165,14 +165,14 @@ describe("Catalog", function()
 		end)
 
 		it("finds recipes by name, ignoring case and accents", function()
-			local recipes = Catalog.new(entries(), true, lookups):recipes(TAILORING, "ELAN")
+			local recipes = Catalog.new(copies(), true, lookups):recipes(TAILORING, "ELAN")
 			assert.same({ "Élan Robe" }, names(recipes))
 		end)
 
 		it("leaves out what only second-hand professions know while second-hand is off", function()
 			assert.same(
 				{ "Brown Linen Vest", "Linen Cloak" },
-				names(Catalog.new(entries(), false, lookups):recipes(TAILORING, ""))
+				names(Catalog.new(copies(), false, lookups):recipes(TAILORING, ""))
 			)
 		end)
 
@@ -214,7 +214,7 @@ describe("Catalog", function()
 
 	describe("knowers", function()
 		it("lists who knows a recipe, online first, then by skill level", function()
-			local knowers = Catalog.new(entries(), true, lookups):knowers(TAILORING, 10, { ["Anna Conda"] = true })
+			local knowers = Catalog.new(copies(), true, lookups):knowers(TAILORING, 10, { ["Anna Conda"] = true })
 			assert.same({ "Anna Conda", "Hugh Jass" }, names(knowers))
 			assert.same({
 				name = "Anna Conda",
@@ -228,31 +228,31 @@ describe("Catalog", function()
 		end)
 
 		it("marks your own characters as yours", function()
-			local knowers = Catalog.new(entries(), true, lookups):knowers(TAILORING, 11, {})
+			local knowers = Catalog.new(copies(), true, lookups):knowers(TAILORING, 11, {})
 			assert.same({ "Sal Monella", "Hugh Jass" }, names(knowers))
 			assert.is_true(knowers[1].own)
 		end)
 
 		it("lists a character whose identity does not show by its name alone", function()
-			local knowers = Catalog.new(entries(), true, lookups):knowers(TAILORING, 11, {})
+			local knowers = Catalog.new(copies(), true, lookups):knowers(TAILORING, 11, {})
 			assert.is_nil(knowers[1].nickname)
 		end)
 	end)
 
 	describe("characters", function()
 		it("lists a profession's characters by skill level, leaving out disputed ones", function()
-			local characters = Catalog.new(entries(), true, lookups):characters(TAILORING, "", {})
+			local characters = Catalog.new(copies(), true, lookups):characters(TAILORING, "", {})
 			assert.same({ "Sal Monella", "Anna Conda", "Hugh Jass" }, names(characters))
 		end)
 
 		it("finds characters by name or nickname, ignoring case and accents", function()
-			local catalog = Catalog.new(entries(), true, lookups)
+			local catalog = Catalog.new(copies(), true, lookups)
 			assert.same({ "Anna Conda" }, names(catalog:characters(TAILORING, "zoe", {})))
 			assert.same({ "Sal Monella" }, names(catalog:characters(TAILORING, "monel", {})))
 		end)
 
 		it("leaves out second-hand professions while second-hand is off", function()
-			local characters = Catalog.new(entries(), false, lookups):characters(TAILORING, "", {})
+			local characters = Catalog.new(copies(), false, lookups):characters(TAILORING, "", {})
 			assert.same({ "Sal Monella", "Hugh Jass" }, names(characters))
 		end)
 	end)
