@@ -31,7 +31,8 @@ local CATEGORIES = {
 }
 
 -- The instance IDs (GetRealZoneText) of the milestones named after a dungeon
--- or raid the game names; the others are the locale's (MILESTONE_*).
+-- or raid the game names; the others are the locale's (MILESTONE_*), or
+-- their item's (ITEM_NAMED).
 local ZONES = {
 	onyxia = 249,
 	moltenCore = 409,
@@ -43,14 +44,6 @@ local ZONES = {
 	gnomeregan = 90,
 	maraudon = 349,
 }
-
-local function milestoneName(milestone)
-	local zone = ZONES[milestone.key] and GetRealZoneText(ZONES[milestone.key])
-	if zone and zone ~= "" then
-		return zone
-	end
-	return L["MILESTONE_" .. milestone.key:upper()] or milestone.key
-end
 
 -- An item's icon; the question mark until the game has it: its data is asked
 -- for, and the views' cells are drawn again once an item asked for arrives (not
@@ -66,6 +59,29 @@ local function itemIcon(item)
 	end
 	return icon or UNKNOWN_ICON
 end
+
+-- The milestones named after their item, as the game names it.
+local ITEM_NAMED = { dawnsGambit = true }
+
+-- A milestone's column name; empty for one named after its item until the game
+-- has the item, whose data is asked for: the views are drawn again once it arrives.
+local function milestoneName(milestone)
+	local zone = ZONES[milestone.key] and GetRealZoneText(ZONES[milestone.key])
+	if zone and zone ~= "" then
+		return zone
+	end
+	if ITEM_NAMED[milestone.key] then
+		local item = milestone.items[1]
+		local name = C_Item.GetItemNameByID(item)
+		if not name and not awaited[item] then
+			awaited[item] = true
+			C_Item.RequestLoadItemDataByID(item)
+		end
+		return name or ""
+	end
+	return L["MILESTONE_" .. milestone.key:upper()] or milestone.key
+end
+
 local events = CreateFrame("Frame")
 events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
 events:SetScript("OnEvent", function(_, _, item)

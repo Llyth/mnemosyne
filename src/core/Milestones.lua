@@ -36,6 +36,8 @@ ns.Milestones = Milestones
 --   seals          held: in progress, with every gem lit
 --   progressItems  held: in progress
 --   gems           held: in progress, each shown lit
+--   doneQuests     in the log or completed: done (✓), with no item unless
+--                  one of items is held
 --   placeholder    shown greyed, tracks nothing
 Milestones.LIST = {
 	-- Attunements
@@ -118,6 +120,15 @@ Milestones.LIST = {
 	},
 	{ id = 19, key = "gahzrilla", category = "leveling", kind = "summon", items = { 9240 } }, -- Mallet of Zul'Farrak
 	{ id = 20, key = "lynTheIgnored", category = "leveling", kind = "summon", items = { 275989 } }, -- Tome of Dalaran
+	-- A quest taken or done: its item makes a boss easy.
+	{
+		id = 21,
+		key = "dawnsGambit",
+		category = "leveling",
+		kind = "quest",
+		items = { 12368 }, -- Dawn's Gambit: placed in Scholomance's Viewing Room, it makes Vectus easy
+		doneQuests = { 4771 }, -- Dawn's Gambit
+	},
 }
 
 -- Derived from the list: each milestone by its id, and every item and quest
@@ -140,6 +151,7 @@ for _, milestone in ipairs(Milestones.LIST) do
 		collect(Milestones.ITEMS, milestone[field])
 	end
 	collect(Milestones.QUESTS, milestone.quests)
+	collect(Milestones.QUESTS, milestone.doneQuests)
 end
 
 -- The first of values in the set, if any.
@@ -155,6 +167,9 @@ local function cell(milestone, held, completed, inLog)
 	local item = first(milestone.items, held)
 	if item then
 		return { state = "done", item = item }
+	end
+	if first(milestone.doneQuests, inLog) or first(milestone.doneQuests, completed) then
+		return { state = "done" }
 	end
 	local seal = first(milestone.seals, held)
 	if seal then
