@@ -204,6 +204,7 @@ L.PROFESSIONS_RECIPE_COUNT = "제조법 %d개"
 L.PROFESSIONS_CHARACTER_COUNT = "캐릭터 %d명"
 L.PROFESSIONS_SEARCH = "제조법, 이름 및 별명 검색"
 L.PROFESSIONS_NO_RECIPE = "찾은 제조법이 없습니다."
+L.PROFESSIONS_NOBODY_KNOWS = "아는 캐릭터 중 이 제조법을 아는 캐릭터가 없습니다."
 L.PROFESSIONS_BACK = "뒤로"
 L.HELP_PROFESSIONS = "/mnemosyne professions: 전문 기술 탭 열기"
 

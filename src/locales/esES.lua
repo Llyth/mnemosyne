@@ -199,6 +199,7 @@ L.PROFESSIONS_RECIPE_COUNT = "%d |4receta:recetas;"
 L.PROFESSIONS_CHARACTER_COUNT = "%d |4personaje:personajes;"
 L.PROFESSIONS_SEARCH = "Buscar recetas, nombres y apodos"
 L.PROFESSIONS_NO_RECIPE = "No se ha encontrado ninguna receta."
+L.PROFESSIONS_NOBODY_KNOWS = "Nadie que conozcas conoce esta receta."
 L.PROFESSIONS_BACK = "Atrás"
 L.HELP_PROFESSIONS = "/mnemosyne professions: abrir la pestaña Profesiones"
 

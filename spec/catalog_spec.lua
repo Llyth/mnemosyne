@@ -210,6 +210,21 @@ describe("Catalog", function()
 			)
 			assert.equal("7", catalog:recipes(TAILORING, "")[1].name)
 		end)
+
+		it("lists the game's recipes nobody knows, with no characters", function()
+			-- RecipeData: 2387 needs 1; 10 is a made-up ID the copies know.
+			local catalog = Catalog.new(copies(), true, lookups, nil, { [TAILORING] = { [10] = 1, [2387] = 1 } })
+			local recipes = catalog:recipes(TAILORING, "")
+			assert.same({ "2387", "Brown Linen Vest", "Élan Robe", "Linen Cloak" }, names(recipes))
+			assert.same({ recipe = 2387, name = "2387", skill = 1, characters = 0 }, recipes[1])
+			assert.equal(2, recipes[4].characters)
+			assert.same({}, catalog:knowers(TAILORING, 2387, {}))
+		end)
+
+		it("leaves out a recipe of the game only second-hand professions know while second-hand is off", function()
+			local catalog = Catalog.new(copies(), false, lookups, nil, { [TAILORING] = { [12] = 1 } })
+			assert.same({ "Brown Linen Vest", "Linen Cloak" }, names(catalog:recipes(TAILORING, "")))
+		end)
 	end)
 
 	describe("knowers", function()

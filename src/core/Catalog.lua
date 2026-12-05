@@ -21,15 +21,24 @@ end
 -- profession or recipe the game cannot name shows its ID, a character whose
 -- identity does not show has no nickname. known: the game's professions, a
 -- table keyed by skill line (Professions.SKILL_LINES), shown even when nobody
--- has them (nil for none).
-function Catalog.new(copies, showSecondHand, lookups, known)
-	local shown = {}
+-- has them (nil for none). recipeData: the game's recipes, RecipeData's shape
+-- (skill line to recipe IDs as keys), shown even when nobody knows them (nil
+-- for none), except those only hidden second-hand professions know.
+function Catalog.new(copies, showSecondHand, lookups, known, recipeData)
+	local shown, hidden = {}, {}
 	for _, copy in ipairs(copies) do
-		if not copy.disputed and (showSecondHand or copy.own or copy.firstHand ~= false) then
-			shown[#shown + 1] = copy
+		if not copy.disputed then
+			local list = (showSecondHand or copy.own or copy.firstHand ~= false) and shown or hidden
+			list[#list + 1] = copy
 		end
 	end
-	return setmetatable({ copies = shown, lookups = lookups, known = known or {} }, Catalog)
+	return setmetatable({
+		copies = shown,
+		hidden = hidden,
+		lookups = lookups,
+		known = known or {},
+		recipeData = recipeData or {},
+	}, Catalog)
 end
 
 local function named(lookup, id)
@@ -109,25 +118,44 @@ end
 
 -- A profession's recipes whose name contains the text, ignoring case and
 -- accents: { recipe, name, skill (the skill level it needs, nil when
--- RecipeData does not list it), characters (how many know it) }, by name; with
+-- RecipeData does not list it), characters (how many know it, 0 for one of
+-- the game's recipes nobody knows) }, by name; with
 -- bySkill, by skill level first, those without one last; descending turns
 -- both orders round, those without a skill level still last.
 function Catalog:recipes(skillLine, text, bySkill, descending)
 	local found, byRecipe = {}, {}
+	local function add(id)
+		local recipe = byRecipe[id]
+		if not recipe then
+			local _, skill = ns.Professions.recipe(id)
+			recipe = { recipe = id, name = named(self.lookups.recipe, id), skill = skill, characters = 0 }
+			byRecipe[id] = recipe
+			if ns.Memory.matches(text, recipe.name) then
+				found[#found + 1] = recipe
+			end
+		end
+		return recipe
+	end
 	for _, copy in ipairs(self.copies) do
 		if copy.skillLine == skillLine then
 			for _, id in ipairs(copy.recipes or {}) do
-				local recipe = byRecipe[id]
-				if not recipe then
-					local _, skill = ns.Professions.recipe(id)
-					recipe = { recipe = id, name = named(self.lookups.recipe, id), skill = skill, characters = 0 }
-					byRecipe[id] = recipe
-					if ns.Memory.matches(text, recipe.name) then
-						found[#found + 1] = recipe
-					end
-				end
+				local recipe = add(id)
 				recipe.characters = recipe.characters + 1
 			end
+		end
+	end
+	-- Not "nobody knows" one that hidden second-hand professions know.
+	local hidden = {}
+	for _, copy in ipairs(self.hidden) do
+		if copy.skillLine == skillLine then
+			for _, id in ipairs(copy.recipes or {}) do
+				hidden[id] = true
+			end
+		end
+	end
+	for id in pairs(self.recipeData[skillLine] or {}) do
+		if not hidden[id] then
+			add(id)
 		end
 	end
 	local bySkillFirst = bySkill

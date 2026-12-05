@@ -136,9 +136,9 @@ Its **Professions** tab (`/mnemosyne professions` opens it, and the Guild & Comm
 Identities) shows every profession of the game as a tile, primary ones first (the
 gathering ones on their own row, after the crafting ones), then secondary ones, each with how many distinct recipes and how many of the
 characters you know and your own have it (0 when none does). Click one for its page: its recipes, sorted by name (or, with the **Sort: name** button above them, which then reads **Sort: skill**; the **Ascending** button beside it, which then reads **Descending**, turns either order round, by the skill level they need, then by name) with how
-many characters know each, and its characters, sorted by skill level. Each
+many characters know each (every recipe of the game shows, those nobody you know has learned with 0), and its characters, sorted by skill level. Each
 shows its icon, and a recipe its tooltip when you point at it. Click a recipe
-to see who knows it, online characters first (shift-click links it in chat);
+to see who knows it, online characters first, or that nobody you know does (shift-click links it in chat);
 click a character to whisper it. The search box
 finds recipes by name and characters by name or nickname, ignoring case and
 accents. A character shows its nickname only while its identity shows, and is
