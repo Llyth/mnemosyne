@@ -182,6 +182,7 @@ ns.L = {
 	PROFESSIONS_CHARACTER_COUNT = "%d |4character:characters;",
 	PROFESSIONS_SEARCH = "Search recipes, names and nicknames",
 	PROFESSIONS_NO_RECIPE = "No recipe found.",
+	PROFESSIONS_NOBODY_KNOWS = "Nobody you know knows this recipe.",
 	PROFESSIONS_BACK = "Back",
 	HELP_PROFESSIONS = "/mnemosyne professions: open the Professions tab",
 	-- The window's Progress tab: its sub-tabs, then a row's name, its cells and their tooltips.

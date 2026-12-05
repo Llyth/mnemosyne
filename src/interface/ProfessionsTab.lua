@@ -399,7 +399,13 @@ local function newView(content, viewWidth)
 		end
 		if not catalog then
 			local SKILL_LINES = ns.Professions.SKILL_LINES
-			catalog = Catalog.new(ns.professions:list(), MnemosyneDB.settings.showSecondHand, lookups, SKILL_LINES)
+			catalog = Catalog.new(
+				ns.professions:list(),
+				MnemosyneDB.settings.showSecondHand,
+				lookups,
+				SKILL_LINES,
+				ns.RecipeData
+			)
 			professions = catalog:professions()
 		end
 		local shown
@@ -445,7 +451,7 @@ local function newView(content, viewWidth)
 		end
 		people:show(#characters, function(row, i)
 			fillPerson(row, characters[i])
-		end, "")
+		end, recipe and L.PROFESSIONS_NOBODY_KNOWS or "")
 	end
 	-- From outside (Window.refresh, on showing), the professions, your own or the
 	-- setting may have changed: the Catalog is built again. A search, a click or

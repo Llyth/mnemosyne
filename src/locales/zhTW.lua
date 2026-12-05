@@ -187,6 +187,7 @@ L.PROFESSIONS_RECIPE_COUNT = "%d個配方"
 L.PROFESSIONS_CHARACTER_COUNT = "%d個角色"
 L.PROFESSIONS_SEARCH = "搜尋配方、名稱和暱稱"
 L.PROFESSIONS_NO_RECIPE = "找不到配方。"
+L.PROFESSIONS_NOBODY_KNOWS = "你認識的人中沒有人會這個配方。"
 L.PROFESSIONS_BACK = "返回"
 L.HELP_PROFESSIONS = "/mnemosyne professions：開啟專業技能分頁"
 
