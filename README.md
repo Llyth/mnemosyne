@@ -151,6 +151,9 @@ Its **Progress** tab (the Guild & Communities window has the same tab, under
 Professions) shows who has the attunements, entrance keys and summoning items
 of WoW Forever, in four sub-tabs: Attunements, Endgame entrances, Endgame
 summons and Leveling; each window opens again on the sub-tab you last used.
+Leveling also shows who has taken or done Dawn's Gambit (quest 4771), whose item
+makes Vectus in Scholomance an easy kill: ticked while it is in the log or once
+it is done.
 Each row is a character, named as in the Professions tab, and each column a
 milestone: a tick with the item's icon when the character holds it (in its
 bags, keyring or bank, as last seen), "In progress" with the icon of what it

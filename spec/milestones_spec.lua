@@ -11,9 +11,9 @@ describe("Milestones", function()
 			assert.truthy(
 				({ attunements = true, entrances = true, summons = true, leveling = true })[milestone.category]
 			)
-			assert.truthy(({ attunement = true, entrance = true, summon = true })[milestone.kind])
+			assert.truthy(({ attunement = true, entrance = true, summon = true, quest = true })[milestone.kind])
 		end
-		assert.equal(20, #Milestones.LIST)
+		assert.equal(21, #Milestones.LIST)
 	end)
 
 	-- A list as a set, failing on a value listed twice.
@@ -31,7 +31,7 @@ describe("Milestones", function()
 		for _, item in ipairs({ 16309, 11000, 12344, 12324, 12323, 12219, 12336, 12335, 12337, 22057, 22049, 275989 }) do
 			assert.is_true(items[item], "item " .. item)
 		end
-		for _, quest in ipairs({ 6403, 6501, 6502, 6585, 6601, 6602, 3802, 4742, 4743, 92458, 96984 }) do
+		for _, quest in ipairs({ 6403, 6501, 6502, 6585, 6601, 6602, 3802, 4742, 4743, 92458, 96984, 4771 }) do
 			assert.is_true(quests[quest], "quest " .. quest)
 		end
 		-- Molten Core is a placeholder: its quests are not read yet.
@@ -100,6 +100,16 @@ describe("Milestones", function()
 
 		it("never shows Molten Core, a placeholder that tracks nothing", function()
 			assert.is_nil(cells(Milestones.ITEMS, Milestones.QUESTS, Milestones.QUESTS)[MOLTEN_CORE])
+		end)
+
+		it("marks Dawn's Gambit done while its quest is in the log or once it is completed", function()
+			local DAWNS_GAMBIT, QUEST, ITEM = 21, 4771, 12368
+			assert.same({ state = "done" }, cells({}, {}, { QUEST })[DAWNS_GAMBIT])
+			assert.same({ state = "done" }, cells({}, { QUEST }, {})[DAWNS_GAMBIT])
+			assert.same({ state = "done", item = ITEM }, cells({ ITEM }, {}, { QUEST })[DAWNS_GAMBIT])
+			assert.is_nil(cells({}, {}, {})[DAWNS_GAMBIT])
+			assert.same({ state = "done" }, Milestones.normalize(DAWNS_GAMBIT, { state = "done" }))
+			assert.is_nil(Milestones.normalize(DAWNS_GAMBIT, { state = "progress", quest = QUEST }))
 		end)
 
 		it("counts the Brazier of Invocation for each Brazier of Beckoning's boss, not for Theldren", function()
