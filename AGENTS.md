@@ -46,11 +46,14 @@ Rules for agents working in this repository.
 - **Never set the version by hand.** The .toc says `## Version: @project-version@`:
   the packager replaces it with the release tag, the only place the version is
   set (see CONTRIBUTING.md, Releases).
+- **Publish a release by [docs/agents/release.md](docs/agents/release.md).** It
+  runs the Release workflow and ends with README.md's status line naming the new
+  version.
 - **Keep README.md true for players.** A pull request that changes what players
   see or do (a command, a setting, where nicknames show, what is shared,
   installing) updates README.md in the same pull request. README.md describes
-  what is released, or says plainly what is not yet: keep its status line in step
-  (in design, then the version of the first release).
+  what is released, or says plainly what is not yet; its status line names the
+  latest release, set after publishing it.
 - **Run the pre-commit hooks before pushing.** `uv run pre-commit run --all-files`
   (luacheck, StyLua, gitleaks, zizmor, shellcheck, markdownlint, whitespace and
   file hygiene) catches locally what review would otherwise ask for.
