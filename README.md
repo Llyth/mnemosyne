@@ -13,14 +13,21 @@ back: when you hover a character or read its chat line, you see who plays it.
 It also shows the professions and recipes of your guildmates and friends, which
 WoW Forever's own guild professions view no longer does.
 
-> **Status: 1.8.0.** Everything version 1 set out to do: registering,
-> recognition on tooltips and in chat, sharing first-hand and second-hand, and
-> every language WoW Forever has; since 1.1.0, Mnemosyne's window and the
-> professions of the characters you know, also in the Guild & Communities
-> window since 1.3.0; since 1.5.0, the **Progress** tab: who has the
-> attunements, entrance keys and summoning items; since 1.7.0, recipes sorted by the skill level they need, either way round since 1.8.0. Nameplates and unit frames come later; the
-> plan is in [docs/decisions/](docs/decisions/) and the words in
-> [CONTEXT.md](CONTEXT.md).
+> **Status: 1.9.0.** Mnemosyne does everything version 1 set out to do:
+> registering, recognition on tooltips and in chat, sharing first-hand and
+> second-hand, and every language WoW Forever has. Later releases added:
+>
+> - 1.1.0: Mnemosyne's window, with the professions of the characters you know;
+> - 1.3.0: the same professions in the Guild & Communities window;
+> - 1.5.0: the **Progress** tab, with who has the attunements, entrance keys and
+>   summoning items;
+> - 1.7.0: recipes sorted by the skill level they need, in either order since
+>   1.8.0;
+> - 1.9.0: the recipes nobody you know has learned, and Dawn's Gambit in
+>   Progress's Leveling sub-tab.
+>
+> Nameplates and unit frames come later; the plan is in
+> [docs/decisions/](docs/decisions/) and the words in [CONTEXT.md](CONTEXT.md).
 
 ## Contents
 
@@ -132,14 +139,23 @@ anonymous characters come first, marked as yours. Under the list, the sync
 status: this character's last sync, with whom and when, and how many players
 wait for theirs.
 
-Its **Professions** tab (`/mnemosyne professions` opens it, and the Guild & Communities window has the same tab, under
-Identities) shows every profession of the game as a tile, primary ones first (the
-gathering ones on their own row, after the crafting ones), then secondary ones, each with how many distinct recipes and how many of the
-characters you know and your own have it (0 when none does). Click one for its page: its recipes, sorted by name (or, with the **Sort: name** button above them, which then reads **Sort: skill**; the **Ascending** button beside it, which then reads **Descending**, turns either order round, by the skill level they need, then by name) with how
-many characters know each (every recipe of the game shows, those nobody you know has learned with 0), and its characters, sorted by skill level. Each
-shows its icon, and a recipe its tooltip when you point at it. Click a recipe
-to see who knows it, online characters first, or that nobody you know does (shift-click links it in chat);
-click a character to whisper it. The search box
+Its **Professions** tab (`/mnemosyne professions` opens it, and the Guild &
+Communities window has the same tab, under Identities) shows every profession of
+the game as a tile: primary ones first, the crafting ones before the gathering
+ones (which have their own row), then secondary ones. Each tile shows how many
+distinct recipes the profession has and how many of the characters you know and
+your own have it (0 when none does).
+
+Click a tile for the profession's page: its recipes and its characters. Every
+recipe of the game is listed with how many characters know it, 0 for those
+nobody you know has learned. Recipes are sorted by name; the **Sort: name**
+button above them sorts them by the skill level they need, then by name, and
+then reads **Sort: skill**. The **Ascending** button beside it turns either
+order round and then reads **Descending**. Characters are sorted by skill level.
+Each recipe and character shows its icon, and a recipe shows its tooltip when
+you point at it. Click a recipe to see who knows it, online characters first, or
+that nobody you know does; shift-click links it in chat. Click a character to
+whisper it. The search box
 finds recipes by name and characters by name or nickname, ignoring case and
 accents. A character shows its nickname only while its identity shows, and is
 listed by name otherwise; your own characters are marked as yours and show
@@ -151,9 +167,9 @@ Its **Progress** tab (the Guild & Communities window has the same tab, under
 Professions) shows who has the attunements, entrance keys and summoning items
 of WoW Forever, in four sub-tabs: Attunements, Endgame entrances, Endgame
 summons and Leveling; each window opens again on the sub-tab you last used.
-Leveling also shows who has taken or done Dawn's Gambit (quest 4771), whose item
-makes Vectus in Scholomance an easy kill: ticked while it is in the log or once
-it is done.
+Leveling also has Dawn's Gambit (quest 4771), whose item makes Vectus in
+Scholomance an easy kill: a character gets a tick while the quest is in its log
+and once it is done.
 Each row is a character, named as in the Professions tab, and each column a
 milestone: a tick with the item's icon when the character holds it (in its
 bags, keyring or bank, as last seen), "In progress" with the icon of what it
