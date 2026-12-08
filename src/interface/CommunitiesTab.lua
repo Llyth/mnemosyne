@@ -18,25 +18,22 @@ local L = ns.L
 local WIDTH = 628 -- right of the list of communities, in the window's 814
 
 -- Our tabs, top to bottom: the key of Mnemosyne's window's tab that shows the
--- same, the view each builds, its icon (the micro menu's buttons') and its
+-- same (its icon is that tab's, Window.ICONS), the view each builds and its
 -- tooltip.
 local OURS = {
 	{
 		key = "identities",
 		newView = ns.Identities.newView,
-		icon = "UI-HUD-MicroMenu-GuildCommunities-Up",
 		tooltip = L.PANEL_IDENTITIES,
 	},
 	{
 		key = "professions",
 		newView = ns.ProfessionsTab.newView,
-		icon = "UI-HUD-MicroMenu-Professions-Up",
 		tooltip = L.PROFESSIONS,
 	},
 	{
 		key = "progress",
 		newView = ns.ProgressTab.newView,
-		icon = "UI-HUD-MicroMenu-Questlog-Up",
 		tooltip = L.PROGRESS,
 	},
 }
@@ -69,7 +66,7 @@ EventUtil.ContinueOnAddOnLoaded("Blizzard_Communities", function()
 
 		local tab = CreateFrame("CheckButton", nil, communities, "RightSideTabTemplate")
 		tab:SetFrameLevel(510) -- as the window's own tabs
-		tab.Icon:SetAtlas(ours.icon)
+		tab.Icon:SetAtlas(ns.Window.ICONS[ours.key])
 		tab.tooltip = ours.tooltip
 		tab:Hide()
 		ours.tab = tab
