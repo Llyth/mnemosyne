@@ -156,7 +156,9 @@ Each recipe and character shows its icon, and a recipe shows its tooltip when
 you point at it. Click a recipe to see who knows it, online characters first, or
 that nobody you know does; shift-click links it in chat. Under who knows it,
 the recipe's reagents show: how many it needs (in red when you hold fewer), and
-how many your bags and your bank hold. Right-click a recipe to make it a
+how many your bags and your bank hold. The **Show: all** button beside the search box hides the recipes nobody
+you know has learned (your favorites stay) and then reads **Show: known**, as
+**Hide recipes nobody knows** in the settings does. Right-click a recipe to make it a
 favorite: it is starred and stays at the top of the list, sorted among the
 favorites, until you right-click it again. Shift-right-click a recipe to pin its
 tooltip, as clicking a link in chat does. Click a character to
@@ -199,9 +201,11 @@ right of Mnemosyne's window open it too. It has:
 - The switches, by category in two columns: **Display** (**Show on tooltips**,
   **Show in chat**, **Show second-hand**), **Sharing** (**Pass on what I know**,
   **Talk with everyone**) and **Other** (**Ask strangers**, **Offer a report
-  after an error**) on the left; **Professions** (**Share my professions**) and
+  after an error**) on the left; **Professions** (**Share my professions**,
+  **Hide recipes nobody knows**) and
   **Progress** (**Share my progress**) on the right. All are on until you turn
-  them off, but **Talk with everyone**, off until you turn it on (see
+  them off, but **Talk with everyone** and **Hide recipes nobody knows**, off
+  until you turn them on (see
   [Privacy](#privacy)). Each is saved for all your characters and applies at
   once.
 - **Status**: what `/mnemosyne status` says, and a **Report a bug** button that

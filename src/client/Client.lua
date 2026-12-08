@@ -365,6 +365,7 @@ local DEFAULTS = {
 	offerReport = true, -- offer the debug report after an error
 	shareProfessions = true, -- "Share my professions" (decision 0008)
 	shareProgress = true, -- "Share my progress" (decision 0009)
+	knownRecipesOnly = false, -- "Hide recipes nobody knows", and the Professions tab's Show button
 }
 Client.DEFAULTS = DEFAULTS
 

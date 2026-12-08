@@ -122,8 +122,9 @@ end
 -- the game's recipes nobody knows) }, by name; with
 -- bySkill, by skill level first, those without one last; descending turns
 -- both orders round, those without a skill level still last. The favorites (a
--- set of recipe IDs) come first, marked favorite, in the same order.
-function Catalog:recipes(skillLine, text, bySkill, descending, favorites)
+-- set of recipe IDs) come first, marked favorite, in the same order. knownOnly
+-- leaves out the recipes nobody knows, but the favorites.
+function Catalog:recipes(skillLine, text, bySkill, descending, favorites, knownOnly)
 	favorites = favorites or {}
 	local found, byRecipe = {}, {}
 	local function add(id)
@@ -176,6 +177,15 @@ function Catalog:recipes(skillLine, text, bySkill, descending, favorites)
 			end
 			return descending and a.skill > b.skill or not descending and a.skill < b.skill
 		end
+	end
+	if knownOnly then
+		local known = {}
+		for _, recipe in ipairs(found) do
+			if recipe.characters > 0 or recipe.favorite then
+				known[#known + 1] = recipe
+			end
+		end
+		found = known
 	end
 	sortByName(found, "recipe", before, descending)
 	return found

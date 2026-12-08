@@ -131,6 +131,9 @@ ns.L = {
 	PANEL_SHARE_PROFESSIONS = "Share my professions",
 	PANEL_SHARE_PROFESSIONS_HELP = "Share your registered characters' professions (skill levels and learned recipes) "
 		.. "with the players who have Mnemosyne in your guild and among your friends. Off, they forget them.",
+	PANEL_KNOWN_RECIPES = "Hide recipes nobody knows",
+	PANEL_KNOWN_RECIPES_HELP = "In the Professions tab, list only the recipes a character you know has learned, "
+		.. "and your favorites. The Show button beside the search box switches it too.",
 	PANEL_SHARE_PROGRESS = "Share my progress",
 	PANEL_SHARE_PROGRESS_HELP = "Share your registered characters' progress (attunements, entrance keys and summoning "
 		.. "items) with the players who have Mnemosyne in your guild and among your friends. Off, they forget it.",
@@ -192,6 +195,8 @@ ns.L = {
 	PROFESSIONS_BANK = "Bank",
 	PROFESSIONS_NO_REAGENTS = "No reagents found.",
 	PROFESSIONS_BACK = "Back",
+	PROFESSIONS_SHOW_ALL = "Show: all",
+	PROFESSIONS_SHOW_KNOWN = "Show: known",
 	HELP_PROFESSIONS = "/mnemosyne professions: open the Professions tab",
 	-- The window's Progress tab: its sub-tabs, then a row's name, its cells and their tooltips.
 	PROGRESS = "Progress",
