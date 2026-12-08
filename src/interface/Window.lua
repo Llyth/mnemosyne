@@ -54,12 +54,27 @@ local function select(key)
 	MnemosyneDB.window.tab = selected.key
 end
 
+-- Each tab's icon, before its label here and alone on the Guild & Communities
+-- window's tabs (CommunitiesTab.lua): the micro menu's buttons', and the quest
+-- log's settings gear.
+Window.ICONS = {
+	identities = "UI-HUD-MicroMenu-GuildCommunities-Up",
+	professions = "UI-HUD-MicroMenu-Professions-Up",
+	progress = "UI-HUD-MicroMenu-Questlog-Up",
+	settings = "questlog-icon-setting",
+}
+
+-- A tab's label with its icon before it.
+local function withIcon(key, label)
+	return ("|A:%s:16:16|a %s"):format(Window.ICONS[key], label)
+end
+
 -- Under the window's bottom right, a tab like the others but never selected:
 -- opens the settings panel, as /mnemosyne settings does. Its own parent, so the
 -- template's Tabs array (PanelTemplates_SetTab) holds only the real tabs.
 local settingsHolder = CreateFrame("Frame", nil, frame)
 local settings = CreateFrame("Button", nil, settingsHolder, "PanelTabButtonTemplate")
-settings:SetText(ns.L.SETTINGS)
+settings:SetText(withIcon("settings", ns.L.SETTINGS))
 settings:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -11, 2)
 PanelTemplates_DeselectTab(settings)
 settings:SetScript("OnClick", function()
@@ -74,7 +89,7 @@ function Window.addTab(key, label)
 	local i = #tabs + 1
 	local button = CreateFrame("Button", nil, frame, "PanelTabButtonTemplate")
 	button:SetID(i)
-	button:SetText(label)
+	button:SetText(withIcon(key, label))
 	if i == 1 then
 		button:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 11, 2)
 	else
