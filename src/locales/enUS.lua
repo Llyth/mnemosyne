@@ -114,7 +114,9 @@ ns.L = {
 	PANEL_UNREGISTER = "Unregister",
 	PANEL_CANNOT_REGISTER = "This account cannot send addon messages here (a trial account), so it cannot register a "
 		.. "character: Mnemosyne only listens.",
-	PANEL_SWITCHES = "Options",
+	PANEL_DISPLAY = "Display",
+	PANEL_SHARING = "Sharing",
+	PANEL_OTHER = "Other",
 	PANEL_TOOLTIP = "Show on tooltips",
 	PANEL_TOOLTIP_HELP = "Show who plays a character on its tooltip.",
 	PANEL_CHAT = "Show in chat",
