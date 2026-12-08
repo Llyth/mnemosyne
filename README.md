@@ -13,7 +13,7 @@ back: when you hover a character or read its chat line, you see who plays it.
 It also shows the professions and recipes of your guildmates and friends, which
 WoW Forever's own guild professions view no longer does.
 
-> **Status: 1.9.0.** Mnemosyne does everything version 1 set out to do:
+> **Status: 1.10.0.** Mnemosyne does everything version 1 set out to do:
 > registering, recognition on tooltips and in chat, sharing first-hand and
 > second-hand, and every language WoW Forever has. Later releases added:
 >
@@ -24,7 +24,10 @@ WoW Forever's own guild professions view no longer does.
 > - 1.7.0: recipes sorted by the skill level they need, in either order since
 >   1.8.0;
 > - 1.9.0: the recipes nobody you know has learned, and Dawn's Gambit in
->   Progress's Leveling sub-tab.
+>   Progress's Leveling sub-tab;
+> - 1.10.0: a recipe's reagents with what they cost and how many your bags and
+>   bank hold, favorite recipes, a pinned recipe tooltip, a **Settings** tab, and
+>   the settings grouped in two columns.
 >
 > Nameplates and unit frames come later; the plan is in
 > [docs/decisions/](docs/decisions/) and the words in [CONTEXT.md](CONTEXT.md).
