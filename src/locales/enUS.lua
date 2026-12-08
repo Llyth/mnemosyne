@@ -183,6 +183,11 @@ ns.L = {
 	PROFESSIONS_SEARCH = "Search recipes, names and nicknames",
 	PROFESSIONS_NO_RECIPE = "No recipe found.",
 	PROFESSIONS_NOBODY_KNOWS = "Nobody you know knows this recipe.",
+	PROFESSIONS_REAGENTS = "Reagents",
+	PROFESSIONS_NEED = "Need",
+	PROFESSIONS_BAGS = "Bags",
+	PROFESSIONS_BANK = "Bank",
+	PROFESSIONS_NO_REAGENTS = "No reagents found.",
 	PROFESSIONS_BACK = "Back",
 	HELP_PROFESSIONS = "/mnemosyne professions: open the Professions tab",
 	-- The window's Progress tab: its sub-tabs, then a row's name, its cells and their tooltips.
