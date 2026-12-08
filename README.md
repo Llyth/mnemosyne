@@ -156,7 +156,8 @@ Each recipe and character shows its icon, and a recipe shows its tooltip when
 you point at it. Click a recipe to see who knows it, online characters first, or
 that nobody you know does; shift-click links it in chat. Under who knows it,
 the recipe's reagents show: how many it needs (in red when you hold fewer), and
-how many your bags and your bank hold. Click a character to
+how many your bags and your bank hold. Shift-right-click a recipe to pin its
+tooltip, as clicking a link in chat does. Click a character to
 whisper it. The search box
 finds recipes by name and characters by name or nickname, ignoring case and
 accents. A character shows its nickname only while its identity shows, and is
