@@ -137,6 +137,8 @@ ns.L = {
 	PANEL_SHARE_PROGRESS = "Share my progress",
 	PANEL_SHARE_PROGRESS_HELP = "Share your registered characters' progress (attunements, entrance keys and summoning "
 		.. "items) with the players who have Mnemosyne in your guild and among your friends. Off, they forget it.",
+	PANEL_PROGRESS_EVERYONE_HELP = "In the Progress tab, list every character you know, also those with "
+		.. "nothing done or in progress.",
 	PANEL_EVERYONE = "Talk with everyone",
 	PANEL_EVERYONE_HELP = "Off, Mnemosyne talks only with your friends (your friend list and your Battle.net "
 		.. "friends) and your guild. On, also with your groups and with anyone you hover or target.",

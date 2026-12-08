@@ -47,7 +47,12 @@ local CATEGORIES = {
 		{ "shareProfessions", L.PANEL_SHARE_PROFESSIONS, L.PANEL_SHARE_PROFESSIONS_HELP },
 		{ "knownRecipesOnly", L.PANEL_KNOWN_RECIPES, L.PANEL_KNOWN_RECIPES_HELP },
 	},
-	{ 2, L.PROGRESS, { "shareProgress", L.PANEL_SHARE_PROGRESS, L.PANEL_SHARE_PROGRESS_HELP } },
+	{
+		2,
+		L.PROGRESS,
+		{ "shareProgress", L.PANEL_SHARE_PROGRESS, L.PANEL_SHARE_PROGRESS_HELP },
+		{ "progressEveryone", L.PROGRESS_EVERYONE, L.PANEL_PROGRESS_EVERYONE_HELP },
+	},
 }
 local HALF = WIDTH / 2 -- a column's width
 local HALF_COLUMN = HALF - 50 -- where a column's checkboxes go

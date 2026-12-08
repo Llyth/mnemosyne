@@ -152,7 +152,8 @@ end
 -- Builds the progress view in content, viewWidth wide: Mnemosyne's window's
 -- Progress tab, and the Guild & Communities window's. place names the view in
 -- the saved last sub-tab (MnemosyneDB.window.progress). Each view keeps its
--- own sub-tab, search, sort and Show everyone.
+-- own sub-tab, search and sort; Show everyone is saved for the account, as the
+-- settings' switch.
 local function newView(content, viewWidth, place)
 	local refresh
 	local LABEL = math.floor(190 * viewWidth / WIDTH)
@@ -193,7 +194,10 @@ local function newView(content, viewWidth, place)
 	everyone:SetSize(24, 24)
 	everyone:SetPoint("TOPLEFT", 244, -28)
 	everyone:SetScript("OnClick", function()
-		refresh()
+		MnemosyneDB.settings.progressEveryone = everyone:GetChecked()
+		-- Both views, and the settings' switch should the panel show.
+		ns.Window.refresh("progress")
+		ns.Panel.refresh()
 	end)
 	text(content, "GameFontHighlightSmall", 270, 34, 200):SetText(L.PROGRESS_EVERYONE)
 	text(content, "GameFontNormalSmall", 7, 60, LABEL - 10):SetText(L.PANEL_COLUMN_CHARACTER)
@@ -411,6 +415,7 @@ local function newView(content, viewWidth, place)
 		for j = #columns + 1, #headers do
 			headers[j]:Hide()
 		end
+		everyone:SetChecked(MnemosyneDB.settings.progressEveryone == true)
 		rows = grid:rows(shown, search:GetText(), everyone:GetChecked(), sortBy)
 		list:show(#rows, fillRow, L.PROGRESS_NONE)
 	end

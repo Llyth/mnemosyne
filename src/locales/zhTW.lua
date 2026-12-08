@@ -142,6 +142,8 @@ L.PANEL_KNOWN_RECIPES_HELP =
 L.PANEL_SHARE_PROGRESS = "分享我的進度"
 L.PANEL_SHARE_PROGRESS_HELP =
 	"將你已登記角色的進度（協調、入口鑰匙與召喚物品）分享給你公會與好友中有Mnemosyne的玩家。關閉時，他們會遺忘這些資訊。"
+L.PANEL_PROGRESS_EVERYONE_HELP =
+	"在進度分頁中列出你認識的每個角色，包括沒有完成或進行中內容的角色。"
 L.PANEL_EVERYONE = "與所有人交流"
 L.PANEL_EVERYONE_HELP = "關閉時，Mnemosyne只與你的好友（好友名單和Battle.net好友）及公會交流。"
 	.. "開啟時，也會與你的隊伍，以及任何你滑鼠指向或選為目標的人交流。"

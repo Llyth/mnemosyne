@@ -158,6 +158,8 @@ L.PANEL_KNOWN_RECIPES_HELP =
 L.PANEL_SHARE_PROGRESS = "내 진행 상태 공유"
 L.PANEL_SHARE_PROGRESS_HELP = "등록된 내 캐릭터의 진행 상태(조화, 입장 열쇠와 소환 아이템)를 길드와 친구 중 Mnemosyne를 사용하는 플레이어에게 공유합니다. "
 	.. "끄면 그 플레이어들이 잊습니다."
+L.PANEL_PROGRESS_EVERYONE_HELP =
+	"진행 상태 탭에서 완료하거나 진행 중인 것이 없는 캐릭터도 포함해 아는 모든 캐릭터를 표시합니다."
 L.PANEL_EVERYONE = "모두와 대화"
 L.PANEL_EVERYONE_HELP = "끄면 Mnemosyne는 친구(친구 목록과 Battle.net 친구)와 길드와만 대화합니다. "
 	.. "켜면 파티, 그리고 마우스를 올리거나 대상으로 지정한 모든 플레이어와도 대화합니다."
