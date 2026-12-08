@@ -2,8 +2,10 @@
 -- Interface adapter (decision 0004): it draws what Catalog gives, looking up
 -- profession and recipe names in the game when shown. Its first page lists the
 -- professions; a profession's page lists its recipes and its characters, and
--- a recipe hovered shows its tooltip, clicked shows who knows it, and
--- shift-clicked is linked in chat.
+-- a recipe hovered shows its tooltip, clicked shows who knows it, shift-clicked
+-- is linked in chat. A recipe shown
+-- also lists its reagents, under who knows it, with how many your bags and bank
+-- hold.
 local _, ns = ...
 
 local L = ns.L
@@ -112,6 +114,54 @@ end
 
 local function hideTooltip()
 	GameTooltip:Hide()
+end
+
+-- A recipe's reagents ({ item, count }), as its schematic gives them: the basic
+-- ones, which every craft needs; empty for a recipe the game does not know.
+local function reagents(recipeID)
+	local found = {}
+	local ok, schematic = pcall(C_TradeSkillUI.GetRecipeSchematic, recipeID, false)
+	for _, slot in ipairs(ok and schematic and schematic.reagentSlotSchematics or {}) do
+		local reagent = slot.reagents[1]
+		if slot.reagentType == Enum.CraftingReagentType.Basic and reagent and reagent.itemID then
+			table.insert(found, { item = reagent.itemID, count = slot.quantityRequired })
+		end
+	end
+	return found
+end
+
+-- An item's name, empty until the game has it: its data is asked for, and the
+-- views draw their reagents again once an item asked for arrives
+-- (GET_ITEM_INFO_RECEIVED fires for every item the game loads).
+local awaited = {}
+local function itemName(item)
+	local name = C_Item.GetItemNameByID(item)
+	if not name and not awaited[item] then
+		awaited[item] = true
+		C_Item.RequestLoadItemDataByID(item)
+	end
+	return name or ""
+end
+
+-- Fills a row of the reagents list: its icon and name, and how many the recipe
+-- needs (red when your bags and bank hold fewer), your bags hold and your bank
+-- holds, as the Professions window counts them (ItemUtil.GetCraftingReagentCount).
+local function fillReagent(row, reagent)
+	row.item = reagent.item
+	row.icon:SetTexture(C_Item.GetItemIconByID(reagent.item) or UNKNOWN_ICON)
+	row.name:SetText(itemName(reagent.item))
+	local bags = C_Item.GetItemCount(reagent.item)
+	local all = C_Item.GetItemCount(reagent.item, true, false, true, true)
+	row.need:SetText(reagent.count)
+	row.need:SetTextColor((all < reagent.count and RED_FONT_COLOR or HIGHLIGHT_FONT_COLOR):GetRGB())
+	row.bags:SetText(bags)
+	row.bank:SetText(all - bags)
+end
+
+local function showReagent(row)
+	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
+	GameTooltip:SetItemByID(row.item)
+	GameTooltip:Show()
 end
 
 -- A scrolled list of clickable rows, at x, width wide, under top. Each row has
@@ -392,6 +442,55 @@ local function newView(content, viewWidth)
 			ChatFrameUtil.SendTell(row.name:GetText())
 		end
 	end)
+	-- The selected recipe's reagents, in the lower half, under who knows it:
+	-- Need, Bags and Bank columns, headed on the Reagents heading's line.
+	local lower = CreateFrame("Frame", nil, page)
+	lower:SetPoint("TOPLEFT", page, "LEFT", RECIPES_WIDTH, 0)
+	lower:SetPoint("BOTTOMRIGHT")
+	local COLUMN = math.floor(50 * scale)
+	local columnsX = PEOPLE_WIDTH - 28 - 3 * COLUMN
+	local reagentsHeading = text(lower, "GameFontNormalSmall", 7, 4, columnsX - 7 - 4)
+	reagentsHeading:SetText(L.PROFESSIONS_REAGENTS)
+	reagentsHeading:SetWordWrap(false)
+	local reagentList = scrolledList(lower, 0, 20, PEOPLE_WIDTH, {
+		{ "name", 27, columnsX - 27 - 4 },
+		{ "need", columnsX, COLUMN },
+		{ "bags", columnsX + COLUMN, COLUMN },
+		{ "bank", columnsX + 2 * COLUMN, COLUMN },
+	}, function() end, showReagent)
+	for i, label in ipairs({ L.PROFESSIONS_NEED, L.PROFESSIONS_BAGS, L.PROFESSIONS_BANK }) do
+		local columnHeading = text(lower, "GameFontNormalSmall", columnsX + (i - 1) * COLUMN, 4, COLUMN)
+		columnHeading:SetText(label)
+		columnHeading:SetWordWrap(false)
+	end
+
+	local function drawReagents()
+		local list = reagents(recipe)
+		reagentList:show(#list, function(row, i)
+			fillReagent(row, list[i])
+		end, L.PROFESSIONS_NO_REAGENTS)
+	end
+	-- Your bags change, or an item's name arrives: the reagents shown follow.
+	local events = CreateFrame("Frame", nil, page)
+	events:RegisterEvent("BAG_UPDATE_DELAYED")
+	events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+	-- A burst of events (one per item arriving) draws them once, 0.2 seconds on,
+	-- as ProgressTab does.
+	local redrawPending = false
+	events:SetScript("OnEvent", function(_, event, item)
+		-- Kept once asked for: both views (this window's, the Guild & Communities
+		-- window's) wait for the same items.
+		if event == "GET_ITEM_INFO_RECEIVED" and not awaited[item] or redrawPending then
+			return
+		end
+		redrawPending = true
+		C_Timer.After(0.2, function()
+			redrawPending = false
+			if recipe and page:IsVisible() then
+				drawReagents()
+			end
+		end)
+	end)
 
 	function refresh()
 		if not Client.playerName() then
@@ -442,6 +541,14 @@ local function newView(content, viewWidth)
 		local characters
 		headingIcon:SetTexture(recipe and recipeIcon(recipe) or nil)
 		heading:SetPoint("TOPLEFT", RECIPES_WIDTH + (recipe and 25 or 7), -36)
+		-- A recipe shown: who knows it in the upper half, its reagents in the lower.
+		lower:SetShown(recipe ~= nil)
+		if recipe then
+			people:GetParent():SetPoint("BOTTOMLEFT", lower, "TOPLEFT", 0, 4)
+			drawReagents()
+		else
+			people:GetParent():SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", RECIPES_WIDTH, 0)
+		end
 		if recipe then
 			heading:SetText(L.PROFESSIONS_KNOWN_BY:format(lookups.recipe(recipe) or recipe))
 			characters = catalog:knowers(skillLine, recipe, online)

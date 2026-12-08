@@ -220,6 +220,11 @@ L.PROFESSIONS_CHARACTER_COUNT = "%d |4персонаж:персонажа:пер
 L.PROFESSIONS_SEARCH = "Поиск по рецептам, именам и прозвищам"
 L.PROFESSIONS_NO_RECIPE = "Рецепты не найдены."
 L.PROFESSIONS_NOBODY_KNOWS = "Никто из ваших знакомых не знает этот рецепт."
+L.PROFESSIONS_REAGENTS = "Реагенты"
+L.PROFESSIONS_NEED = "Нужно"
+L.PROFESSIONS_BAGS = "Сумки"
+L.PROFESSIONS_BANK = "Банк"
+L.PROFESSIONS_NO_REAGENTS = "Реагенты не найдены."
 L.PROFESSIONS_BACK = "Назад"
 L.HELP_PROFESSIONS = "/mnemosyne professions: открыть вкладку «Профессии»"
 
