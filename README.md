@@ -150,8 +150,8 @@ Click a tile for the profession's page: its recipes and its characters. Every
 recipe of the game is listed with how many characters know it, 0 for those
 nobody you know has learned. Recipes are sorted by name; the **Sort: name**
 button above them sorts them by the skill level they need, then by name, and
-then reads **Sort: skill**. The **Ascending** button beside it turns either
-order round and then reads **Descending**. Characters are sorted by skill level.
+then reads **Sort: skill**. The **Asc.** button beside it, with an arrow,
+turns either order round and then reads **Desc.** Characters are sorted by skill level.
 Each recipe and character shows its icon, and a recipe shows its tooltip when
 you point at it. Click a recipe to see who knows it, online characters first, or
 that nobody you know does; shift-click links it in chat. Under who knows it,

@@ -412,13 +412,21 @@ local function newView(content, viewWidth)
 	recipesHeading:SetWordWrap(false)
 	-- The recipes' sort, by name or by skill level then name, and its direction,
 	-- ascending or descending: two buttons left of the list's scroll bar, saved
-	-- for the account.
-	local order = ns.widgets.button(page, L.PROFESSIONS_ASCENDING, -(RECIPES_WIDTH - 30), 30, 70, function()
+	-- for the account. Both as narrow as their labels, so the heading shows in
+	-- every locale.
+	local order = ns.widgets.button(page, L.PROFESSIONS_ASCENDING, -(RECIPES_WIDTH - 30), 30, 1, function()
 		MnemosyneDB.settings.sortRecipesDescending = not MnemosyneDB.settings.sortRecipesDescending or nil
 		refresh()
 	end)
 	ns.widgets.fit(order, L.PROFESSIONS_DESCENDING, L.PROFESSIONS_ASCENDING)
-	local sort = ns.widgets.button(page, L.PROFESSIONS_SORT_NAME, 0, 30, 70, function()
+	-- The direction's arrow, right of the label: the Auction House's sort arrow,
+	-- flipped as it flips it.
+	local arrow = order:CreateTexture(nil, "ARTWORK")
+	arrow:SetAtlas("auctionhouse-ui-sortarrow", true)
+	order:SetWidth(order:GetWidth() + arrow:GetWidth() + 2)
+	order:GetFontString():SetPoint("CENTER", -(arrow:GetWidth() + 2) / 2, 0)
+	arrow:SetPoint("LEFT", order:GetFontString(), "RIGHT", 2, 0)
+	local sort = ns.widgets.button(page, L.PROFESSIONS_SORT_NAME, 0, 30, 1, function()
 		MnemosyneDB.settings.sortRecipesBySkill = not MnemosyneDB.settings.sortRecipesBySkill or nil
 		refresh()
 	end)
@@ -560,6 +568,11 @@ local function newView(content, viewWidth)
 		sort:SetText(bySkill and L.PROFESSIONS_SORT_SKILL or L.PROFESSIONS_SORT_NAME)
 		local descending = MnemosyneDB.settings.sortRecipesDescending == true
 		order:SetText(descending and L.PROFESSIONS_DESCENDING or L.PROFESSIONS_ASCENDING)
+		if descending then
+			arrow:SetTexCoord(0, 1, 0, 1)
+		else
+			arrow:SetTexCoord(0, 1, 1, 0)
+		end
 		local recipeList = catalog:recipes(skillLine, wanted, bySkill, descending)
 		recipes:show(#recipeList, function(row, i)
 			row.recipe = recipeList[i].recipe
