@@ -3,7 +3,7 @@
 -- profession and recipe names in the game when shown. Its first page lists the
 -- professions; a profession's page lists its recipes and its characters, and
 -- a recipe hovered shows its tooltip, clicked shows who knows it, shift-clicked
--- is linked in chat. A recipe shown
+-- is linked in chat, and shift-right-clicked pins its tooltip. A recipe shown
 -- also lists its reagents, under who knows it, with how many your bags and bank
 -- hold.
 local _, ns = ...
@@ -114,6 +114,21 @@ end
 
 local function hideTooltip()
 	GameTooltip:Hide()
+end
+
+-- Pins a recipe's tooltip as a clicked chat link does (SetItemRef): the recipe
+-- link's, else its item's.
+local function pinRecipe(recipeID)
+	local item = craftedItem(recipeID)
+	local link = C_TradeSkillUI.GetRecipeLink(recipeID) or item and "item:" .. item
+	if not link then
+		return
+	end
+	ShowUIPanel(ItemRefTooltip)
+	if not ItemRefTooltip:IsShown() then
+		ItemRefTooltip:SetOwner(UIParent, "ANCHOR_PRESERVE")
+	end
+	ItemRefTooltip:ItemRefSetHyperlink(link)
 end
 
 -- A recipe's reagents ({ item, count }), as its schematic gives them: the basic
@@ -412,20 +427,37 @@ local function newView(content, viewWidth)
 	sort:SetPoint("TOPRIGHT", order, "TOPLEFT", -4, 0)
 	-- The heading gives way to the buttons, cut short in a narrow view.
 	recipesHeading:SetWidth(math.max(1, RECIPES_WIDTH - 30 - order:GetWidth() - sort:GetWidth() - 4 - 7 - 4))
-	local recipes = scrolledList(page, 0, 52, RECIPES_WIDTH, {
-		{ "name", 27, RECIPES_WIDTH - 100 },
-		{ "count", RECIPES_WIDTH - 68, 40 },
-	}, function(row)
-		-- With a modifier, Blizzard's own handling of a clicked link: in chat.
-		local link = IsModifiedClick() and C_TradeSkillUI.GetRecipeLink(row.recipe)
-		local inner = link and link:match("|H(.-)|h")
-		if inner then
-			SetItemRef(inner, link, "LeftButton")
-			return
+	local recipes = scrolledList(
+		page,
+		0,
+		52,
+		RECIPES_WIDTH,
+		{
+			{ "name", 27, RECIPES_WIDTH - 100 },
+			{ "count", RECIPES_WIDTH - 68, 40 },
+		},
+		function(row, button)
+			if button == "RightButton" then
+				if IsShiftKeyDown() then
+					pinRecipe(row.recipe)
+				end
+				return
+			end
+			-- With a modifier, Blizzard's own handling of a clicked link: in chat.
+			local link = IsModifiedClick() and C_TradeSkillUI.GetRecipeLink(row.recipe)
+			local inner = link and link:match("|H(.-)|h")
+			if inner then
+				SetItemRef(inner, link, "LeftButton")
+				return
+			end
+			recipe = recipe ~= row.recipe and row.recipe or nil
+			refresh()
+		end,
+		showRecipe,
+		function(row)
+			row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
 		end
-		recipe = recipe ~= row.recipe and row.recipe or nil
-		refresh()
-	end, showRecipe)
+	)
 	local headingIcon = page:CreateTexture(nil, "ARTWORK")
 	headingIcon:SetSize(14, 14)
 	headingIcon:SetPoint("TOPLEFT", RECIPES_WIDTH + 7, -35)
