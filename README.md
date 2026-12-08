@@ -156,7 +156,14 @@ Each recipe and character shows its icon, and a recipe shows its tooltip when
 you point at it. Click a recipe to see who knows it, online characters first, or
 that nobody you know does; shift-click links it in chat. Under who knows it,
 the recipe's reagents show: how many it needs (in red when you hold fewer), and
-how many your bags and your bank hold. The **Show: all** button beside the search box hides the recipes nobody
+how many your bags and your bank hold. Under them, **Total cost** is what one
+craft's reagents cost, from
+[Auctionator](https://www.curseforge.com/wow/addons/auctionator)'s prices, else
+Naowh Forever's, when either is installed: a reagent a vendor sells at what the
+vendor charges (Naowh Forever's merchant prices), any other at its auction
+price. A reagent that binds on pickup
+and no vendor sells (Demonic Rune...) is left out, as it never sells; the line says how many others
+have no price. The **Show: all** button beside the search box hides the recipes nobody
 you know has learned (your favorites stay) and then reads **Show: known**, as
 **Hide recipes nobody knows** in the settings does. Right-click a recipe to make it a
 favorite: it is starred and stays at the top of the list, sorted among the

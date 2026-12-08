@@ -7,7 +7,7 @@
 -- longer, and shift-right-clicked pins its tooltip. A recipe shown
 -- also lists its reagents, under who knows it, with how many your bags and bank
 -- hold.
-local _, ns = ...
+local addonName, ns = ...
 
 local L = ns.L
 local Client = ns.Client
@@ -173,6 +173,47 @@ local function fillReagent(row, reagent)
 	row.bags:SetText(bags)
 	row.bank:SetText(all - bags)
 end
+
+-- A price other addons give: a number of copper, else nil. What they give is
+-- checked, not trusted; a call that fails gives nil.
+local function copper(ok, value)
+	return ok and type(value) == "number" and value >= 0 and value < 2 ^ 53 and math.floor(value) or nil
+end
+
+-- Where a reagent's price comes from (Catalog.cost), each taking an item ID.
+local priceSources = {
+	-- What a merchant sells it to you for: Naowh Forever's merchant data (not a
+	-- public API: it may go). Not Auctionator's vendor price, which may be what a
+	-- vendor pays you.
+	vendor = function(item)
+		local professions = NaowhForever and NaowhForever.Professions
+		local vendors = type(professions) == "table" and professions.Vendors
+		if type(vendors) == "table" and type(vendors.IsVendorItem) == "function" then
+			local ok, sold = pcall(vendors.IsVendorItem, item)
+			if ok and sold and type(vendors.Price) == "function" then
+				return copper(pcall(vendors.Price, item))
+			end
+		end
+	end,
+	-- Binds on pickup, or a quest item (C_Item.GetItemInfo's bind type): never at
+	-- auction.
+	bound = function(item)
+		local bind = select(14, C_Item.GetItemInfo(item))
+		return bind == Enum.ItemBind.OnAcquire or bind == Enum.ItemBind.Quest
+	end,
+	-- Its auction price: Auctionator's public API (Naowh Forever answers it too
+	-- when Auctionator is not installed), then Naowh Forever's own.
+	auction = function(item)
+		local api = Auctionator and Auctionator.API and Auctionator.API.v1
+		local price = api and copper(pcall(api.GetAuctionPriceByItemID, addonName, item))
+		if price then
+			return price
+		end
+		if NaowhForever and type(NaowhForever.AuctionPrice) == "function" then
+			return copper(pcall(NaowhForever.AuctionPrice, item))
+		end
+	end,
+}
 
 local function showReagent(row)
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
@@ -520,6 +561,14 @@ local function newView(content, viewWidth)
 		{ "bags", columnsX + COLUMN, COLUMN },
 		{ "bank", columnsX + 2 * COLUMN, COLUMN },
 	}, function() end, showReagent)
+	-- Under the list, at its bottom left: what one craft's reagents cost, at a
+	-- vendor's price or else at auction, by Auctionator's prices, else Naowh
+	-- Forever's; a reagent that binds on pickup and no vendor sells is left out.
+	reagentList:GetParent():SetPoint("BOTTOMLEFT", 0, 20)
+	local cost = text(lower, "GameFontHighlightSmall", 7, 0, PEOPLE_WIDTH - 35)
+	cost:ClearAllPoints()
+	cost:SetPoint("BOTTOMLEFT", 7, 4)
+	cost:SetWordWrap(false)
 	for i, label in ipairs({ L.PROFESSIONS_NEED, L.PROFESSIONS_BAGS, L.PROFESSIONS_BANK }) do
 		local columnHeading = text(lower, "GameFontNormalSmall", columnsX + (i - 1) * COLUMN, 4, COLUMN)
 		columnHeading:SetText(label)
@@ -531,6 +580,12 @@ local function newView(content, viewWidth)
 		reagentList:show(#list, function(row, i)
 			fillReagent(row, list[i])
 		end, L.PROFESSIONS_NO_REAGENTS)
+		local total, unpriced = Catalog.cost(list, priceSources)
+		local line = total and L.PROFESSIONS_TOTAL_COST:format(GetMoneyString(total, true)) or ""
+		if total and unpriced > 0 then
+			line = line .. " " .. L.PROFESSIONS_UNPRICED:format(unpriced)
+		end
+		cost:SetText(line)
 	end
 	-- Your bags change, or an item's name arrives: the reagents shown follow.
 	local events = CreateFrame("Frame", nil, page)

@@ -191,6 +191,29 @@ function Catalog:recipes(skillLine, text, bySkill, descending, favorites, knownO
 	return found
 end
 
+-- A craft's reagents' ({ item, count }) total price, and how many have none:
+-- each at a vendor's price (sources.vendor), else, unless it binds on pickup
+-- (sources.bound: it is left out), at an auction's (sources.auction); nil
+-- when none has a price. Each source takes an item ID.
+function Catalog.cost(reagents, sources)
+	local total, priced, unpriced = 0, 0, 0
+	for _, reagent in ipairs(reagents) do
+		local price = sources.vendor(reagent.item)
+		if not price and not sources.bound(reagent.item) then
+			price = sources.auction(reagent.item)
+			if not price then
+				unpriced = unpriced + 1
+			end
+		end
+		if price then
+			total, priced = total + price * reagent.count, priced + 1
+		end
+	end
+	if priced > 0 then
+		return total, unpriced
+	end
+end
+
 -- A character's row: { name, nickname, level, maxLevel, own, source, online }.
 local function row(self, copy, online)
 	return {
