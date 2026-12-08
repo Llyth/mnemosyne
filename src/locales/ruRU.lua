@@ -137,6 +137,7 @@ L.NEWER_RELEASE =
 -- The settings panel (Options, AddOns, Mnemosyne).
 L.HELP_PANEL = "/mnemosyne: открыть окно Mnemosyne"
 L.HELP_SETTINGS = "/mnemosyne settings: открыть панель параметров"
+L.SETTINGS = "Параметры"
 L.PANEL_CHARACTER = "Этот персонаж"
 L.PANEL_NICKNAME = "Прозвище"
 L.PANEL_REGISTER = "Зарегистрировать"

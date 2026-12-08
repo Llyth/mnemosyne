@@ -127,6 +127,7 @@ L.NEWER_RELEASE =
 -- The settings panel (Options, AddOns, Mnemosyne).
 L.HELP_PANEL = "/mnemosyne: Mnemosyne 창 열기"
 L.HELP_SETTINGS = "/mnemosyne settings: 설정 창 열기"
+L.SETTINGS = "설정"
 L.PANEL_CHARACTER = "이 캐릭터"
 L.PANEL_NICKNAME = "별명"
 L.PANEL_REGISTER = "등록"

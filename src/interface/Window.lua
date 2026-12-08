@@ -54,6 +54,18 @@ local function select(key)
 	MnemosyneDB.window.tab = selected.key
 end
 
+-- Under the window's bottom right, a tab like the others but never selected:
+-- opens the settings panel, as /mnemosyne settings does. Its own parent, so the
+-- template's Tabs array (PanelTemplates_SetTab) holds only the real tabs.
+local settingsHolder = CreateFrame("Frame", nil, frame)
+local settings = CreateFrame("Button", nil, settingsHolder, "PanelTabButtonTemplate")
+settings:SetText(ns.L.SETTINGS)
+settings:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -11, 2)
+PanelTemplates_DeselectTab(settings)
+settings:SetScript("OnClick", function()
+	commands.settings()
+end)
+
 -- Adds a tab after the others, its button under the window showing label.
 -- Returns its content frame: it fills the window and shows while the tab is
 -- selected. A content frame with a refresh function is redrawn by

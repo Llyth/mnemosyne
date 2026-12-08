@@ -72,6 +72,7 @@ read_globals = {
 	"LE_PARTY_CATEGORY_INSTANCE",
 	"NameUtil",
 	"NUM_BAG_SLOTS",
+	"PanelTemplates_DeselectTab",
 	"PanelTemplates_SetNumTabs",
 	"PanelTemplates_SetTab",
 	"RED_FONT_COLOR",

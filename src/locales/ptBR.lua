@@ -116,6 +116,7 @@ L.NEWER_RELEASE = "Um jogador usa o Mnemosyne %s, mais novo que o seu: atualize-
 -- The settings panel (Options, AddOns, Mnemosyne).
 L.HELP_PANEL = "/mnemosyne: abrir a janela do Mnemosyne"
 L.HELP_SETTINGS = "/mnemosyne settings: abrir o painel de configurações"
+L.SETTINGS = "Configurações"
 L.PANEL_CHARACTER = "Este personagem"
 L.PANEL_NICKNAME = "Apelido"
 L.PANEL_REGISTER = "Registrar"
