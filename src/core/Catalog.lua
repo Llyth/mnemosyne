@@ -121,14 +121,22 @@ end
 -- RecipeData does not list it), characters (how many know it, 0 for one of
 -- the game's recipes nobody knows) }, by name; with
 -- bySkill, by skill level first, those without one last; descending turns
--- both orders round, those without a skill level still last.
-function Catalog:recipes(skillLine, text, bySkill, descending)
+-- both orders round, those without a skill level still last. The favorites (a
+-- set of recipe IDs) come first, marked favorite, in the same order.
+function Catalog:recipes(skillLine, text, bySkill, descending, favorites)
+	favorites = favorites or {}
 	local found, byRecipe = {}, {}
 	local function add(id)
 		local recipe = byRecipe[id]
 		if not recipe then
 			local _, skill = ns.Professions.recipe(id)
-			recipe = { recipe = id, name = named(self.lookups.recipe, id), skill = skill, characters = 0 }
+			recipe = {
+				recipe = id,
+				name = named(self.lookups.recipe, id),
+				skill = skill,
+				characters = 0,
+				favorite = favorites[id] or nil,
+			}
 			byRecipe[id] = recipe
 			if ns.Memory.matches(text, recipe.name) then
 				found[#found + 1] = recipe
@@ -158,16 +166,18 @@ function Catalog:recipes(skillLine, text, bySkill, descending)
 			add(id)
 		end
 	end
-	local bySkillFirst = bySkill
-		and function(a, b)
-			if a.skill ~= b.skill then
-				if not (a.skill and b.skill) then
-					return b.skill == nil
-				end
-				return descending and a.skill > b.skill or not descending and a.skill < b.skill
-			end
+	local function before(a, b)
+		if a.favorite ~= b.favorite then
+			return a.favorite == true
 		end
-	sortByName(found, "recipe", bySkillFirst or nil, descending)
+		if bySkill and a.skill ~= b.skill then
+			if not (a.skill and b.skill) then
+				return b.skill == nil
+			end
+			return descending and a.skill > b.skill or not descending and a.skill < b.skill
+		end
+	end
+	sortByName(found, "recipe", before, descending)
 	return found
 end
 

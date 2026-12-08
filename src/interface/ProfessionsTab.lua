@@ -3,7 +3,8 @@
 -- profession and recipe names in the game when shown. Its first page lists the
 -- professions; a profession's page lists its recipes and its characters, and
 -- a recipe hovered shows its tooltip, clicked shows who knows it, shift-clicked
--- is linked in chat, and shift-right-clicked pins its tooltip. A recipe shown
+-- is linked in chat, right-clicked is a favorite (kept on top, starred) or no
+-- longer, and shift-right-clicked pins its tooltip. A recipe shown
 -- also lists its reagents, under who knows it, with how many your bags and bank
 -- hold.
 local _, ns = ...
@@ -441,13 +442,17 @@ local function newView(content, viewWidth)
 		52,
 		RECIPES_WIDTH,
 		{
-			{ "name", 27, RECIPES_WIDTH - 100 },
+			{ "name", 27, RECIPES_WIDTH - 115 }, -- the star after it
 			{ "count", RECIPES_WIDTH - 68, 40 },
 		},
 		function(row, button)
 			if button == "RightButton" then
 				if IsShiftKeyDown() then
 					pinRecipe(row.recipe)
+				else
+					local favorites = MnemosyneDB.favoriteRecipes
+					favorites[row.recipe] = not favorites[row.recipe] or nil
+					ns.Window.refresh("professions") -- both views, the Guild & Communities window's too
 				end
 				return
 			end
@@ -464,6 +469,11 @@ local function newView(content, viewWidth)
 		showRecipe,
 		function(row)
 			row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+			-- A favorite's star, left of the count.
+			row.star = row:CreateTexture(nil, "ARTWORK")
+			row.star:SetAtlas("auctionhouse-icon-favorite")
+			row.star:SetSize(13, 13)
+			row.star:SetPoint("RIGHT", row, "LEFT", RECIPES_WIDTH - 72, 0)
 		end
 	)
 	local headingIcon = page:CreateTexture(nil, "ARTWORK")
@@ -573,12 +583,13 @@ local function newView(content, viewWidth)
 		else
 			arrow:SetTexCoord(0, 1, 1, 0)
 		end
-		local recipeList = catalog:recipes(skillLine, wanted, bySkill, descending)
+		local recipeList = catalog:recipes(skillLine, wanted, bySkill, descending, MnemosyneDB.favoriteRecipes)
 		recipes:show(#recipeList, function(row, i)
 			row.recipe = recipeList[i].recipe
 			row.name:SetText(recipeList[i].name)
 			row.icon:SetTexture(recipeIcon(row.recipe))
 			row.count:SetText(recipeList[i].characters)
+			row.star:SetShown(recipeList[i].favorite == true)
 			if row.recipe == recipe then
 				row:LockHighlight()
 			end

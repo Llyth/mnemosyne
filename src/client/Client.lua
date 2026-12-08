@@ -687,6 +687,7 @@ function handlers.ADDON_LOADED(name)
 	db.characterSyncs = db.characterSyncs or {}
 	db.characterEarlySyncs = db.characterEarlySyncs or {}
 	db.window = db.window or {} -- Mnemosyne's window: its position and last tab
+	db.favoriteRecipes = db.favoriteRecipes or {} -- recipe IDs kept on top of the Professions tab's lists
 	-- The versions of Mnemosyne peers run, by name (Inbox).
 	-- shortcut: never pruned, one short entry per peer ever heard; prune with the memory if it grows.
 	db.versions = db.versions or {}

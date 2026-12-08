@@ -202,6 +202,42 @@ describe("Catalog", function()
 			assert.same({ "Zulu", "Mike", "Bravo", "Alpha", "7" }, names(catalog:recipes(TAILORING, "", false, true)))
 		end)
 
+		it("keeps favorite recipes on top, sorted among themselves as the others are", function()
+			local catalog = Catalog.new(
+				{
+					{
+						name = "Hugh Jass",
+						skillLine = TAILORING,
+						level = 75,
+						maxLevel = 150,
+						recipes = { 7, 2386, 2387, 2389, 2392 }, -- RecipeData: 2386 needs 40, 2387 1, 2389 and 2392 25
+					},
+				},
+				true,
+				{
+					recipe = function(id)
+						return ({ [2386] = "Alpha", [2387] = "Zulu", [2389] = "Mike", [2392] = "Bravo" })[id]
+					end,
+				}
+			)
+			local favorites = { [2387] = true, [2389] = true }
+			assert.same(
+				{ "Mike", "Zulu", "7", "Alpha", "Bravo" },
+				names(catalog:recipes(TAILORING, "", false, false, favorites))
+			)
+			assert.same(
+				{ "Zulu", "Mike", "Bravo", "Alpha", "7" },
+				names(catalog:recipes(TAILORING, "", false, true, favorites))
+			)
+			assert.same(
+				{ "Zulu", "Mike", "Bravo", "Alpha", "7" },
+				names(catalog:recipes(TAILORING, "", true, false, favorites))
+			)
+			local recipes = catalog:recipes(TAILORING, "Mike", false, false, favorites)
+			assert.is_true(recipes[1].favorite)
+			assert.is_nil(catalog:recipes(TAILORING, "Alpha", false, false, favorites)[1].favorite)
+		end)
+
 		it("names a recipe the game cannot name by its ID", function()
 			local catalog = Catalog.new(
 				{ { name = "Hugh Jass", skillLine = TAILORING, level = 1, maxLevel = 75, recipes = { 7 } } },
