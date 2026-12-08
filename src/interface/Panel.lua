@@ -18,18 +18,34 @@ local INDENT = 37 -- a label's inset under a section header, as in the Settings 
 local COLUMN = 220 -- where the controls start, as the Settings list's checkboxes do
 local LINE = 26
 
--- The switches: the setting's key, its label and its tooltip.
-local SWITCHES = {
-	{ "tooltip", L.PANEL_TOOLTIP, L.PANEL_TOOLTIP_HELP },
-	{ "chat", L.PANEL_CHAT, L.PANEL_CHAT_HELP },
-	{ "showSecondHand", L.PANEL_SECOND_HAND, L.PANEL_SECOND_HAND_HELP },
-	{ "passOn", L.PANEL_PASS_ON, L.PANEL_PASS_ON_HELP },
-	{ "shareProfessions", L.PANEL_SHARE_PROFESSIONS, L.PANEL_SHARE_PROFESSIONS_HELP },
-	{ "shareProgress", L.PANEL_SHARE_PROGRESS, L.PANEL_SHARE_PROGRESS_HELP },
-	{ "everyone", L.PANEL_EVERYONE, L.PANEL_EVERYONE_HELP },
-	{ "askStrangers", L.PANEL_ASK_STRANGERS, L.PANEL_ASK_STRANGERS_HELP },
-	{ "offerReport", L.PANEL_OFFER_REPORT, L.PANEL_OFFER_REPORT_HELP },
+-- The switches, by category, in two columns (1 left, 2 right), each category
+-- under the one before in its column: its heading, then each switch's setting
+-- key, label and tooltip.
+local CATEGORIES = {
+	{
+		1,
+		L.PANEL_DISPLAY,
+		{ "tooltip", L.PANEL_TOOLTIP, L.PANEL_TOOLTIP_HELP },
+		{ "chat", L.PANEL_CHAT, L.PANEL_CHAT_HELP },
+		{ "showSecondHand", L.PANEL_SECOND_HAND, L.PANEL_SECOND_HAND_HELP },
+	},
+	{
+		1,
+		L.PANEL_SHARING,
+		{ "passOn", L.PANEL_PASS_ON, L.PANEL_PASS_ON_HELP },
+		{ "everyone", L.PANEL_EVERYONE, L.PANEL_EVERYONE_HELP },
+	},
+	{
+		1,
+		L.PANEL_OTHER,
+		{ "askStrangers", L.PANEL_ASK_STRANGERS, L.PANEL_ASK_STRANGERS_HELP },
+		{ "offerReport", L.PANEL_OFFER_REPORT, L.PANEL_OFFER_REPORT_HELP },
+	},
+	{ 2, L.PROFESSIONS, { "shareProfessions", L.PANEL_SHARE_PROFESSIONS, L.PANEL_SHARE_PROFESSIONS_HELP } },
+	{ 2, L.PROGRESS, { "shareProgress", L.PANEL_SHARE_PROGRESS, L.PANEL_SHARE_PROGRESS_HELP } },
 }
+local HALF = WIDTH / 2 -- a column's width
+local HALF_COLUMN = HALF - 50 -- where a column's checkboxes go
 
 local page = CreateFrame("Frame")
 page:Hide()
@@ -40,10 +56,11 @@ local content = CreateFrame("Frame", nil, scroll)
 content:SetSize(WIDTH, 1)
 scroll:SetScrollChild(content)
 
-local function header(parent, top, text)
+-- A section header at top, WIDTH wide, or width wide at x.
+local function header(parent, top, text, x, width)
 	local frame = CreateFrame("Frame", nil, parent, "SettingsListSectionHeaderTemplate")
-	frame:SetSize(WIDTH, 45)
-	frame:SetPoint("TOPLEFT", 0, -top)
+	frame:SetSize(width or WIDTH, 45)
+	frame:SetPoint("TOPLEFT", x or 0, -top)
 	frame.Title:SetText(text)
 	return 45
 end
@@ -160,24 +177,31 @@ anonymousButton:SetPoint("LEFT", unregisterButton, "RIGHT", 4, 0)
 y = y + 2 * LINE
 
 -- The switches, each saved as it is clicked and read where it is used.
-y = y + header(content, y, L.PANEL_SWITCHES)
 local checkboxes = {}
-for _, switch in ipairs(SWITCHES) do
-	local key, label, help = switch[1], switch[2], switch[3]
-	text(content, "GameFontNormal", INDENT, y + 7, COLUMN - INDENT):SetText(label)
-	local checkbox = CreateFrame("CheckButton", nil, content, "SettingsCheckboxTemplate")
-	checkbox:SetPoint("TOPLEFT", COLUMN, -y)
-	checkbox:SetTooltipFunc(function()
-		Settings.InitTooltip(label, help)
-	end)
-	checkbox:SetScript("OnClick", function()
-		MnemosyneDB.settings[key] = checkbox:GetChecked()
-		refresh() -- Show second-hand changes the status
-		ns.Window.refresh() -- and the window's list
-	end)
-	checkboxes[key] = checkbox
-	y = y + LINE
+local columnY = { y, y } -- where each column's next piece goes
+for _, category in ipairs(CATEGORIES) do
+	local column = category[1]
+	local x = (column - 1) * HALF
+	columnY[column] = columnY[column] + header(content, columnY[column], category[2], x, HALF - 8)
+	for i = 3, #category do
+		local key, label, help = category[i][1], category[i][2], category[i][3]
+		local switchY = columnY[column]
+		text(content, "GameFontNormal", x + INDENT, switchY + 7, HALF_COLUMN - INDENT - 4):SetText(label)
+		local checkbox = CreateFrame("CheckButton", nil, content, "SettingsCheckboxTemplate")
+		checkbox:SetPoint("TOPLEFT", x + HALF_COLUMN, -switchY)
+		checkbox:SetTooltipFunc(function()
+			Settings.InitTooltip(label, help)
+		end)
+		checkbox:SetScript("OnClick", function()
+			MnemosyneDB.settings[key] = checkbox:GetChecked()
+			refresh() -- Show second-hand changes the status
+			ns.Window.refresh() -- and the window's list
+		end)
+		checkboxes[key] = checkbox
+		columnY[column] = switchY + LINE
+	end
 end
+y = math.max(columnY[1], columnY[2])
 
 -- The status, whose lines may wrap.
 y = y + header(content, y, L.PANEL_STATUS)

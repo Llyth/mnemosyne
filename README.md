@@ -196,10 +196,13 @@ right of Mnemosyne's window open it too. It has:
 - **This character**: its registration, the nickname to register or change,
   Unregister and Keep anonymous, working like the commands and the first-login
   question. A trial account sees why it cannot register.
-- **Options**, the switches: **Show on tooltips**, **Show in chat**, **Show
-  second-hand**, **Pass on what I know**, **Share my professions**, **Share my
-  progress**, **Ask strangers** and **Offer a report after an error**, on until you turn them off, and **Talk with everyone**, off
-  until you turn it on (see [Privacy](#privacy)). Each is saved for all your characters and applies at
+- The switches, by category in two columns: **Display** (**Show on tooltips**,
+  **Show in chat**, **Show second-hand**), **Sharing** (**Pass on what I know**,
+  **Talk with everyone**) and **Other** (**Ask strangers**, **Offer a report
+  after an error**) on the left; **Professions** (**Share my professions**) and
+  **Progress** (**Share my progress**) on the right. All are on until you turn
+  them off, but **Talk with everyone**, off until you turn it on (see
+  [Privacy](#privacy)). Each is saved for all your characters and applies at
   once.
 - **Status**: what `/mnemosyne status` says, and a **Report a bug** button that
   opens the same window as `/mnemosyne report`.
