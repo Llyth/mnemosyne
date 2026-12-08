@@ -136,6 +136,9 @@ L.PANEL_PASS_ON_HELP = "與其他玩家同步時，轉傳你知道的每個暱�
 L.PANEL_SHARE_PROFESSIONS = "分享我的專業技能"
 L.PANEL_SHARE_PROFESSIONS_HELP =
 	"將你已登記角色的專業技能（技能等級與已學會的配方）分享給你公會與好友中有Mnemosyne的玩家。關閉時，他們會遺忘這些資訊。"
+L.PANEL_KNOWN_RECIPES = "隱藏無人會的配方"
+L.PANEL_KNOWN_RECIPES_HELP =
+	"在專業技能分頁中，只列出你認識的角色學會的配方和你的最愛。搜尋框旁的顯示按鈕也可以切換。"
 L.PANEL_SHARE_PROGRESS = "分享我的進度"
 L.PANEL_SHARE_PROGRESS_HELP =
 	"將你已登記角色的進度（協調、入口鑰匙與召喚物品）分享給你公會與好友中有Mnemosyne的玩家。關閉時，他們會遺忘這些資訊。"
@@ -197,6 +200,8 @@ L.PROFESSIONS_BAGS = "背包"
 L.PROFESSIONS_BANK = "銀行"
 L.PROFESSIONS_NO_REAGENTS = "找不到材料。"
 L.PROFESSIONS_BACK = "返回"
+L.PROFESSIONS_SHOW_ALL = "顯示：全部"
+L.PROFESSIONS_SHOW_KNOWN = "顯示：已知"
 L.HELP_PROFESSIONS = "/mnemosyne professions：開啟專業技能分頁"
 
 -- The window's Progress tab.

@@ -152,6 +152,9 @@ L.PANEL_PASS_ON_HELP = "다른 플레이어와 동기화할 때 알고 있는 �
 L.PANEL_SHARE_PROFESSIONS = "내 전문 기술 공유"
 L.PANEL_SHARE_PROFESSIONS_HELP = "등록된 내 캐릭터의 전문 기술(기술 레벨과 배운 제조법)을 길드와 친구 중 Mnemosyne를 사용하는 플레이어에게 공유합니다. 끄면 그 "
 	.. "플레이어들이 잊습니다."
+L.PANEL_KNOWN_RECIPES = "아무도 모르는 제조법 숨기기"
+L.PANEL_KNOWN_RECIPES_HELP =
+	"전문 기술 탭에서 아는 캐릭터가 배운 제조법과 즐겨찾기만 표시합니다. 검색창 옆의 표시 버튼으로도 전환할 수 있습니다."
 L.PANEL_SHARE_PROGRESS = "내 진행 상태 공유"
 L.PANEL_SHARE_PROGRESS_HELP = "등록된 내 캐릭터의 진행 상태(조화, 입장 열쇠와 소환 아이템)를 길드와 친구 중 Mnemosyne를 사용하는 플레이어에게 공유합니다. "
 	.. "끄면 그 플레이어들이 잊습니다."
@@ -214,6 +217,8 @@ L.PROFESSIONS_BAGS = "가방"
 L.PROFESSIONS_BANK = "은행"
 L.PROFESSIONS_NO_REAGENTS = "재료가 없습니다."
 L.PROFESSIONS_BACK = "뒤로"
+L.PROFESSIONS_SHOW_ALL = "표시: 전체"
+L.PROFESSIONS_SHOW_KNOWN = "표시: 아는 것"
 L.HELP_PROFESSIONS = "/mnemosyne professions: 전문 기술 탭 열기"
 
 -- The window's Progress tab.

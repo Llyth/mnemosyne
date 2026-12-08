@@ -41,7 +41,12 @@ local CATEGORIES = {
 		{ "askStrangers", L.PANEL_ASK_STRANGERS, L.PANEL_ASK_STRANGERS_HELP },
 		{ "offerReport", L.PANEL_OFFER_REPORT, L.PANEL_OFFER_REPORT_HELP },
 	},
-	{ 2, L.PROFESSIONS, { "shareProfessions", L.PANEL_SHARE_PROFESSIONS, L.PANEL_SHARE_PROFESSIONS_HELP } },
+	{
+		2,
+		L.PROFESSIONS,
+		{ "shareProfessions", L.PANEL_SHARE_PROFESSIONS, L.PANEL_SHARE_PROFESSIONS_HELP },
+		{ "knownRecipesOnly", L.PANEL_KNOWN_RECIPES, L.PANEL_KNOWN_RECIPES_HELP },
+	},
 	{ 2, L.PROGRESS, { "shareProgress", L.PANEL_SHARE_PROGRESS, L.PANEL_SHARE_PROGRESS_HELP } },
 }
 local HALF = WIDTH / 2 -- a column's width
@@ -242,9 +247,18 @@ function refresh()
 end
 
 -- The Settings panel calls these on a canvas page: each time it shows it, and when
--- the player resets all settings to their defaults, which puts every switch
--- back on.
+-- the player resets all settings to their defaults, which puts each switch
+-- back as Client's DEFAULTS has it.
 page.OnRefresh = refresh
+
+-- Redraws the page while it shows: a switch changed from a tab's own button.
+ns.Panel = {
+	refresh = function()
+		if page:IsVisible() then
+			refresh()
+		end
+	end,
+}
 function page.OnDefault()
 	for key, value in pairs(Client.DEFAULTS) do
 		MnemosyneDB.settings[key] = value

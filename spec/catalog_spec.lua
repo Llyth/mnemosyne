@@ -257,6 +257,16 @@ describe("Catalog", function()
 			assert.same({}, catalog:knowers(TAILORING, 2387, {}))
 		end)
 
+		it("hides the recipes nobody knows when asked, but a favorite", function()
+			-- RecipeData: 2386 and 2387 nobody knows.
+			local catalog = Catalog.new(copies(), true, lookups, nil, { [TAILORING] = { [2386] = 40, [2387] = 1 } })
+			assert.same(
+				{ "2386", "Brown Linen Vest", "Élan Robe", "Linen Cloak" },
+				names(catalog:recipes(TAILORING, "", false, false, { [2386] = true }, true))
+			)
+			assert.equal(5, #catalog:recipes(TAILORING, "", false, false, { [2386] = true }, false))
+		end)
+
 		it("leaves out a recipe of the game only second-hand professions know while second-hand is off", function()
 			local catalog = Catalog.new(copies(), false, lookups, nil, { [TAILORING] = { [12] = 1 } })
 			assert.same({ "Brown Linen Vest", "Linen Cloak" }, names(catalog:recipes(TAILORING, "")))

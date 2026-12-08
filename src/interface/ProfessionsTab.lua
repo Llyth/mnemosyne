@@ -404,6 +404,18 @@ local function newView(content, viewWidth)
 	local search = CreateFrame("EditBox", nil, page, "SearchBoxTemplate")
 	search:SetSize(260, 20)
 	search:SetPoint("TOPRIGHT", -8, -4)
+	-- Every recipe, or only those someone you know knows (and the favorites):
+	-- left of the search box, saved for the account, as the settings' switch.
+	local show = ns.widgets.button(page, L.PROFESSIONS_SHOW_ALL, 0, 3, 1, function()
+		MnemosyneDB.settings.knownRecipesOnly = not MnemosyneDB.settings.knownRecipesOnly or nil
+		-- Both views, and the settings' switch should the panel show.
+		ns.Window.refresh("professions")
+		ns.Panel.refresh()
+	end)
+	ns.widgets.fit(show, L.PROFESSIONS_SHOW_KNOWN, L.PROFESSIONS_SHOW_ALL)
+	show:ClearAllPoints()
+	show:SetPoint("RIGHT", search, "LEFT", -10, 0)
+	title:SetWidth(viewWidth - 424 - show:GetWidth())
 	search.Instructions:SetText(L.PROFESSIONS_SEARCH)
 	ns.widgets.onSearch(search, function()
 		refresh()
@@ -583,7 +595,10 @@ local function newView(content, viewWidth)
 		else
 			arrow:SetTexCoord(0, 1, 1, 0)
 		end
-		local recipeList = catalog:recipes(skillLine, wanted, bySkill, descending, MnemosyneDB.favoriteRecipes)
+		local knownOnly = MnemosyneDB.settings.knownRecipesOnly == true
+		show:SetText(knownOnly and L.PROFESSIONS_SHOW_KNOWN or L.PROFESSIONS_SHOW_ALL)
+		local recipeList =
+			catalog:recipes(skillLine, wanted, bySkill, descending, MnemosyneDB.favoriteRecipes, knownOnly)
 		recipes:show(#recipeList, function(row, i)
 			row.recipe = recipeList[i].recipe
 			row.name:SetText(recipeList[i].name)

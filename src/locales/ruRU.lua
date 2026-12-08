@@ -164,6 +164,9 @@ L.PANEL_PASS_ON_HELP = "Передавать все известные вам п
 L.PANEL_SHARE_PROFESSIONS = "Передавать мои профессии"
 L.PANEL_SHARE_PROFESSIONS_HELP = "Передавать профессии ваших зарегистрированных персонажей (уровни навыка и "
 	.. "изученные рецепты) игрокам с Mnemosyne в вашей гильдии и среди ваших друзей. Если выключено, они их забудут."
+L.PANEL_KNOWN_RECIPES = "Скрыть неизвестные рецепты"
+L.PANEL_KNOWN_RECIPES_HELP = "На вкладке «Профессии» показывать только рецепты, которые выучил знакомый вам "
+	.. "персонаж, и избранные. Кнопка «Показ» рядом с полем поиска тоже переключает это."
 L.PANEL_SHARE_PROGRESS = "Передавать мой прогресс"
 L.PANEL_SHARE_PROGRESS_HELP = "Передавать прогресс ваших зарегистрированных персонажей (сродство, ключи от входа и "
 	.. "предметы призыва) игрокам с Mnemosyne в вашей гильдии и среди ваших друзей. Если выключено, они его забудут."
@@ -229,6 +232,8 @@ L.PROFESSIONS_BAGS = "Сумки"
 L.PROFESSIONS_BANK = "Банк"
 L.PROFESSIONS_NO_REAGENTS = "Реагенты не найдены."
 L.PROFESSIONS_BACK = "Назад"
+L.PROFESSIONS_SHOW_ALL = "Показ: все"
+L.PROFESSIONS_SHOW_KNOWN = "Показ: изв."
 L.HELP_PROFESSIONS = "/mnemosyne professions: открыть вкладку «Профессии»"
 
 -- The window's Progress tab.
