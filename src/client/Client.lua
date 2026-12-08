@@ -366,6 +366,7 @@ local DEFAULTS = {
 	shareProfessions = true, -- "Share my professions" (decision 0008)
 	shareProgress = true, -- "Share my progress" (decision 0009)
 	knownRecipesOnly = false, -- "Hide recipes nobody knows", and the Professions tab's Show button
+	progressEveryone = false, -- "Show everyone", in the settings and the Progress tab
 }
 Client.DEFAULTS = DEFAULTS
 

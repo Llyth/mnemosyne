@@ -186,8 +186,8 @@ Spire shows its three gems, lit when held; point at one to see who lacks it.
 Molten Core is greyed: it is not in WoW Forever yet. Click a column's header to
 put those who have it first, then those on the way; click again for the usual
 order, by nickname, then name. Characters with nothing in a sub-tab are left
-out unless **Show everyone** is ticked, which also lists every one of your own
-characters. Whisper opens a whisper to the character (not on your own). A
+out unless **Show everyone** is ticked (saved for all your characters, and in
+the settings too), which also lists every one of your own characters. Whisper opens a whisper to the character (not on your own). A
 milestone heard second-hand is dimmed, says who passed it on, and shows only
 while **Show second-hand** is on.
 
@@ -202,12 +202,11 @@ right of Mnemosyne's window open it too. It has:
   **Show in chat**, **Show second-hand**), **Sharing** (**Pass on what I know**,
   **Talk with everyone**) and **Other** (**Ask strangers**, **Offer a report
   after an error**) on the left; **Professions** (**Share my professions**,
-  **Hide recipes nobody knows**) and
-  **Progress** (**Share my progress**) on the right. All are on until you turn
-  them off, but **Talk with everyone** and **Hide recipes nobody knows**, off
-  until you turn them on (see
-  [Privacy](#privacy)). Each is saved for all your characters and applies at
-  once.
+  **Hide recipes nobody knows**) and **Progress** (**Share my progress**, **Show
+  everyone**) on the right. All are on until you turn them off, but **Talk with
+  everyone** (see [Privacy](#privacy)), **Hide recipes nobody knows** and **Show
+  everyone**, off until you turn them on. Each is saved for all your characters
+  and applies at once.
 - **Status**: what `/mnemosyne status` says, and a **Report a bug** button that
   opens the same window as `/mnemosyne report`.
 
