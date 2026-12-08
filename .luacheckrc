@@ -17,6 +17,7 @@ globals = {
 
 -- Read from the client. Add each one with the code that first uses it.
 read_globals = {
+	"Auctionator",
 	"BLIZZARD_STORE",
 	"BNET_CLIENT_WOW",
 	"BNGetNumFriends",
@@ -47,6 +48,7 @@ read_globals = {
 	"GetBuildInfo",
 	"GetGuildRosterInfo",
 	"GetLocale",
+	"GetMoneyString",
 	"GetNumGroupMembers",
 	"GetNumGuildMembers",
 	"GetNumSubgroupMembers",
@@ -71,6 +73,7 @@ read_globals = {
 	"LE_PARTY_CATEGORY_HOME",
 	"LE_PARTY_CATEGORY_INSTANCE",
 	"NameUtil",
+	"NaowhForever",
 	"NUM_BAG_SLOTS",
 	"PanelTemplates_DeselectTab",
 	"PanelTemplates_SetNumTabs",

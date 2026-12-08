@@ -317,4 +317,43 @@ describe("Catalog", function()
 			assert.same({ "Sal Monella", "Hugh Jass" }, names(characters))
 		end)
 	end)
+
+	describe("cost", function()
+		-- 1: a vendor's price; 2: a vendor's and an auction's; 3: a vendor's, bound;
+		-- 4: an auction's; 5: no price at all; 6: bound, with an auction's.
+		local sources = {
+			vendor = function(item)
+				return ({ [1] = 50, [2] = 20, [3] = 7 })[item]
+			end,
+			bound = function(item)
+				return item == 3 or item == 6
+			end,
+			auction = function(item)
+				return ({ [2] = 999, [4] = 300, [6] = 80 })[item]
+			end,
+		}
+
+		it("adds a craft's reagents' prices, a vendor's first, leaving out bound ones", function()
+			local total, unpriced = Catalog.cost({
+				{ item = 1, count = 2 },
+				{ item = 2, count = 1 },
+				{ item = 3, count = 4 },
+				{ item = 4, count = 3 },
+				{ item = 6, count = 5 },
+			}, sources)
+			assert.equal(2 * 50 + 20 + 4 * 7 + 3 * 300, total)
+			assert.equal(0, unpriced)
+		end)
+
+		it("counts the reagents without a price", function()
+			local total, unpriced = Catalog.cost({ { item = 4, count = 1 }, { item = 5, count = 2 } }, sources)
+			assert.equal(300, total)
+			assert.equal(1, unpriced)
+		end)
+
+		it("gives no total when no reagent has a price", function()
+			assert.is_nil(Catalog.cost({ { item = 6, count = 1 }, { item = 5, count = 1 } }, sources))
+			assert.is_nil(Catalog.cost({}, sources))
+		end)
+	end)
 end)
