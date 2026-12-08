@@ -106,6 +106,7 @@ ns.L = {
 	-- The settings panel (Options, AddOns, Mnemosyne).
 	HELP_PANEL = "/mnemosyne: open Mnemosyne's window",
 	HELP_SETTINGS = "/mnemosyne settings: open the settings panel",
+	SETTINGS = "Settings",
 	PANEL_CHARACTER = "This character",
 	PANEL_NICKNAME = "Nickname",
 	PANEL_REGISTER = "Register",

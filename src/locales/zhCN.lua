@@ -112,6 +112,7 @@ L.NEWER_RELEASE = "有玩家正在使用较新的Mnemosyne %s：请更新。"
 -- The settings panel (Options, AddOns, Mnemosyne).
 L.HELP_PANEL = "/mnemosyne：打开Mnemosyne窗口"
 L.HELP_SETTINGS = "/mnemosyne settings：打开设置面板"
+L.SETTINGS = "设置"
 L.PANEL_CHARACTER = "此角色"
 L.PANEL_NICKNAME = "昵称"
 L.PANEL_REGISTER = "登记"

@@ -190,7 +190,8 @@ milestone heard second-hand is dimmed, says who passed it on, and shows only
 while **Show second-hand** is on.
 
 The settings panel is in Options, AddOns, Mnemosyne; the addon drawer next to
-the minimap and `/mnemosyne settings` open it too. It has:
+the minimap, `/mnemosyne settings`, and the **Settings** tab at the bottom
+right of Mnemosyne's window open it too. It has:
 
 - **This character**: its registration, the nickname to register or change,
   Unregister and Keep anonymous, working like the commands and the first-login
