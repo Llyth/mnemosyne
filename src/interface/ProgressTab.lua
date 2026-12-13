@@ -268,7 +268,7 @@ local function newView(content, viewWidth, place)
 		cell.text = text(cell, "GameFontHighlightSmall", 0, 4, 1)
 		cell.text:SetWordWrap(false)
 		cell.gems = {}
-		for i = 1, 3 do
+		for i = 1, ns.Milestones.MAX_GEMS do
 			local gem = CreateFrame("Frame", nil, cell)
 			gem:SetSize(14, 14)
 			gem:SetPoint("LEFT", (i - 1) * 15, 0)
@@ -284,7 +284,8 @@ local function newView(content, viewWidth, place)
 	end
 
 	-- Draws a cell: ✓ and the item's icon; in progress, a short text and the
-	-- icon of what it leads to, or Upper Blackrock Spire's three gems; else -.
+	-- icon of what it leads to, or the milestone's gems (Upper Blackrock
+	-- Spire's three, Barrow Deeps' five); else -.
 	local function fillCell(cell, milestone, copy)
 		cell.milestone, cell.item, cell.quest, cell.note, cell.status = milestone, nil, nil, nil, nil
 		cell.mark:Hide()
@@ -312,16 +313,18 @@ local function newView(content, viewWidth, place)
 			cell.quest, cell.item = copy.quest, copy.item
 			if milestone.gems then
 				local held = Grid.gems(copy)
-				for i, gem in ipairs(cell.gems) do
-					gem.item, gem.milestone = milestone.gems[i], milestone.id
-					gem.texture:SetTexture(itemIcon(gem.item))
+				for i, item in ipairs(milestone.gems) do
+					local gem = cell.gems[i]
+					gem.item, gem.milestone = item, milestone.id
+					gem.texture:SetTexture(itemIcon(item))
 					gem.texture:SetDesaturated(not held[i])
 					gem.texture:SetAlpha(held[i] and 1 or 0.35)
 					gem:Show()
 				end
-				shown = among(copy.item, milestone.seals) and L.PROGRESS_SEAL or ""
-				cell.text:SetPoint("TOPLEFT", 46, -4)
-				cell.text:SetWidth(math.max(1, width - 48))
+				shown = milestone.sealText and among(copy.item, milestone.seals) and L.PROGRESS_SEAL or ""
+				local left = #milestone.gems * 15 + 1
+				cell.text:SetPoint("TOPLEFT", left, -4)
+				cell.text:SetWidth(math.max(1, width - left - 2))
 			else
 				cell.item = cell.item or not cell.quest and milestone.items[1] or nil
 				cell.icon:SetPoint("LEFT", 0, 0)

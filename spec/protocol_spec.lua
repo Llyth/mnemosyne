@@ -1062,6 +1062,7 @@ describe("Protocol for progress", function()
 		it("keeps a well-formed line", function()
 			assert.is_true(kept("1:Hugh Jass:6:progress:12219:4742:7"))
 			assert.is_true(kept("1:Hugh Jass:4:done:::"))
+			assert.is_true(kept("1:Hugh Jass:22:progress:::31"))
 		end)
 
 		it("drops a line that does not parse, and keeps the others", function()
@@ -1090,7 +1091,7 @@ describe("Protocol for progress", function()
 				"1:Hugh Jass:6:progress::4742:x",
 				"1:Hugh Jass:6:progress::4742:1.5",
 				"1:Hugh Jass:6:progress::4742:-1",
-				"1:Hugh Jass:6:progress::4742:8",
+				"1:Hugh Jass:6:progress::4742:32",
 				"1:Hugh Jass:6:progress::4742:07",
 				"1:Hugh Jass:6:progress::0:",
 				"1:Hugh|cff Jass:4",

@@ -56,12 +56,12 @@ function Grid.new(cells, showSecondHand, nickname, own)
 	return setmetatable({ characters = characters }, Grid)
 end
 
--- Which of a cell's gems (in the order of Upper Blackrock Spire's gems) it
--- holds: a list of three booleans.
+-- Which of a cell's gems (in the order of its milestone's gems) it holds: a
+-- list of as many booleans as the most gems a milestone has.
 function Grid.gems(cell)
 	local gems = cell and cell.gems or 0
 	local held, bit = {}, 1
-	for i = 1, 3 do
+	for i = 1, Milestones.MAX_GEMS do
 		held[i] = math.floor(gems / bit) % 2 == 1
 		bit = bit * 2
 	end
@@ -83,13 +83,13 @@ local function rank(milestone, cell)
 	end
 	-- The bits read here, not through Grid.gems: a table per comparison, in a sort.
 	local gems, lacking, mask, bit = cell.gems or 0, 0, 0, 1
-	for _ = 1, 3 do
+	for _ = 1, #milestone.gems do
 		if math.floor(gems / bit) % 2 == 0 then
 			lacking, mask = lacking + 1, mask + bit
 		end
 		bit = bit * 2
 	end
-	return 1, lacking * 8 + mask
+	return 1, lacking * 2 ^ Milestones.MAX_GEMS + mask
 end
 
 -- The rows of a category whose name or nickname contains the text, ignoring
