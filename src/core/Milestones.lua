@@ -83,7 +83,7 @@ Milestones.LIST = {
 		gems = { 12336, 12335, 12337 }, -- Spirestone, Smolderthorn, Bloodaxe
 	},
 	{ id = 7, key = "stratholme", category = "entrances", kind = "entrance", items = { 12382 } }, -- Key to the City
-	-- Endgame summons: the Brazier of Invocation (22057) counts for each
+	-- T0.5 Summons: the Brazier of Invocation (22057) counts for each
 	-- Brazier of Beckoning's boss.
 	{ id = 8, key = "theldren", category = "summons", kind = "summon", items = { 21986 } }, -- Banner of Provocation
 	{ id = 9, key = "morGrayhoof", category = "summons", kind = "summon", items = { 22049, 22057 } },

@@ -32,7 +32,7 @@ On WoW Forever, many raids, entrances, shortcuts and extra bosses need an attune
   | Upper Blackrock Spire | Seal of Ascension held | a gem held, a seal quest in the log, or the Unforged or Forged Seal held | Seal 12344; Unadorned Seal 12219; gems Spirestone 12336, Smolderthorn 12335, Bloodaxe 12337; Unforged 12323, Forged 12324; quests 4742, 4743 |
   | Stratholme | Key to the City held | — | item 12382 |
 
-  **Endgame summons** (one milestone per boss, ✓ or —)
+  **T0.5 Summons** (one milestone per boss, ✓ or —)
 
   | Boss | Counts when held | IDs |
   | --- | --- | --- |
@@ -58,7 +58,7 @@ On WoW Forever, many raids, entrances, shortcuts and extra bosses need an attune
   | Lyn the Ignored (City of Dalaran) | summon | Tome of Dalaran held | — | item 275989 |
 
   Left out for now, each an entry and its name to add later: the Brooch of the Wardens (277136; what it opens in the Barrow Deeps prison is unconfirmed), the Prison Cell Key (cells only), the Executioner's Key (single use), Zul'Gurub's items (not in Forever), and the Azsharan Key and the Krol'dok Ogre Key (what they open is unconfirmed).
-- Progress shows in a Progress tab after Professions, in Mnemosyne's window and in the Guild & Communities window (the same 628 px view as Professions there), with four sub-tabs: Attunements, Endgame entrances, Endgame summons and Leveling. Each window remembers its last sub-tab.
+- Progress shows in a Progress tab after Professions, in Mnemosyne's window and in the Guild & Communities window (the same 628 px view as Professions there), with four sub-tabs: Attunements, Endgame entrances, T0.5 Summons and Leveling. Each window remembers its last sub-tab.
 - Each sub-tab is a grid: one row per character, one column per milestone, a search box, and a Whisper button on each row except your own characters'. A row reads "Nickname (Character Name)" when the identity shows, else the character's name, as in the Professions tab, and your own characters are marked. A character with no progress in the sub-tab is hidden unless "Show everyone" is ticked; the Leveling sub-tab lists anyone with a leveling milestone, level-60 characters included.
 - Rows sort by nickname, then name. Clicking a column header puts ✓ first, then In progress, then —; clicking again returns to that order. Clicking the Upper Blackrock Spire header sorts by how many gems are lacking, then which; hovering a gem mark lists who lacks it.
 - A ✓ for an item shows the item's icon next to the tick, with the game's item tooltip on hover. In progress shows a short text and the icon of the item it leads to, with the quest's name or the item's tooltip on hover. Upper Blackrock Spire without the Seal shows three gem marks (Spirestone, Smolderthorn, Bloodaxe), lit when held, each with its item tooltip; the Unforged or Forged Seal shows "In progress (seal)" with the three gems lit.
