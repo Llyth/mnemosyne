@@ -57,7 +57,7 @@ Where one character stands on one milestone, as the Progress tab shows it and pe
 _Avoid_: status, value, entry
 
 **Progress tab**:
-Where progress shows, in Mnemosyne's window and in the Guild & Communities window: four sub-tabs (Attunements, Endgame entrances, T0.5 Summons, Leveling), each a grid with one row per character and one column per milestone.
+Where progress shows, in Mnemosyne's window and in the Guild & Communities window: five sub-tabs (Attunements, Entrances, Shortcuts, Summons, T0.5: the dungeon entrances, the dungeon shortcuts, the dungeon summons and the Tier 0.5 summons), each a grid with one row per character and one column per milestone.
 _Avoid_: keys tab, attunement tab, achievements
 
 **Sharing progress**:

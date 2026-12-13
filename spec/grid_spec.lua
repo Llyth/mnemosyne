@@ -1,7 +1,7 @@
 local ns = require("spec.helpers.addon")("Memory", "Milestones", "Grid")
 local Grid = ns.Grid
 
-local ONYXIA, MOLTEN_CORE, BRD, UBRS, STRATHOLME, MARAUDON = 1, 2, 3, 6, 7, 16
+local ONYXIA, MOLTEN_CORE, SCHOLOMANCE, UBRS, DALARAN, MARAUDON = 1, 2, 5, 6, 18, 16
 
 -- Each character's nickname as it shows, and bare (for sorting).
 local NICKNAMES = { ["Hugh Jass"] = { "Tony", "Tony" }, ["Anna Conda"] = { "~Zoé", "Zoé" } }
@@ -15,7 +15,14 @@ end
 -- Progress:list() cells, sorted by name then milestone.
 local function cells()
 	return {
-		{ name = "Anna Conda", milestone = BRD, state = "done", item = 11000, firstHand = false, source = "Hugh Jass" },
+		{
+			name = "Anna Conda",
+			milestone = SCHOLOMANCE,
+			state = "done",
+			item = 13704,
+			firstHand = false,
+			source = "Hugh Jass",
+		},
 		{
 			name = "Anna Conda",
 			milestone = UBRS,
@@ -27,10 +34,10 @@ local function cells()
 		{ name = "Bob Ross", milestone = UBRS, state = "progress", gems = 3, firstHand = true },
 		{ name = "Hugh Jass", milestone = ONYXIA, state = "progress", quest = 6403, firstHand = true },
 		{ name = "Hugh Jass", milestone = UBRS, state = "done", item = 12344, firstHand = true },
-		{ name = "Mip Wiq", milestone = BRD, disputed = true },
+		{ name = "Mip Wiq", milestone = SCHOLOMANCE, disputed = true },
 		{ name = "Mip Wiq", milestone = MARAUDON, state = "done", item = 17191, firstHand = true },
 		{ name = "Sal Monella", milestone = UBRS, state = "progress", item = 12323, gems = 7, own = true },
-		{ name = "Zed Zed", milestone = STRATHOLME, state = "done", item = 12382, firstHand = true },
+		{ name = "Zed Zed", milestone = DALARAN, state = "done", item = 277507, firstHand = true },
 	}
 end
 
@@ -68,21 +75,21 @@ describe("Grid", function()
 			assert.equal("Anna Conda", row.name)
 			assert.equal("~Zoé", row.nickname)
 			assert.is_nil(row.own)
-			assert.equal("done", row.cells[BRD].state)
+			assert.equal("done", row.cells[SCHOLOMANCE].state)
 			assert.equal(5, row.cells[UBRS].gems)
 			assert.is_true(Grid.new(cells(), true, nickname):rows("entrances", "")[2].own)
 		end)
 
 		it("leaves out a character with only a disputed cell there, unless everyone shows", function()
 			local grid = Grid.new(cells(), true, nickname)
-			assert.same({ "Mip Wiq" }, names(grid:rows("leveling", "")))
+			assert.same({ "Mip Wiq" }, names(grid:rows("shortcuts", "")))
 			local everyone = names(grid:rows("entrances", "", true))
 			assert.same({ "Bob Ross", "Mip Wiq", "Sal Monella", "Hugh Jass", "Zed Zed", "Anna Conda" }, everyone)
-			assert.is_true(grid:rows("entrances", "", true)[2].cells[BRD].disputed)
+			assert.is_true(grid:rows("entrances", "", true)[2].cells[SCHOLOMANCE].disputed)
 		end)
 
 		it("shows everyone heard of in any category when asked", function()
-			local rows = Grid.new(cells(), true, nickname):rows("summons", "", true)
+			local rows = Grid.new(cells(), true, nickname):rows("t05Summons", "", true)
 			assert.equal(6, #rows)
 			assert.same({}, rows[1].cells)
 		end)
@@ -95,14 +102,14 @@ describe("Grid", function()
 		it("leaves out a disputed cell while second-hand is off, as any second-hand one", function()
 			local rows = Grid.new(cells(), false, nickname):rows("entrances", "", true)
 			for _, row in ipairs(rows) do
-				assert.is_nil(row.cells[BRD] and row.cells[BRD].disputed)
+				assert.is_nil(row.cells[SCHOLOMANCE] and row.cells[SCHOLOMANCE].disputed)
 			end
 		end)
 
 		it("shows your own characters with no progress, every cell empty, only when everyone shows", function()
 			local grid = Grid.new(cells(), true, nickname, { "Ella Vator", "Hugh Jass" })
-			assert.is_nil(names(grid:rows("summons", ""))[1])
-			local rows = grid:rows("summons", "", true)
+			assert.is_nil(names(grid:rows("t05Summons", ""))[1])
+			local rows = grid:rows("t05Summons", "", true)
 			local ella
 			for _, row in ipairs(rows) do
 				ella = row.name == "Ella Vator" and row or ella
@@ -121,7 +128,7 @@ describe("Grid", function()
 			local grid = Grid.new(cells(), true, nickname)
 			assert.same(
 				{ "Anna Conda", "Bob Ross", "Sal Monella", "Hugh Jass", "Zed Zed" },
-				names(grid:rows("entrances", "", false, BRD))
+				names(grid:rows("entrances", "", false, SCHOLOMANCE))
 			)
 		end)
 

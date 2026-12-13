@@ -52,17 +52,7 @@ Milestones.LIST = {
 	},
 	-- Not in Forever yet: quests 7848 / 7487 kept for later.
 	{ id = 2, key = "moltenCore", category = "attunements", kind = "attunement", placeholder = true },
-	-- Endgame entrances
-	{
-		id = 3,
-		key = "blackrockDepths",
-		category = "entrances",
-		kind = "entrance",
-		items = { 11000 }, -- Shadowforge Key
-		quests = { 3802 }, -- Dark Iron Legacy
-	},
-	-- By possession only, never a quest.
-	{ id = 4, key = "direMaul", category = "entrances", kind = "entrance", items = { 18249 } }, -- Crescent Key
+	-- Dungeon entrances: the key needed to get in.
 	{
 		id = 5,
 		key = "scholomance",
@@ -82,22 +72,32 @@ Milestones.LIST = {
 		progressItems = { 12219 }, -- Unadorned Seal of Ascension
 		gems = { 12336, 12335, 12337 }, -- Spirestone, Smolderthorn, Bloodaxe
 	},
-	{ id = 7, key = "stratholme", category = "entrances", kind = "entrance", items = { 12382 } }, -- Key to the City
-	-- T0.5 Summons: the Brazier of Invocation (22057) counts for each
-	-- Brazier of Beckoning's boss.
-	{ id = 8, key = "theldren", category = "summons", kind = "summon", items = { 21986 } }, -- Banner of Provocation
-	{ id = 9, key = "morGrayhoof", category = "summons", kind = "summon", items = { 22049, 22057 } },
-	{ id = 10, key = "isalien", category = "summons", kind = "summon", items = { 22050, 22057 } },
-	{ id = 11, key = "jarienSothos", category = "summons", kind = "summon", items = { 22051, 22057 } },
-	{ id = 12, key = "kormok", category = "summons", kind = "summon", items = { 22052, 22057 } },
-	{ id = 13, key = "lordValthalak", category = "summons", kind = "summon", items = { 22056, 22057 } },
-	-- Leveling
-	{ id = 14, key = "scarletMonastery", category = "leveling", kind = "entrance", items = { 7146 } }, -- The Scarlet Key
-	{ id = 15, key = "gnomeregan", category = "leveling", kind = "entrance", items = { 6893 } }, -- Workshop Key
+	{
+		id = 18,
+		key = "cityOfDalaran",
+		category = "entrances",
+		kind = "entrance",
+		items = { 277507 }, -- Dalaran Sewer Key
+		quests = { 92458, 96984 }, -- Heart of Disruption: Alliance, Horde
+	},
+	-- Dungeon shortcuts: doors opened, or a boss made easy, inside a dungeon.
+	{
+		id = 3,
+		key = "blackrockDepths",
+		category = "shortcuts",
+		kind = "entrance",
+		items = { 11000 }, -- Shadowforge Key
+		quests = { 3802 }, -- Dark Iron Legacy
+	},
+	-- By possession only, never a quest.
+	{ id = 4, key = "direMaul", category = "shortcuts", kind = "entrance", items = { 18249 } }, -- Crescent Key
+	{ id = 7, key = "stratholme", category = "shortcuts", kind = "entrance", items = { 12382 } }, -- Key to the City
+	{ id = 14, key = "scarletMonastery", category = "shortcuts", kind = "entrance", items = { 7146 } }, -- The Scarlet Key
+	{ id = 15, key = "gnomeregan", category = "shortcuts", kind = "entrance", items = { 6893 } }, -- Workshop Key
 	{
 		id = 16,
 		key = "maraudon",
-		category = "leveling",
+		category = "shortcuts",
 		kind = "entrance",
 		items = { 17191 }, -- Scepter of Celebras
 		quests = { 7044, 7046 },
@@ -105,30 +105,32 @@ Milestones.LIST = {
 	{
 		id = 17,
 		key = "krolDokStronghold",
-		category = "leveling",
+		category = "shortcuts",
 		kind = "entrance",
 		items = { 267089 }, -- Krol'dok Compound Key
 		quests = { 94973, 94974, 94980, 94981 }, -- Horde 94973 → 94974, Alliance 94980 → 94981
 	},
-	{
-		id = 18,
-		key = "cityOfDalaran",
-		category = "leveling",
-		kind = "entrance",
-		items = { 277507 }, -- Dalaran Sewer Key
-		quests = { 92458, 96984 }, -- Heart of Disruption: Alliance, Horde
-	},
-	{ id = 19, key = "gahzrilla", category = "leveling", kind = "summon", items = { 9240 } }, -- Mallet of Zul'Farrak
-	{ id = 20, key = "lynTheIgnored", category = "leveling", kind = "summon", items = { 275989 } }, -- Tome of Dalaran
 	-- A quest taken or done: its item makes a boss easy.
 	{
 		id = 21,
 		key = "dawnsGambit",
-		category = "leveling",
+		category = "shortcuts",
 		kind = "quest",
 		items = { 12368 }, -- Dawn's Gambit: placed in Scholomance's Viewing Room, it makes Vectus easy
 		doneQuests = { 4771 }, -- Dawn's Gambit
 	},
+	-- Dungeon summons
+	{ id = 19, key = "gahzrilla", category = "dungeonSummons", kind = "summon", items = { 9240 } }, -- Mallet of Zul'Farrak
+	-- Tome of Dalaran
+	{ id = 20, key = "lynTheIgnored", category = "dungeonSummons", kind = "summon", items = { 275989 } },
+	-- T0.5 Summons: the Brazier of Invocation (22057) counts for each
+	-- Brazier of Beckoning's boss.
+	{ id = 8, key = "theldren", category = "t05Summons", kind = "summon", items = { 21986 } }, -- Banner of Provocation
+	{ id = 9, key = "morGrayhoof", category = "t05Summons", kind = "summon", items = { 22049, 22057 } },
+	{ id = 10, key = "isalien", category = "t05Summons", kind = "summon", items = { 22050, 22057 } },
+	{ id = 11, key = "jarienSothos", category = "t05Summons", kind = "summon", items = { 22051, 22057 } },
+	{ id = 12, key = "kormok", category = "t05Summons", kind = "summon", items = { 22052, 22057 } },
+	{ id = 13, key = "lordValthalak", category = "t05Summons", kind = "summon", items = { 22056, 22057 } },
 }
 
 -- Derived from the list: each milestone by its id, and every item and quest

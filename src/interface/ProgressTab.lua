@@ -26,8 +26,9 @@ local MAX_LACKING = 20 -- names a gem's tooltip lists, then "…"
 local CATEGORIES = {
 	{ "attunements", L.PROGRESS_ATTUNEMENTS },
 	{ "entrances", L.PROGRESS_ENTRANCES },
-	{ "summons", L.PROGRESS_SUMMONS },
-	{ "leveling", L.PROGRESS_LEVELING },
+	{ "shortcuts", L.PROGRESS_SHORTCUTS },
+	{ "dungeonSummons", L.PROGRESS_DUNGEON_SUMMONS },
+	{ "t05Summons", L.PROGRESS_T05_SUMMONS },
 }
 
 -- The instance IDs (GetRealZoneText) of the milestones named after a dungeon

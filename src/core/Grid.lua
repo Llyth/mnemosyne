@@ -11,8 +11,8 @@ local Grid = {}
 Grid.__index = Grid
 ns.Grid = Grid
 
--- A category's milestones (attunements, entrances, summons or leveling), in
--- the order shown, placeholders included.
+-- A category's milestones (attunements, entrances, shortcuts, dungeonSummons
+-- or t05Summons), in the order shown, placeholders included.
 function Grid.columns(category)
 	local found = {}
 	for _, milestone in ipairs(Milestones.LIST) do
