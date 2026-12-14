@@ -75,58 +75,7 @@ local function header(parent, top, text, x, width)
 	return 45
 end
 
-local function text(parent, font, x, top, width)
-	local label = parent:CreateFontString(nil, "OVERLAY", font)
-	label:SetPoint("TOPLEFT", x, -top)
-	label:SetWidth(width)
-	label:SetJustifyH("LEFT")
-	return label
-end
-
--- Widens a button to fit the longest of its labels, so no translation spills out
--- of it; it is left showing the last one.
-local function fit(frame, ...)
-	local width = frame:GetWidth()
-	for i = 1, select("#", ...) do
-		frame:SetText((select(i, ...)))
-		width = math.max(width, frame:GetFontString():GetStringWidth() + 24)
-	end
-	frame:SetWidth(width)
-end
-
--- A button at least width wide, wider if its label needs it. A negative x places
--- its right edge that far from the parent's left, so it grows to the left.
-local function button(parent, label, x, top, width, onClick)
-	local frame = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	frame:SetSize(width, 22)
-	fit(frame, label)
-	if x < 0 then
-		frame:SetPoint("TOPRIGHT", parent, "TOPLEFT", -x, -top)
-	else
-		frame:SetPoint("TOPLEFT", x, -top)
-	end
-	frame:SetScript("OnClick", onClick)
-	return frame
-end
-
--- Runs onSearch 0.2 seconds after the last change to a search box's text, so
--- typing a word searches once, not at each key.
-local SEARCH_WAIT = 0.2
-local function onSearch(box, search)
-	local due
-	box:HookScript("OnTextChanged", function()
-		if due then
-			due:Cancel()
-		end
-		due = C_Timer.NewTimer(SEARCH_WAIT, function()
-			due = nil
-			search()
-		end)
-	end)
-end
-
--- Shared with Mnemosyne's window, which loads after this file.
-ns.widgets = { text = text, fit = fit, button = button, onSearch = onSearch }
+local text, fit, button = ns.widgets.text, ns.widgets.fit, ns.widgets.button
 
 local title = text(content, "GameFontHighlightHuge", 7, 0, WIDTH)
 title:SetText(addonName)

@@ -36,4 +36,4 @@ No library is embedded (Ace3, ChatThrottleLib, LibDeflate), against the habit of
 - `Catalog`: what the Professions tab shows.
 - `Grid`: what the Progress tab shows.
 
-The adapters stay two: `Client` with `Encounter`, and `Interface` with `Chat`, `Commands`, `Prompt`, `Panel`, `Window`, `Identities`, `ProfessionsTab`, `ProgressTab`, `CommunitiesTab` and `ReportWindow`; `Debug` serves both. The decision holds.
+The adapters stay two: `Client` with `Encounter`, and `Interface` with `Chat`, `Commands`, `Prompt`, `Widgets`, `Panel`, `Window`, `Identities`, `ProfessionsTab`, `ProgressTab`, `CommunitiesTab` and `ReportWindow`; `Debug` serves both. The decision holds.
