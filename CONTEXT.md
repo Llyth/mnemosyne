@@ -53,7 +53,7 @@ One tracked attunement, entrance key or summoning item, and where a character st
 _Avoid_: step, goal, key (for a milestone in general)
 
 **Cell**:
-Where one character stands on one milestone, as the Progress tab shows it and peers pass it on: ✓ (it holds the item that counts), In progress (a quest of it in the log, an item on the way, or Upper Blackrock Spire's gems), or — (neither). A summon is only ever ✓ or —. A cell heard from a peer is taken whole or dropped whole, never trimmed.
+Where one character stands on one milestone, as the Progress tab shows it and peers pass it on: ✓ (it holds the item that counts), In progress (a quest of it in the log, an item on the way, or a gem: Upper Blackrock Spire's, or Barrow Deeps' Corrupted Shards), or — (neither). A summon is only ever ✓ or —. A cell heard from a peer is taken whole or dropped whole, never trimmed.
 _Avoid_: status, value, entry
 
 **Progress tab**:

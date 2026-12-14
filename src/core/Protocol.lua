@@ -551,7 +551,9 @@ local function readMilestone(line)
 	if (state ~= "done" and state ~= "progress") or item == nil or quest == nil then
 		return nil
 	end
-	if gemsText ~= "" and not gemsText:find("^[0-7]$") then
+	-- At most five gems a cell (32 is fixed on the wire): Milestones checks each
+	-- milestone's own count.
+	if gemsText ~= "" and not (gemsText:find("^[1-9]?%d$") and tonumber(gemsText) < 32) then
 		return nil
 	end
 	milestone.state, milestone.item, milestone.quest = state, item or nil, quest or nil

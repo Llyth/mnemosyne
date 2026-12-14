@@ -221,6 +221,7 @@ ns.L = {
 	-- Each milestone's column, when the game does not name it.
 	MILESTONE_ONYXIA = "Onyxia's Lair",
 	MILESTONE_MOLTENCORE = "Molten Core",
+	MILESTONE_BARROWDEEPS = "Barrow Deeps",
 	MILESTONE_BLACKROCKDEPTHS = "Blackrock Depths",
 	MILESTONE_DIREMAUL = "Dire Maul",
 	MILESTONE_SCHOLOMANCE = "Scholomance",

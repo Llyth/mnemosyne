@@ -56,7 +56,7 @@ describe("Grid", function()
 			for i, milestone in ipairs(Grid.columns("attunements")) do
 				ids[i] = milestone.id
 			end
-			assert.same({ ONYXIA, MOLTEN_CORE }, ids)
+			assert.same({ ONYXIA, MOLTEN_CORE, 22 }, ids) -- 22: Barrow Deeps
 		end)
 	end)
 
@@ -141,14 +141,34 @@ describe("Grid", function()
 				names(grid:rows("entrances", "", false, UBRS))
 			)
 		end)
+
+		it("sorts Barrow Deeps by its five gems lacking, then which", function()
+			local BARROW_DEEPS = 22
+			local grid = Grid.new({
+				{ name = "Anna Conda", milestone = BARROW_DEEPS, state = "progress", gems = 15, firstHand = true },
+				{ name = "Bob Ross", milestone = BARROW_DEEPS, state = "progress", gems = 1, firstHand = true },
+				{ name = "Cole Slaw", milestone = BARROW_DEEPS, state = "progress", gems = 30, firstHand = true },
+			}, true, nickname)
+			-- Anna lacks the fifth gem (16), Cole the first (1): one each, the
+			-- first lacking first; Bob lacks four. Anna (Zoé) and Bob lack the fifth.
+			assert.same(
+				{ "Cole Slaw", "Anna Conda", "Bob Ross" },
+				names(grid:rows("attunements", "", false, BARROW_DEEPS))
+			)
+			assert.same(
+				{ "Bob Ross", "Anna Conda" },
+				names(Grid.lacking(grid:rows("attunements", ""), BARROW_DEEPS, 5))
+			)
+		end)
 	end)
 
 	describe("gems", function()
 		it("tells which gems a cell holds", function()
-			assert.same({ true, false, true }, Grid.gems({ state = "progress", gems = 5 }))
-			assert.same({ true, true, true }, Grid.gems({ state = "progress", item = 12323, gems = 7 }))
-			assert.same({ false, false, false }, Grid.gems({ state = "progress", quest = 4742 }))
-			assert.same({ false, false, false }, Grid.gems(nil))
+			assert.same({ true, false, true, false, false }, Grid.gems({ state = "progress", gems = 5 }))
+			assert.same({ true, true, true, false, false }, Grid.gems({ state = "progress", item = 12323, gems = 7 }))
+			assert.same({ true, true, true, true, true }, Grid.gems({ state = "progress", item = 277154, gems = 31 }))
+			assert.same({ false, false, false, false, false }, Grid.gems({ state = "progress", quest = 4742 }))
+			assert.same({ false, false, false, false, false }, Grid.gems(nil))
 		end)
 
 		it("lists the rows lacking a gem, leaving out those with the Seal", function()

@@ -185,7 +185,8 @@ Professions) shows who has the attunements, entrance keys and summoning items
 of WoW Forever, in five sub-tabs; each window opens again on the sub-tab you
 last used:
 
-- **Attunements**: Onyxia's Lair and Molten Core.
+- **Attunements**: Onyxia's Lair, Molten Core and Barrow Deeps (its last
+  three bosses, behind the Vord'anaar Prison: the Brooch of the Wardens).
 - **Entrances**, the dungeon keys needed to get in: Scholomance, Upper
   Blackrock Spire and City of Dalaran.
 - **Shortcuts**, the keys that open doors inside a dungeon: Blackrock Depths,
@@ -202,7 +203,10 @@ milestone: a tick with the item's icon when the character holds it (in its
 bags, keyring or bank, as last seen), "In progress" with the icon of what it
 leads to when it is on the way (its quest in the log, or part of the item),
 and - otherwise. Point at a cell for the item or the quest. Upper Blackrock
-Spire shows its three gems, lit when held; point at one to see who lacks it.
+Spire shows its three gems, and Barrow Deeps the five Corrupted Shards of its
+first five bosses, lit when held (all of them with the Forged or Unforged Seal,
+or with the Corrupted Gemstone or its quest, Secret of the Barrow Deeps); point
+at one to see who lacks it.
 Molten Core is greyed: it is not in WoW Forever yet. Click a column's header to
 put those who have it first, then those on the way; click again for the usual
 order, by nickname, then name. Characters with nothing in a sub-tab are left

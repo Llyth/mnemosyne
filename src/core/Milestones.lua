@@ -11,9 +11,9 @@
 --          (a seal step), if any. The item a milestone leads to is its
 --          items[1].
 --   quest  progress only: the milestone's quest in the log, if any
---   gems   Upper Blackrock Spire in progress only: the gems held, a bit each
---          in the order of its gems (1 Spirestone, 2 Smolderthorn,
---          4 Bloodaxe), 7 with the Unforged or Forged Seal
+--   gems   a milestone with gems, in progress only: the gems held, a bit each
+--          in the order of its gems (Upper Blackrock Spire: 1 Spirestone,
+--          2 Smolderthorn, 4 Bloodaxe), every bit with a seal held
 local _, ns = ...
 
 local Milestones = {}
@@ -34,6 +34,9 @@ ns.Milestones = Milestones
 --   finals         a chain's final quests: until one is completed, any of
 --                  quests completed counts as in progress too
 --   seals          held: in progress, with every gem lit
+--   sealQuests     in the log: in progress, with every gem lit (a seal handed
+--                  in for the quest)
+--   sealText       a seal held shows "In progress (seal)"
 --   progressItems  held: in progress
 --   gems           held: in progress, each shown lit
 --   doneQuests     in the log or completed: done (✓), with no item unless
@@ -52,6 +55,21 @@ Milestones.LIST = {
 	},
 	-- Not in Forever yet: quests 7848 / 7487 kept for later.
 	{ id = 2, key = "moltenCore", category = "attunements", kind = "attunement", placeholder = true },
+	-- Its last three bosses, behind the Vord'anaar Prison's door. Its gems drop
+	-- from the first five bosses; the five make the Corrupted Gemstone, handed
+	-- in for Secret of the Barrow Deeps, whose reward is thought to be the
+	-- Brooch.
+	{
+		id = 22,
+		key = "barrowDeeps",
+		category = "attunements",
+		kind = "attunement",
+		items = { 277136 }, -- Brooch of the Wardens
+		seals = { 277154 }, -- Corrupted Gemstone
+		sealQuests = { 96266 }, -- Secret of the Barrow Deeps
+		-- Corrupted Chillhowl, Amethrax, Tangleclaw, Dreadspinner, Sorrowful Shard
+		gems = { 277172, 277179, 277175, 277174, 277178 },
+	},
 	-- Dungeon entrances: the key needed to get in.
 	{
 		id = 5,
@@ -68,6 +86,7 @@ Milestones.LIST = {
 		kind = "entrance",
 		items = { 12344 }, -- Seal of Ascension
 		seals = { 12324, 12323 }, -- Forged, Unforged Seal of Ascension
+		sealText = true,
 		quests = { 4742, 4743 }, -- Seal of Ascension
 		progressItems = { 12219 }, -- Unadorned Seal of Ascension
 		gems = { 12336, 12335, 12337 }, -- Spirestone, Smolderthorn, Bloodaxe
@@ -133,9 +152,11 @@ Milestones.LIST = {
 	{ id = 13, key = "lordValthalak", category = "t05Summons", kind = "summon", items = { 22056, 22057 } },
 }
 
--- Derived from the list: each milestone by its id, and every item and quest
--- the milestones track (Client reads only those), each once.
+-- Derived from the list: each milestone by its id, every item and quest the
+-- milestones track (Client reads only those), each once, and the most gems a
+-- milestone has.
 Milestones.BY_ID = {}
+Milestones.MAX_GEMS = 0
 Milestones.ITEMS = {}
 Milestones.QUESTS = {}
 local seen = { [Milestones.ITEMS] = {}, [Milestones.QUESTS] = {} }
@@ -153,6 +174,8 @@ for _, milestone in ipairs(Milestones.LIST) do
 		collect(Milestones.ITEMS, milestone[field])
 	end
 	collect(Milestones.QUESTS, milestone.quests)
+	collect(Milestones.QUESTS, milestone.sealQuests)
+	Milestones.MAX_GEMS = math.max(Milestones.MAX_GEMS, #(milestone.gems or {}))
 	collect(Milestones.QUESTS, milestone.doneQuests)
 end
 
@@ -175,7 +198,11 @@ local function cell(milestone, held, completed, inLog)
 	end
 	local seal = first(milestone.seals, held)
 	if seal then
-		return { state = "progress", item = seal, gems = 7 }
+		return { state = "progress", item = seal, gems = 2 ^ #milestone.gems - 1 }
+	end
+	local sealQuest = first(milestone.sealQuests, inLog)
+	if sealQuest then
+		return { state = "progress", quest = sealQuest, gems = 2 ^ #milestone.gems - 1 }
 	end
 	local gems, bit = 0, 1
 	for _, gem in ipairs(milestone.gems or {}) do
@@ -241,13 +268,13 @@ function Milestones.normalize(id, heard)
 		return nil
 	end
 	local gemsFit = gems == nil
-		or (milestone.gems and type(gems) == "number" and gems >= 0 and gems <= 7 and gems % 1 == 0)
+		or (milestone.gems and type(gems) == "number" and gems >= 0 and gems < 2 ^ #milestone.gems and gems % 1 == 0)
 	-- As in cell: only a chain is in progress with no quest, item or gems lit.
 	local stepped = quest ~= nil or item ~= nil or (gemsFit and gems ~= nil and gems > 0) or milestone.finals
 	if
 		stepped
 		and absentOrAmong(item, milestone.seals, milestone.progressItems)
-		and absentOrAmong(quest, milestone.quests)
+		and absentOrAmong(quest, milestone.quests, milestone.sealQuests)
 		and gemsFit
 	then
 		return { state = "progress", item = item, quest = quest, gems = gems }

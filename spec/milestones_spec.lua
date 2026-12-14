@@ -13,7 +13,7 @@ describe("Milestones", function()
 			assert.truthy(categories[milestone.category])
 			assert.truthy(({ attunement = true, entrance = true, summon = true, quest = true })[milestone.kind])
 		end
-		assert.equal(21, #Milestones.LIST)
+		assert.equal(22, #Milestones.LIST)
 	end)
 
 	-- A list as a set, failing on a value listed twice.
@@ -168,6 +168,33 @@ describe("Milestones", function()
 				assert.is_nil(cells(nil, { 4742, 4743 })[UPPER_BLACKROCK_SPIRE])
 			end)
 		end)
+
+		describe("Barrow Deeps", function()
+			local BARROW_DEEPS, BROOCH, GEMSTONE, CHILLHOWL, SORROWFUL = 22, 277136, 277154, 277172, 277178
+			local AMETHRAX, TANGLECLAW, DREADSPINNER = 277179, 277175, 277174
+
+			it("is done while the character holds the Brooch of the Wardens", function()
+				assert.same({ state = "done", item = BROOCH }, cells({ BROOCH, GEMSTONE })[BARROW_DEEPS])
+			end)
+
+			it("is in progress with its five gems held, a bit each", function()
+				assert.same({ state = "progress", gems = 1 }, cells({ CHILLHOWL })[BARROW_DEEPS])
+				assert.same({ state = "progress", gems = 16 }, cells({ SORROWFUL })[BARROW_DEEPS])
+				assert.same(
+					{ state = "progress", gems = 31 },
+					cells({ CHILLHOWL, AMETHRAX, TANGLECLAW, DREADSPINNER, SORROWFUL })[BARROW_DEEPS]
+				)
+			end)
+
+			it("is in progress with every gem lit while the Corrupted Gemstone is held", function()
+				assert.same({ state = "progress", item = GEMSTONE, gems = 31 }, cells({ GEMSTONE })[BARROW_DEEPS])
+			end)
+
+			-- The Corrupted Gemstone is handed in for the quest: every gem stays lit.
+			it("is in progress with every gem lit while Secret of the Barrow Deeps is in the log", function()
+				assert.same({ state = "progress", quest = 96266, gems = 31 }, cells(nil, nil, { 96266 })[BARROW_DEEPS])
+			end)
+		end)
 	end)
 
 	describe("a cell heard from a peer", function()
@@ -266,6 +293,19 @@ describe("Milestones", function()
 			end
 			assert.is_nil(normalize(ONYXIA, { state = "progress", gems = 7 }))
 			assert.is_nil(normalize(UPPER_BLACKROCK_SPIRE, { state = "done", item = 12344, gems = 7 }))
+		end)
+
+		it("keeps as many gems as the milestone has: five for Barrow Deeps", function()
+			assert.same({ state = "progress", gems = 31 }, normalize(22, { state = "progress", gems = 31 }))
+			assert.same(
+				{ state = "progress", item = 277154, gems = 31 },
+				normalize(22, { state = "progress", item = 277154, gems = 31 })
+			)
+			assert.is_nil(normalize(22, { state = "progress", gems = 32 }))
+			assert.same(
+				{ state = "progress", quest = 96266, gems = 31 },
+				normalize(22, { state = "progress", quest = 96266, gems = 31 })
+			)
 		end)
 
 		it("drops fields a cell does not have", function()
