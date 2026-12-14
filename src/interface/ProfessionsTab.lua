@@ -133,7 +133,7 @@ local function pinRecipe(recipeID)
 end
 
 -- A recipe's reagents ({ item, count }), as its schematic gives them: the basic
--- ones, which every craft needs; empty for a recipe the game does not know.
+-- ones, which the recipe always needs; empty for a recipe the game does not know.
 local function reagents(recipeID)
 	local found = {}
 	local ok, schematic = pcall(C_TradeSkillUI.GetRecipeSchematic, recipeID, false)
@@ -561,7 +561,7 @@ local function newView(content, viewWidth)
 		{ "bags", columnsX + COLUMN, COLUMN },
 		{ "bank", columnsX + 2 * COLUMN, COLUMN },
 	}, function() end, showReagent)
-	-- Under the list, at its bottom left: what one craft's reagents cost, at a
+	-- Under the list, at its bottom left: what one recipe's reagents cost, at a
 	-- vendor's price or else at auction, by Auctionator's prices, else Naowh
 	-- Forever's; a reagent that binds on pickup and no vendor sells is left out.
 	reagentList:GetParent():SetPoint("BOTTOMLEFT", 0, 20)

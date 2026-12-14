@@ -1416,19 +1416,19 @@ describe("Professions answering after the sync's digest", function()
 		professions:prepare()
 	end)
 
-	it("keeps an alt out once the character played goes anonymous, with no digest first", function()
+	it("keeps your other characters out once the character played goes anonymous, with no digest first", function()
 		characters:keepAnonymous(played)
 		assert.same({}, professions:answer("Anna Conda", other():digest("Barb Dwyer")))
 	end)
 
-	it("keeps an alt out once the character played goes anonymous after the digest", function()
+	it("keeps your other characters out once the character played goes anonymous after the digest", function()
 		professions:digest("Anna Conda") -- start(): the sync's digest
 		characters:keepAnonymous(played) -- the player goes anonymous before the peer's digest is answered
 		local passed = professions:answer("Anna Conda", other():digest("Barb Dwyer"))
 		assert.same({}, passed) -- Dee Zaster's alchemy would link Bea Bop to it (decision 0001)
 	end)
 
-	it("keeps an alt out once its removal is heard after the digest, in the same sync", function()
+	it("keeps your other characters out once their removal is heard after the digest, in the same sync", function()
 		local ROSTER = { "Hugh Jass", "Anna Conda", "Cole Slaw", "Dee Zaster" }
 		characters:keepAnonymous(played)
 		scope:see({}, ROSTER)

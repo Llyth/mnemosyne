@@ -72,7 +72,7 @@ L.DEBUG_ON =
 L.DEBUG_OFF = "디버그 기록 꺼짐."
 L.HELP_ECHO =
 	"/mnemosyne echo: 보낸 내용을 그대로 돌려보내는 테스트용 피어(혼자 테스트할 때), 또는 중지"
-L.ECHO_ON = "에코 피어 켜짐: Echo Mnemosyne가 귓속말이나 전체 전송한 내용을 그대로 돌려보냅니다. "
+L.ECHO_ON = "에코 피어 켜짐: Echo Mnemosyne가 귓속말이나 길드 또는 파티에 보낸 내용을 그대로 돌려보냅니다. "
 	.. "/mnemosyne echo로 중지합니다."
 L.ECHO_OFF = "에코 피어 꺼짐: Echo Mnemosyne를 잊었습니다."
 L.DEBUG_LOG_TITLE = "Mnemosyne 디버그 기록"

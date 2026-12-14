@@ -37,8 +37,8 @@ local groupSize, inGuild = 0, false
 local inbox -- where every peer's message comes in, once loaded
 
 -- The echo peer (/mnemosyne echo): a made-up peer that sends back, under its
--- name, what this character whispers to it or broadcasts, so one player alone
--- can test the receiving side. For the session only.
+-- name, what this character whispers to it or posts to its guild or group, so
+-- one player alone can test the receiving side. For the session only.
 Client.ECHO = "Echo Mnemosyne"
 local echoing = false
 local loopBack -- handlers.CHAT_MSG_ADDON, once defined

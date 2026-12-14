@@ -333,7 +333,7 @@ describe("Catalog", function()
 			end,
 		}
 
-		it("adds a craft's reagents' prices, a vendor's first, leaving out bound ones", function()
+		it("adds a recipe's reagents' prices, a vendor's first, leaving out bound ones", function()
 			local total, unpriced = Catalog.cost({
 				{ item = 1, count = 2 },
 				{ item = 2, count = 1 },

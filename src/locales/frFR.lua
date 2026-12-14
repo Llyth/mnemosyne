@@ -65,8 +65,9 @@ L.STATUS_CANNOT_SEND = "Ce compte ne peut pas envoyer de messages d'add-on ici (
 L.DEBUG_ON = "Journal de débogage activé : chaque message envoyé et reçu s'affiche ici. /mnemosyne debug l'arrête."
 L.DEBUG_OFF = "Journal de débogage désactivé."
 L.HELP_ECHO = "/mnemosyne echo : un pair de test qui renvoie ce que vous envoyez, pour tester seul, ou arrêter"
-L.ECHO_ON =
-	"Pair écho activé : Echo Mnemosyne renvoie ce que vous lui chuchotez ou diffusez. /mnemosyne echo l'arrête."
+L.ECHO_ON = "Pair écho activé : "
+	.. "Echo Mnemosyne renvoie ce que vous lui chuchotez ou écrivez à votre guilde ou groupe. "
+	.. "/mnemosyne echo l'arrête."
 L.ECHO_OFF = "Pair écho désactivé : Echo Mnemosyne est oublié."
 L.DEBUG_LOG_TITLE = "Journal de débogage de Mnemosyne"
 L.DEBUG_LOG_TEXT = "Le journal de cette session, noms des autres joueurs compris : copiez-le (Ctrl+C) pour le partager."

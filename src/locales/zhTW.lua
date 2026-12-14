@@ -66,7 +66,7 @@ L.DEBUG_OFF = "Debug紀錄已關閉。"
 L.HELP_ECHO =
 	"/mnemosyne echo：一個測試用的Mnemosyne玩家，會傳回你送出的內容，方便獨自測試，或停止"
 L.ECHO_ON =
-	"回音測試玩家已開啟：Echo Mnemosyne會傳回你對它的悄悄話或廣播。/mnemosyne echo可停止。"
+	"回音測試玩家已開啟：Echo Mnemosyne會傳回你對它的悄悄話或發到公會或隊伍的內容。/mnemosyne echo可停止。"
 L.ECHO_OFF = "回音測試玩家已關閉：Echo Mnemosyne已被遺忘。"
 L.DEBUG_LOG_TITLE = "Mnemosyne Debug紀錄"
 L.DEBUG_LOG_TEXT = "本次登入的紀錄，包含其他玩家的名稱：複製它（Ctrl+C）以分享。"
