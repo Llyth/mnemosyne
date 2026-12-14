@@ -60,7 +60,8 @@ ns.L = {
 	DEBUG_ON = "Debug log on: every message sent and received shows here. /mnemosyne debug stops it.",
 	DEBUG_OFF = "Debug log off.",
 	HELP_ECHO = "/mnemosyne echo: a test peer that sends back what you send, to test alone, or stop",
-	ECHO_ON = "Echo peer on: Echo Mnemosyne sends back what you whisper to it or broadcast. /mnemosyne echo stops it.",
+	ECHO_ON = "Echo peer on: Echo Mnemosyne sends back what you whisper to it or post to your guild or group."
+		.. " /mnemosyne echo stops it.",
 	ECHO_OFF = "Echo peer off: Echo Mnemosyne is forgotten.",
 	DEBUG_LOG_TITLE = "Mnemosyne debug log",
 	DEBUG_LOG_TEXT = "The log of this session, other players' names included: copy it (Ctrl+C) to share it.",

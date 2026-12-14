@@ -191,7 +191,7 @@ function Catalog:recipes(skillLine, text, bySkill, descending, favorites, knownO
 	return found
 end
 
--- A craft's reagents' ({ item, count }) total price, and how many have none:
+-- A recipe's reagents' ({ item, count }) total price, and how many have none:
 -- each at a vendor's price (sources.vendor), else, unless it binds on pickup
 -- (sources.bound: it is left out), at an auction's (sources.auction); nil
 -- when none has a price. Each source takes an item ID.

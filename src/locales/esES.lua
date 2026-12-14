@@ -66,8 +66,9 @@ L.DEBUG_ON = "Registro de depuración activado: aquí aparece cada mensaje envia
 	.. "/mnemosyne debug lo detiene."
 L.DEBUG_OFF = "Registro de depuración desactivado."
 L.HELP_ECHO = "/mnemosyne echo: un contacto de prueba que te devuelve lo que envías, para probar a solas, o parar"
-L.ECHO_ON =
-	"Contacto de eco activado: Echo Mnemosyne te devuelve lo que le susurras o difundes. /mnemosyne echo lo detiene."
+L.ECHO_ON = "Contacto de eco activado: "
+	.. "Echo Mnemosyne te devuelve lo que le susurras o escribes a tu hermandad o grupo. "
+	.. "/mnemosyne echo lo detiene."
 L.ECHO_OFF = "Contacto de eco desactivado: Echo Mnemosyne queda olvidado."
 L.DEBUG_LOG_TITLE = "Registro de depuración de Mnemosyne"
 L.DEBUG_LOG_TEXT =

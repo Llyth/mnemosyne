@@ -67,7 +67,7 @@ L.DEBUG_OFF = "调试记录已关闭。"
 L.HELP_ECHO =
 	"/mnemosyne echo：一个测试用的Mnemosyne玩家，会发回你发送的内容，供你独自测试，或停止"
 L.ECHO_ON =
-	"回声测试玩家已开启：Echo Mnemosyne会发回你对它说的悄悄话或广播的内容。/mnemosyne echo可停止。"
+	"回声测试玩家已开启：Echo Mnemosyne会发回你对它说的悄悄话或发到公会或队伍的内容。/mnemosyne echo可停止。"
 L.ECHO_OFF = "回声测试玩家已关闭：Echo Mnemosyne已被遗忘。"
 L.DEBUG_LOG_TITLE = "Mnemosyne调试记录"
 L.DEBUG_LOG_TEXT = "本次会话的记录，包含其他玩家的名字：复制（Ctrl+C）后即可分享。"
