@@ -26,6 +26,17 @@ describe("Milestones", function()
 		return result
 	end
 
+	-- A seal lights every gem (cell), and the wire holds at most five (Protocol's < 32).
+	it("gives gems to every milestone with seals, and never more than five", function()
+		for _, milestone in ipairs(Milestones.LIST) do
+			if milestone.seals or milestone.sealQuests then
+				assert.truthy(milestone.gems, milestone.key .. " has seals but no gems")
+			end
+			assert.is_true(#(milestone.gems or {}) <= 5, milestone.key .. " has more than five gems")
+		end
+		assert.equal(5, Milestones.MAX_GEMS)
+	end)
+
 	it("lists every item and quest a milestone tracks, once each, for Client to read", function()
 		local items, quests = set(Milestones.ITEMS), set(Milestones.QUESTS)
 		for _, item in ipairs({ 16309, 11000, 12344, 12324, 12323, 12219, 12336, 12335, 12337, 22057, 22049, 275989 }) do
