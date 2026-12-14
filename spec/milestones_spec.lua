@@ -16,6 +16,30 @@ describe("Milestones", function()
 		assert.equal(22, #Milestones.LIST)
 	end)
 
+	it("lists the categories in the order shown, each used by a milestone", function()
+		local listed, used = {}, {}
+		for _, category in ipairs(Milestones.CATEGORIES) do
+			assert.is_nil(listed[category], category .. " listed twice")
+			listed[category] = true
+		end
+		for _, milestone in ipairs(Milestones.LIST) do
+			assert.truthy(listed[milestone.category], milestone.key)
+			used[milestone.category] = true
+		end
+		assert.same(listed, used)
+	end)
+
+	it("names every milestone: its instance, its item or the locale", function()
+		local L = require("spec.helpers.addon")("locales/enUS").L
+		for _, milestone in ipairs(Milestones.LIST) do
+			local zone = type(milestone.zone) == "number"
+			local item = milestone.itemNamed and milestone.items ~= nil
+			assert.truthy(zone or item or L["MILESTONE_" .. milestone.key:upper()], milestone.key)
+		end
+		assert.equal(249, Milestones.BY_ID[1].zone) -- Onyxia's Lair
+		assert.is_true(Milestones.BY_ID[21].itemNamed) -- Dawn's Gambit
+	end)
+
 	-- A list as a set, failing on a value listed twice.
 	local function set(list)
 		local result = {}

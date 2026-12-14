@@ -22,33 +22,15 @@ local NONE = "-"
 local GREY = 0.5
 local MAX_LACKING = 20 -- names a gem's tooltip lists, then "…"
 
--- The sub-tabs, in order: the category of Milestones each shows, its label.
-local CATEGORIES = {
-	{ "attunements", L.PROGRESS_ATTUNEMENTS },
-	{ "entrances", L.PROGRESS_ENTRANCES },
-	{ "shortcuts", L.PROGRESS_SHORTCUTS },
-	{ "dungeonSummons", L.PROGRESS_DUNGEON_SUMMONS },
-	{ "t05Summons", L.PROGRESS_T05_SUMMONS },
+-- Each sub-tab's label, by the category of Milestones it shows.
+local CATEGORY_LABELS = {
+	attunements = L.PROGRESS_ATTUNEMENTS,
+	entrances = L.PROGRESS_ENTRANCES,
+	shortcuts = L.PROGRESS_SHORTCUTS,
+	dungeonSummons = L.PROGRESS_DUNGEON_SUMMONS,
+	t05Summons = L.PROGRESS_T05_SUMMONS,
 }
-
--- The instance IDs (GetRealZoneText) of the milestones named after a dungeon
--- or raid the game names; the others are the locale's (MILESTONE_*), or
--- their item's (ITEM_NAMED).
-local ZONES = {
-	onyxia = 249,
-	moltenCore = 409,
-	blackrockDepths = 230,
-	direMaul = 429,
-	scholomance = 289,
-	stratholme = 329,
-	scarletMonastery = 189,
-	gnomeregan = 90,
-	maraudon = 349,
-	-- WoW Forever's, found by scanning GetRealZoneText in game
-	cityOfDalaran = 2959,
-	krolDokStronghold = 3039,
-	barrowDeeps = 3052,
-}
+local CATEGORIES = ns.Milestones.CATEGORIES
 
 -- An item's icon; the question mark until the game has it: its data is asked
 -- for, and the views' cells are drawn again once an item asked for arrives (not
@@ -65,17 +47,15 @@ local function itemIcon(item)
 	return icon or UNKNOWN_ICON
 end
 
--- The milestones named after their item, as the game names it.
-local ITEM_NAMED = { dawnsGambit = true }
-
--- A milestone's column name; empty for one named after its item until the game
--- has the item, whose data is asked for: the views are drawn again once it arrives.
+-- A milestone's column name: its zone's, its item's, else the locale's
+-- (MILESTONE_*); empty for one named after its item until the game has the
+-- item, whose data is asked for: the views are drawn again once it arrives.
 local function milestoneName(milestone)
-	local zone = ZONES[milestone.key] and GetRealZoneText(ZONES[milestone.key])
+	local zone = milestone.zone and GetRealZoneText(milestone.zone)
 	if zone and zone ~= "" then
 		return zone
 	end
-	if ITEM_NAMED[milestone.key] then
+	if milestone.itemNamed then
 		local item = milestone.items[1]
 		local name = C_Item.GetItemNameByID(item)
 		if not name and not awaited[item] then
@@ -117,15 +97,6 @@ end
 -- A row's name: "Nickname (Character Name)" when its identity shows.
 local function label(row)
 	return row.nickname and L.PROGRESS_NAME:format(row.nickname, row.name) or row.name
-end
-
-local function among(value, values)
-	for _, candidate in ipairs(values or {}) do
-		if candidate == value then
-			return true
-		end
-	end
-	return false
 end
 
 local function hideTooltip()
@@ -170,18 +141,18 @@ local function newView(content, viewWidth, place)
 		local saved = MnemosyneDB.window.progress or {}
 		MnemosyneDB.window.progress = saved
 		for _, known in ipairs(CATEGORIES) do
-			if known[1] == saved[place] then
-				return known[1]
+			if known == saved[place] then
+				return known
 			end
 		end
-		return CATEGORIES[1][1]
+		return CATEGORIES[1]
 	end
 
 	local tabs = {}
 	local x = 4
 	for i, shown in ipairs(CATEGORIES) do
-		tabs[i] = button(content, shown[2], x, 2, 80, function()
-			MnemosyneDB.window.progress[place] = shown[1]
+		tabs[i] = button(content, CATEGORY_LABELS[shown], x, 2, 80, function()
+			MnemosyneDB.window.progress[place] = shown
 			sortBy = nil
 			refresh()
 		end)
@@ -287,11 +258,12 @@ local function newView(content, viewWidth, place)
 		return cell
 	end
 
-	-- Draws a cell: ✓ and the item's icon; in progress, a short text and the
-	-- icon of what it leads to, or the milestone's gems (Upper Blackrock
-	-- Spire's three, Barrow Deeps' five); else -.
+	-- Draws a cell as Grid.show says: ✓ and the item's icon; in progress, a
+	-- short text and the icon of what it leads to, or the milestone's gems
+	-- (Upper Blackrock Spire's three, Barrow Deeps' five); else -.
 	local function fillCell(cell, milestone, copy)
-		cell.milestone, cell.item, cell.quest, cell.note, cell.status = milestone, nil, nil, nil, nil
+		local drawn = Grid.show(milestone, copy)
+		cell.milestone, cell.item, cell.quest, cell.note, cell.status = milestone, drawn.item, drawn.quest, nil, nil
 		cell.mark:Hide()
 		cell.icon:Hide()
 		for _, gem in ipairs(cell.gems) do
@@ -300,50 +272,46 @@ local function newView(content, viewWidth, place)
 		cell.text:SetTextColor(1, 1, 1)
 		cell.text:SetPoint("TOPLEFT", 0, -4)
 		cell.text:SetWidth(width - 2)
-		cell:SetAlpha(copy and copy.source and 0.6 or 1)
+		cell:SetAlpha(drawn.source and 0.6 or 1)
 		local shown = NONE
-		if milestone.placeholder then
+		if drawn.look == "placeholder" then
 			cell.text:SetTextColor(GREY, GREY, GREY)
 			cell.note = L.PROGRESS_NOT_YET
-		elseif copy and copy.state == "done" then
-			cell.item = copy.item or milestone.items[1]
+		elseif drawn.look == "done" then
 			cell.mark:SetPoint("LEFT", 0, 0)
 			cell.mark:Show()
 			cell.icon:SetPoint("LEFT", 15, 0)
-			cell.icon:SetTexture(itemIcon(cell.item))
+			cell.icon:SetTexture(itemIcon(drawn.icon))
 			cell.icon:Show()
 			shown = ""
-		elseif copy and copy.state == "progress" then
-			cell.quest, cell.item = copy.quest, copy.item
-			if milestone.gems then
-				local held = Grid.gems(copy)
+		elseif drawn.look == "progress" then
+			if drawn.gems then
 				for i, item in ipairs(milestone.gems) do
 					local gem = cell.gems[i]
 					gem.item, gem.milestone = item, milestone.id
 					gem.texture:SetTexture(itemIcon(item))
-					gem.texture:SetDesaturated(not held[i])
-					gem.texture:SetAlpha(held[i] and 1 or 0.35)
+					gem.texture:SetDesaturated(not drawn.gems[i])
+					gem.texture:SetAlpha(drawn.gems[i] and 1 or 0.35)
 					gem:Show()
 				end
-				shown = milestone.sealText and among(copy.item, milestone.seals) and L.PROGRESS_SEAL or ""
+				shown = drawn.seal and L.PROGRESS_SEAL or ""
 				local left = #milestone.gems * 15 + 1
 				cell.text:SetPoint("TOPLEFT", left, -4)
 				cell.text:SetWidth(math.max(1, width - left - 2))
 			else
-				cell.item = cell.item or not cell.quest and milestone.items[1] or nil
 				cell.icon:SetPoint("LEFT", 0, 0)
-				cell.icon:SetTexture(itemIcon(copy.item or milestone.items[1]))
+				cell.icon:SetTexture(itemIcon(drawn.icon))
 				cell.icon:Show()
 				shown = L.PROGRESS_IN_PROGRESS
 				cell.text:SetPoint("TOPLEFT", 18, -4)
 				cell.text:SetWidth(math.max(1, width - 20))
 			end
 			cell.status = shown ~= "" and shown or L.PROGRESS_IN_PROGRESS
-		elseif copy and copy.disputed then
+		elseif drawn.look == "disputed" then
 			cell.note = L.PROGRESS_DISPUTED
 		end
-		if copy and copy.source then
-			cell.note = L.PROGRESS_HEARD_FROM:format(copy.source)
+		if drawn.source then
+			cell.note = L.PROGRESS_HEARD_FROM:format(drawn.source)
 			shown = shown ~= "" and L.SECOND_HAND:format(shown) or shown
 		end
 		cell.text:SetText(shown)
@@ -396,7 +364,7 @@ local function newView(content, viewWidth, place)
 			or Grid.new(ns.progress:list(), MnemosyneDB.settings.showSecondHand, nickname, ns.characters:names())
 		local shown = category()
 		for i, tab in ipairs(tabs) do
-			if CATEGORIES[i][1] == shown then
+			if CATEGORIES[i] == shown then
 				tab:LockHighlight()
 			else
 				tab:UnlockHighlight()

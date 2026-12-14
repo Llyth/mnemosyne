@@ -19,13 +19,16 @@ local _, ns = ...
 local Milestones = {}
 ns.Milestones = Milestones
 
+-- The categories, one sub-tab each, in the order shown.
+Milestones.CATEGORIES = { "attunements", "entrances", "shortcuts", "dungeonSummons", "t05Summons" }
+
 -- One entry per milestone, in the order shown. Adding a milestone takes an
 -- entry here (Client then reads its items and quests, Progress takes its id
 -- and Grid gives it a column), its column's name (MILESTONE_<KEY> in each
--- locale, or its instance ID in ProgressTab's ZONES when the game names it),
--- and the count in spec/milestones_spec.lua. A field not listed below needs
--- code in cell, normalize and ProgressTab; a new field in the cell, a new
--- message kind (decision 0009). Each id goes on the wire: never reuse or
+-- locale, or its zone or itemNamed when the game names it), and the count in
+-- spec/milestones_spec.lua. A field not listed below needs code in cell,
+-- normalize and Grid.show; a new field in the cell, a new message kind
+-- (decision 0009). Each id goes on the wire: never reuse or
 -- renumber one, even after its milestone is dropped (older clients ignore IDs
 -- they don't know).
 --   items          held: done (✓)
@@ -42,11 +45,15 @@ ns.Milestones = Milestones
 --   doneQuests     in the log or completed: done (✓), with no item unless
 --                  one of items is held
 --   placeholder    shown greyed, tracks nothing
+--   zone           named after this instance (GetRealZoneText's ID; WoW
+--                  Forever's own found by scanning it in game)
+--   itemNamed      named after its items[1], as the game names it
 Milestones.LIST = {
 	-- Attunements
 	{
 		id = 1,
 		key = "onyxia",
+		zone = 249,
 		category = "attunements",
 		kind = "attunement",
 		items = { 16309 }, -- Drakefire Amulet
@@ -54,7 +61,7 @@ Milestones.LIST = {
 		finals = { 6502, 6602 },
 	},
 	-- Not in Forever yet: quests 7848 / 7487 kept for later.
-	{ id = 2, key = "moltenCore", category = "attunements", kind = "attunement", placeholder = true },
+	{ id = 2, key = "moltenCore", zone = 409, category = "attunements", kind = "attunement", placeholder = true },
 	-- Its last three bosses, behind the Vord'anaar Prison's door. Its gems drop
 	-- from the first five bosses; the five make the Corrupted Gemstone, handed
 	-- in for Secret of the Barrow Deeps, whose reward is thought to be the
@@ -62,6 +69,7 @@ Milestones.LIST = {
 	{
 		id = 22,
 		key = "barrowDeeps",
+		zone = 3052,
 		category = "attunements",
 		kind = "attunement",
 		items = { 277136 }, -- Brooch of the Wardens
@@ -74,6 +82,7 @@ Milestones.LIST = {
 	{
 		id = 5,
 		key = "scholomance",
+		zone = 289,
 		category = "entrances",
 		kind = "entrance",
 		items = { 13704 }, -- Skeleton Key
@@ -94,6 +103,7 @@ Milestones.LIST = {
 	{
 		id = 18,
 		key = "cityOfDalaran",
+		zone = 2959,
 		category = "entrances",
 		kind = "entrance",
 		items = { 277507 }, -- Dalaran Sewer Key
@@ -103,19 +113,24 @@ Milestones.LIST = {
 	{
 		id = 3,
 		key = "blackrockDepths",
+		zone = 230,
 		category = "shortcuts",
 		kind = "entrance",
 		items = { 11000 }, -- Shadowforge Key
 		quests = { 3802 }, -- Dark Iron Legacy
 	},
 	-- By possession only, never a quest.
-	{ id = 4, key = "direMaul", category = "shortcuts", kind = "entrance", items = { 18249 } }, -- Crescent Key
-	{ id = 7, key = "stratholme", category = "shortcuts", kind = "entrance", items = { 12382 } }, -- Key to the City
-	{ id = 14, key = "scarletMonastery", category = "shortcuts", kind = "entrance", items = { 7146 } }, -- The Scarlet Key
-	{ id = 15, key = "gnomeregan", category = "shortcuts", kind = "entrance", items = { 6893 } }, -- Workshop Key
+	{ id = 4, key = "direMaul", zone = 429, category = "shortcuts", kind = "entrance", items = { 18249 } }, -- Crescent Key
+	-- Key to the City
+	{ id = 7, key = "stratholme", zone = 329, category = "shortcuts", kind = "entrance", items = { 12382 } },
+	-- The Scarlet Key
+	{ id = 14, key = "scarletMonastery", zone = 189, category = "shortcuts", kind = "entrance", items = { 7146 } },
+	-- Workshop Key
+	{ id = 15, key = "gnomeregan", zone = 90, category = "shortcuts", kind = "entrance", items = { 6893 } },
 	{
 		id = 16,
 		key = "maraudon",
+		zone = 349,
 		category = "shortcuts",
 		kind = "entrance",
 		items = { 17191 }, -- Scepter of Celebras
@@ -124,6 +139,7 @@ Milestones.LIST = {
 	{
 		id = 17,
 		key = "krolDokStronghold",
+		zone = 3039,
 		category = "shortcuts",
 		kind = "entrance",
 		items = { 267089 }, -- Krol'dok Compound Key
@@ -133,6 +149,7 @@ Milestones.LIST = {
 	{
 		id = 21,
 		key = "dawnsGambit",
+		itemNamed = true,
 		category = "shortcuts",
 		kind = "quest",
 		items = { 12368 }, -- Dawn's Gambit: placed in Scholomance's Viewing Room, it makes Vectus easy
@@ -240,6 +257,7 @@ local function among(value, ...)
 	end
 	return false
 end
+Milestones.among = among
 
 -- Whether value is absent, or one of values.
 local function absentOrAmong(value, ...)

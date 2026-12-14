@@ -162,6 +162,74 @@ describe("Grid", function()
 		end)
 	end)
 
+	describe("show", function()
+		local BY_ID = ns.Milestones.BY_ID
+		local BARROW_DEEPS, DAWNS_GAMBIT = 22, 21
+
+		it("greys a placeholder, whatever its cell", function()
+			assert.same({ look = "placeholder" }, Grid.show(BY_ID[MOLTEN_CORE], nil))
+		end)
+
+		it("shows a cell that is neither done nor in progress as none", function()
+			assert.same({ look = "none" }, Grid.show(BY_ID[ONYXIA], nil))
+		end)
+
+		it("shows a done cell with the item it holds, its icon and tooltip", function()
+			assert.same(
+				{ look = "done", icon = 22057, item = 22057 },
+				Grid.show(BY_ID[9], { state = "done", item = 22057 }) -- Mor Grayhoof by the Brazier of Invocation
+			)
+		end)
+
+		it("shows a done cell with no item with the item its milestone leads to", function()
+			assert.same(
+				{ look = "done", icon = 12368, item = 12368 },
+				Grid.show(BY_ID[DAWNS_GAMBIT], { state = "done" })
+			)
+		end)
+
+		it("shows a quest in progress in the tooltip, with the icon of the item it leads to", function()
+			assert.same(
+				{ look = "progress", icon = 16309, quest = 6403 },
+				Grid.show(BY_ID[ONYXIA], { state = "progress", quest = 6403 })
+			)
+		end)
+
+		it("shows a chain in progress with no quest in the log by the item it leads to", function()
+			assert.same(
+				{ look = "progress", icon = 16309, item = 16309 },
+				Grid.show(BY_ID[ONYXIA], { state = "progress" })
+			)
+		end)
+
+		it("puts the quest before the item in a gem milestone's tooltip, its gems lit", function()
+			assert.same(
+				{ look = "progress", quest = 4742, gems = { true, false, true, false, false } },
+				Grid.show(BY_ID[UBRS], { state = "progress", quest = 4742, item = 12219, gems = 5 })
+			)
+			assert.same(
+				{ look = "progress", item = 12219, gems = { false, false, false, false, false } },
+				Grid.show(BY_ID[UBRS], { state = "progress", item = 12219 })
+			)
+		end)
+
+		it("shows the seal text only for a milestone with sealText holding one of its seals", function()
+			assert.is_true(Grid.show(BY_ID[UBRS], { state = "progress", item = 12323, gems = 7 }).seal)
+			assert.is_nil(Grid.show(BY_ID[UBRS], { state = "progress", item = 12219 }).seal)
+			assert.is_nil(Grid.show(BY_ID[BARROW_DEEPS], { state = "progress", item = 277154, gems = 31 }).seal)
+		end)
+
+		it("shows a disputed cell as disputed", function()
+			assert.same({ look = "disputed" }, Grid.show(BY_ID[SCHOLOMANCE], { disputed = true }))
+		end)
+
+		it("names the source of a second-hand cell, never of a first-hand one", function()
+			local heard = { state = "done", item = 13704, firstHand = false, source = "Hugh Jass" }
+			assert.equal("Hugh Jass", Grid.show(BY_ID[SCHOLOMANCE], heard).source)
+			assert.is_nil(Grid.show(BY_ID[SCHOLOMANCE], { state = "done", item = 13704, firstHand = true }).source)
+		end)
+	end)
+
 	describe("gems", function()
 		it("tells which gems a cell holds", function()
 			assert.same({ true, false, true, false, false }, Grid.gems({ state = "progress", gems = 5 }))
