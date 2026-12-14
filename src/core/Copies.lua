@@ -289,15 +289,16 @@ function Copies:hear(peer, heard)
 			return true
 		end
 	end
-	if not character then
-		character = { skills = {} }
-		self.held[name] = character
-	end
-	-- The GUID held stays, whatever the peer says (as Memory keeps it). This
+	-- A peer's GUID is taken on a first sighting only, and the GUID held stays,
+	-- whatever the peer says (as Memory keeps it): a forged one on a later copy
+	-- would make every copy stale once the real character is seen. This
 	-- account's characters' copies take a peer's as anyone's would: holding
 	-- none would tell a peer which names are this account's. Those prepare
 	-- holds keep Self's.
-	character.guid = character.guid or heard.guid
+	if not character then
+		character = { skills = {}, guid = heard.guid }
+		self.held[name] = character
+	end
 	character.skills[key] = fill(self, {
 		revision = heard.revision,
 		firstHand = firstHand,

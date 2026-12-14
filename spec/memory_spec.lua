@@ -1143,6 +1143,14 @@ describe("Memory, stale", function()
 		assert.is_nil(memory:recall("Anna Conda"))
 	end)
 
+	it("takes no GUID a peer passes on with a later revision of an identity held without one", function()
+		hearFrom("Barb Dwyer", "Anna Conda", "Ann", 900)
+		hearFrom("Mallory Knox", "Anna Conda", "Ann", 1900, NEW) -- forged: it would hide Ann once seen
+		memory:see("Anna Conda", OLD)
+		assert.equal("Ann", memory:recall("Anna Conda").nickname)
+		assert.equal(OLD, memory:passOn("Anna Conda").guid)
+	end)
+
 	it("learns the GUID passed on with a second-hand identity, and passes it on", function()
 		hearFrom("Barb Dwyer", "Anna Conda", "Ann", 900, OLD)
 		assert.equal(OLD, memory:passOn("Anna Conda").guid)
