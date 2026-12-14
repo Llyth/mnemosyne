@@ -29,6 +29,12 @@ WoW Forever's own guild professions view no longer does.
 >   bank hold, favorite recipes, a pinned recipe tooltip, a **Settings** tab, and
 >   the settings grouped in two columns.
 >
+> Not released yet, on `main` only: Progress in five sub-tabs (Attunements,
+> Entrances, Shortcuts, Summons, T0.5) in place of the Leveling sub-tab, Barrow
+> Deeps with its five Corrupted Shards, and the game's own names for City of
+> Dalaran, Krol'dok Stronghold and The Barrow Deeps. The Progress section below
+> already describes them.
+>
 > Nameplates and unit frames come later; the plan is in
 > [docs/decisions/](docs/decisions/) and the words in [CONTEXT.md](CONTEXT.md).
 
