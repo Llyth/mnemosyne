@@ -68,6 +68,38 @@ function Grid.gems(cell)
 	return held
 end
 
+-- What a milestone's cell (a Progress:list() cell, or nil) looks like:
+--   look    "placeholder", "done", "progress", "disputed" or "none"
+--   icon    the item whose icon shows: done, or in progress without gems
+--   quest   the tooltip's quest, if any; else
+--   item    the tooltip's item, if any; else the milestone's name
+--   gems    in progress with gems: which it holds, as Grid.gems
+--   seal    in progress, a seal held that shows "In progress (seal)"
+--   source  second-hand: the peer it was heard from
+function Grid.show(milestone, cell)
+	local shown = { look = "none", source = cell and cell.source }
+	if milestone.placeholder then
+		shown.look = "placeholder"
+	elseif cell and cell.state == "done" then
+		-- A done quest holds no item: the one the milestone leads to shows.
+		shown.look, shown.item = "done", cell.item or milestone.items[1]
+		shown.icon = shown.item
+	elseif cell and cell.state == "progress" then
+		shown.look, shown.quest = "progress", cell.quest
+		if milestone.gems then
+			shown.item = not cell.quest and cell.item or nil
+			shown.gems = Grid.gems(cell)
+			shown.seal = milestone.sealText and Milestones.among(cell.item, milestone.seals) or nil
+		else
+			shown.icon = cell.item or milestone.items[1]
+			shown.item = not cell.quest and shown.icon or nil
+		end
+	elseif cell and cell.disputed then
+		shown.look = "disputed"
+	end
+	return shown
+end
+
 -- How a cell sorts in its column: done first, then in progress, then the
 -- others (none or disputed). A milestone with gems puts, among those in
 -- progress, the fewest lacking first, then by which (the lacking ones' bits).
