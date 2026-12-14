@@ -17,16 +17,7 @@ describe("Copies", function()
 	function Milestones.write(passed)
 		return Milestones.content(passed.name, passed.milestone, passed)
 	end
-	function Milestones.stamp() end
-	function Milestones.stamped()
-		return {}
-	end
-	function Milestones.withCurrent()
-		return {}
-	end
-	function Milestones.current()
-		return {}
-	end
+	Milestones.SAVED, Milestones.SHARING, Milestones.SAVED_AS = "milestones", "shareMilestones", {}
 
 	local milestones
 

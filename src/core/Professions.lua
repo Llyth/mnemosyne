@@ -40,7 +40,10 @@ Professions.SKILL_LINES = {
 Professions.KEYS = Professions.SKILL_LINES
 Professions.KEY = "skillLine"
 -- A profession, heard or listed: { name, skillLine, revision, level, maxLevel, recipes, guid }.
-Professions.FIELDS = { "level", "maxLevel", "recipes" } -- a removal has no level
+Professions.FIELDS = { "level", "maxLevel", "recipes" } -- the first: a removal has no level (Self)
+-- How Self saves this account's characters' professions (Self:stamp).
+Professions.SAVED, Professions.SHARING = "professions", "shareProfessions"
+Professions.SAVED_AS = { recipes = "learned" } -- the recipes shared are the learned ones
 Professions.write = Protocol.writeProfession
 
 -- The recipes RecipeData lists, by spell ID: their skill line, and the skill
@@ -117,25 +120,6 @@ local function ownRecipes(self, skillLine, level, recipes)
 		end
 	end
 	return #kept < #recipes and kept or recipes, self.placesRecipes or not unlisted
-end
-
--- This account's characters' professions, as Self reads them (Copies' hooks):
--- stamping gives a removal of each of the game's skill lines a registered
--- character lacks too.
-function Professions:stamp(name)
-	self.characters:stampProfessions(name, Professions.SKILL_LINES)
-end
-
-function Professions:stamped(name)
-	return self.characters:professions(name)
-end
-
-function Professions:withCurrent()
-	return self.characters:withProfessions()
-end
-
-function Professions:current(name)
-	return self.characters:currentProfessions(name)
 end
 
 -- Places a peer's recipes as it is heard (ownRecipes).
@@ -264,7 +248,7 @@ function Professions:recipesToFind(name, sinceLast)
 	local heardSince = self.heardSince
 	self.heardSince = {}
 	local wanted = {}
-	for _, profession in ipairs(self.characters:currentProfessions(name)) do
+	for _, profession in ipairs(self.characters:current(name, self)) do
 		local skip = {}
 		for _, recipe in ipairs(profession.recipes or {}) do
 			skip[recipe] = true
@@ -287,9 +271,9 @@ function Professions:recipesToFind(name, sinceLast)
 		return found
 	end
 	local mine = {}
-	for _, other in ipairs(self.characters:withProfessions()) do
+	for _, other in ipairs(self.characters:withCurrent(self)) do
 		mine[other] = true
-		for _, profession in ipairs(self.characters:currentProfessions(other)) do
+		for _, profession in ipairs(self.characters:current(other, self)) do
 			add(profession.skillLine, profession.recipes)
 		end
 	end

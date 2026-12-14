@@ -28,7 +28,9 @@ for _, milestone in ipairs(Milestones.LIST) do
 	end
 end
 Progress.KEY = "milestone"
-Progress.FIELDS = { "state", "item", "quest", "gems" } -- a removal has no state
+Progress.FIELDS = { "state", "item", "quest", "gems" } -- the first: a removal has no state (Self)
+-- How Self saves this account's characters' progress (Self:stamp).
+Progress.SAVED, Progress.SHARING, Progress.SAVED_AS = "progress", "shareProgress", {}
 Progress.write = Protocol.writeMilestone
 
 -- saved: the table Progress keeps its milestones in
@@ -36,25 +38,6 @@ Progress.write = Protocol.writeMilestone
 -- clock, memory, characters, settings, scope, playerName: as Copies.new takes them.
 function Progress.new(saved, clock, memory, characters, settings, scope, playerName)
 	return Copies.new(Progress, saved, clock, memory, characters, settings, scope, playerName)
-end
-
--- This account's characters' progress, as Self reads it (Copies' hooks):
--- stamping gives a removal of each milestone tracked a registered character
--- lacks too.
-function Progress:stamp(name)
-	self.characters:stampProgress(name, Progress.KEYS)
-end
-
-function Progress:stamped(name)
-	return self.characters:progress(name)
-end
-
-function Progress:withCurrent()
-	return self.characters:withProgress()
-end
-
-function Progress:current(name)
-	return self.characters:currentProgress(name)
 end
 
 -- Checks a peer's cell as it is heard (Milestones.normalize): false drops

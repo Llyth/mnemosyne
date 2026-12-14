@@ -289,24 +289,21 @@ local function sorted(list)
 	return result
 end
 
--- A character's professions as read, by skill line: { level, maxLevel,
--- recipeIDs (every recipe of the profession, sorted), learned (sorted), shared
--- (what peers may see: { level, maxLevel, recipes, revision }, or { revision }
--- for a removal) }. A dropped profession keeps only shared. create makes the
--- table, for a writer.
-local function professionsOf(self, name, create)
+-- A character's professions or progress, as Self saves them (saved:
+-- "professions" or "progress"), by key: what was read, and shared, what peers
+-- may see as last stamped ({ revision } for a removal). A profession is
+-- { level, maxLevel, recipeIDs (every recipe of the profession, sorted),
+-- learned (sorted), shared }, a milestone { state, item, quest, gems (the
+-- cell, Milestones), shared }. One no longer read keeps only shared. create
+-- makes the table, for a writer.
+local function savedOf(self, name, saved, create)
 	local character = self.characters[name]
 	if create then
 		character = character or {}
 		self.characters[name] = character
-		character.professions = character.professions or {}
+		character[saved] = character[saved] or {}
 	end
-	return character and character.professions or {}
-end
-
--- Whether peers may see a character's professions: registered, and sharing on.
-local function sharing(self, name)
-	return self:state(name) == "registered" and self.settings.shareProfessions ~= false
+	return character and character[saved] or {}
 end
 
 local function sameList(a, b)
@@ -329,7 +326,7 @@ end
 -- dropped: peers hear of it as a removal at the next stamp. Returns true when
 -- it changed what was read.
 function Self:seeProfessions(name, list)
-	local professions = professionsOf(self, name, true)
+	local professions = savedOf(self, name, "professions", true)
 	local seen, changed = {}, false
 	for _, read in ipairs(list) do
 		local profession = professions[read.skillLine] or {}
@@ -354,7 +351,7 @@ end
 -- loses its recipes until its own window is read. Returns true when it
 -- changed what was read.
 function Self:seeRecipes(name, skillLine, recipeIDs, learned)
-	local professions = professionsOf(self, name)
+	local professions = savedOf(self, name, "professions")
 	local profession = professions[skillLine]
 	if not (profession and profession.level) then
 		return false
@@ -383,7 +380,7 @@ end
 -- Ignored for a profession the character does not have; its full recipe list
 -- stays the window's. Returns true when it changed what was read.
 function Self:learnRecipes(name, skillLine, found)
-	local profession = professionsOf(self, name)[skillLine]
+	local profession = savedOf(self, name, "professions")[skillLine]
 	if not (profession and profession.level) then
 		return false
 	end
@@ -416,7 +413,7 @@ function Self:recipeHint(name, prompting)
 		return nil
 	end
 	local unread, count = {}, 0
-	for skillLine, profession in pairs(professionsOf(self, name)) do
+	for skillLine, profession in pairs(savedOf(self, name, "professions")) do
 		if profession.level then
 			count = count + 1
 			if not profession.recipeIDs then
@@ -438,138 +435,21 @@ function Self:hintRecipes(name)
 	character.recipesHinted = true
 end
 
--- This account's characters with a profession read now, sorted by name: what
--- they show to their own player never depends on what is shared. A name
--- another player's character has taken (owns) is left to it.
-function Self:withProfessions()
-	local found = {}
-	for name in pairs(self.characters) do
-		if self:owns(name) and self:currentProfessions(name)[1] then
-			found[#found + 1] = name
-		end
-	end
-	table.sort(found)
-	return found
-end
-
--- A character's professions as read now, whatever was stamped or is shared,
--- sorted by skill line, copies: { skillLine, level, maxLevel, recipes (the
--- learned ones, sorted, nil until its window was opened) }. Dropped ones are
--- left out.
-function Self:currentProfessions(name)
-	local found = {}
-	for skillLine, profession in pairs(professionsOf(self, name)) do
-		if profession.level then
-			found[#found + 1] = {
-				skillLine = skillLine,
-				level = profession.level,
-				maxLevel = profession.maxLevel,
-				recipes = copy(profession.learned),
-			}
-		end
-	end
-	table.sort(found, function(a, b)
-		return a.skillLine < b.skillLine
-	end)
-	return found
-end
-
 -- The saved recipe IDs of each of a character's professions, by skill line,
 -- copies: to recheck which are learned with the window closed.
 function Self:recipeIDs(name)
 	local found = {}
-	for skillLine, profession in pairs(professionsOf(self, name)) do
+	for skillLine, profession in pairs(savedOf(self, name, "professions")) do
 		found[skillLine] = copy(profession.recipeIDs)
 	end
 	return found
-end
-
--- Gives a new revision to each of a character's professions that changed since
--- its last one (a sync starts): its level, its learned recipes, or that it was
--- dropped or withdrawn (the character is not registered, or sharing is off).
--- skillLines (optional): the game's skill lines, a set; while the character is
--- registered, each it lacks gets a removal too, once, so the character's own
--- share drops a copy a peer forged of a profession it never had (first-hand
--- wins over any second-hand copy).
-function Self:stampProfessions(name, skillLines)
-	local shared = sharing(self, name)
-	local registered = skillLines ~= nil and self:state(name) == "registered"
-	local professions = professionsOf(self, name, registered)
-	for skillLine in pairs(registered and skillLines or {}) do
-		professions[skillLine] = professions[skillLine] or {}
-	end
-	for _, profession in pairs(professions) do
-		local last = profession.shared
-		local now = {}
-		if shared and profession.level then
-			now = { level = profession.level, maxLevel = profession.maxLevel, recipes = copy(profession.learned) }
-		end
-		local unchanged = last
-			and now.level == last.level
-			and now.maxLevel == last.maxLevel
-			and sameList(now.recipes, last.recipes)
-		-- A profession never stamped needs no removal, no peer heard of it,
-		-- unless a peer may have forged it (registered).
-		if (last or now.level or registered) and not unchanged then
-			now.revision = nextRevision(self, last and last.revision)
-			profession.shared = now
-		end
-	end
-end
-
--- What peers may see of a character's professions, as last stamped, sorted by
--- skill line, copies: { skillLine, level, maxLevel, recipes (nil until its
--- window was opened), revision }, or { skillLine, revision } for a removal.
--- While the character is not registered or sharing is off, every profession is
--- a removal. Professions never stamped are left out.
-function Self:professions(name)
-	local shared = sharing(self, name)
-	local found = {}
-	for skillLine, profession in pairs(professionsOf(self, name)) do
-		local last = profession.shared
-		if last then
-			local stamped = { skillLine = skillLine, revision = last.revision }
-			if shared and last.level then
-				stamped.level, stamped.maxLevel, stamped.recipes = last.level, last.maxLevel, copy(last.recipes)
-			end
-			found[#found + 1] = stamped
-		end
-	end
-	table.sort(found, function(a, b)
-		return a.skillLine < b.skillLine
-	end)
-	return found
-end
-
--- A character's progress as read, by milestone ID: { state, item, quest, gems
--- (the cell, Milestones), shared (what peers may see: the cell and its
--- revision, or { revision } for a removal) }. A milestone the character no
--- longer has keeps only shared. create makes the table, for a writer.
-local function progressOf(self, name, create)
-	local character = self.characters[name]
-	if create then
-		character = character or {}
-		self.characters[name] = character
-		character.progress = character.progress or {}
-	end
-	return character and character.progress or {}
-end
-
--- Whether peers may see a character's progress: registered, and sharing on.
-local function sharingProgress(self, name)
-	return self:state(name) == "registered" and self.settings.shareProgress ~= false
-end
-
--- A cell's fields, without what else the table holds.
-local function cellOf(from)
-	return { state = from.state, item = from.item, quest = from.quest, gems = from.gems }
 end
 
 -- Reads a character's progress as Milestones.cells gives it, by milestone ID
 -- (nil for none). A milestone it no longer has is dropped: peers hear of it as
 -- a removal at the next stamp. Returns true when it changed what was read.
 function Self:seeProgress(name, cells)
-	local progress = progressOf(self, name, true)
+	local progress = savedOf(self, name, "progress", true)
 	local changed = false
 	for id, read in pairs(cells) do
 		local milestone = progress[id] or {}
@@ -600,13 +480,54 @@ function Self:names()
 	return found
 end
 
--- This account's characters with a milestone read now, sorted by name: what
--- they show to their own player never depends on what is shared. A name
--- another player's character has taken (owns) is left to it.
-function Self:withProgress()
+-- What Self holds of each category Copies spreads (Professions, Progress):
+-- besides KEYS, KEY and FIELDS (Copies), a category sets SAVED, the field its
+-- characters' copies are saved under (savedOf); SHARING, the setting that
+-- shares them; and SAVED_AS, the field each of FIELDS is read into when it
+-- has another name (a profession's recipes are its learned ones).
+
+-- Whether peers may see a character's copies of a category: registered, and
+-- its sharing on.
+local function sharing(self, name, category)
+	return self:state(name) == "registered" and self.settings[category.SHARING] ~= false
+end
+
+-- A copy of a category's FIELDS of one of its copies, read (named as
+-- SAVED_AS) or stamped.
+local function fieldsOf(category, from, read)
+	local fields = {}
+	for _, field in ipairs(category.FIELDS) do
+		local value = from[read and category.SAVED_AS[field] or field]
+		fields[field] = type(value) == "table" and copy(value) or value
+	end
+	return fields
+end
+
+-- Whether two copies say the same: each of FIELDS equal, a list item by item.
+local function same(category, a, b)
+	for _, field in ipairs(category.FIELDS) do
+		local x, y = a[field], b[field]
+		if type(x) == "table" and not sameList(x, y) or type(x) ~= "table" and x ~= y then
+			return false
+		end
+	end
+	return true
+end
+
+local function sortedBy(list, key)
+	table.sort(list, function(a, b)
+		return a[key] < b[key]
+	end)
+	return list
+end
+
+-- This account's characters with a copy of a category read now, sorted by
+-- name: what they show to their own player never depends on what is shared.
+-- A name another player's character has taken (owns) is left to it.
+function Self:withCurrent(category)
 	local found = {}
 	for name in pairs(self.characters) do
-		if self:owns(name) and self:currentProgress(name)[1] then
+		if self:owns(name) and self:current(name, category)[1] then
 			found[#found + 1] = name
 		end
 	end
@@ -614,67 +535,61 @@ function Self:withProgress()
 	return found
 end
 
-local function byMilestone(a, b)
-	return a.milestone < b.milestone
-end
-
--- A character's progress as read now, whatever was stamped or is shared,
--- sorted by milestone ID, copies: { milestone, state, item, quest, gems }.
-function Self:currentProgress(name)
+-- A character's copies of a category as read now, whatever was stamped or is
+-- shared, sorted by key, copies: { [KEY], FIELDS } (a profession's recipes
+-- nil until its window was opened). Dropped ones are left out.
+function Self:current(name, category)
 	local found = {}
-	for id, milestone in pairs(progressOf(self, name)) do
-		if milestone.state then
-			local cell = cellOf(milestone)
-			cell.milestone = id
-			found[#found + 1] = cell
+	for key, read in pairs(savedOf(self, name, category.SAVED)) do
+		if read[category.FIELDS[1]] then
+			local current = fieldsOf(category, read, true)
+			current[category.KEY] = key
+			found[#found + 1] = current
 		end
 	end
-	table.sort(found, byMilestone)
-	return found
+	return sortedBy(found, category.KEY)
 end
 
--- Gives a new revision to each of a character's milestones whose cell changed
--- since its last one (a sync starts), or that it no longer has or withdrew
--- (the character is not registered, or sharing progress is off). ids
--- (optional): the tracked milestone IDs, a set; while the character is
--- registered, each it lacks gets a removal too, once, so the character's own
--- share drops a copy a peer forged (as stampProfessions does).
-function Self:stampProgress(name, ids)
-	local shared = sharingProgress(self, name)
-	local registered = ids ~= nil and self:state(name) == "registered"
-	local progress = progressOf(self, name, registered)
-	for id in pairs(registered and ids or {}) do
-		progress[id] = progress[id] or {}
+-- Gives a new revision to each of a character's copies of a category that
+-- changed since its last one (a sync starts), or that it no longer has or
+-- withdrew (the character is not registered, or sharing is off). keys
+-- (optional): the category's keys, a set; while the character is registered,
+-- each it lacks gets a removal too, once, so the character's own share drops
+-- a copy a peer forged of one it never had (first-hand wins over any
+-- second-hand copy).
+function Self:stamp(name, category, keys)
+	local shared = sharing(self, name, category)
+	local registered = keys ~= nil and self:state(name) == "registered"
+	local saved = savedOf(self, name, category.SAVED, registered)
+	for key in pairs(registered and keys or {}) do
+		saved[key] = saved[key] or {}
 	end
-	for _, milestone in pairs(progress) do
-		local last = milestone.shared
-		local now = shared and milestone.state and cellOf(milestone) or {}
-		local unchanged = last and ns.Milestones.equal(now.state and now, last.state and last)
-		-- A milestone never stamped needs no removal, no peer heard of it,
-		-- unless a peer may have forged it (registered).
-		if (last or now.state or registered) and not unchanged then
+	for _, read in pairs(saved) do
+		local last = read.shared
+		local now = shared and read[category.FIELDS[1]] and fieldsOf(category, read, true) or {}
+		-- One never stamped needs no removal, no peer heard of it, unless a
+		-- peer may have forged it (registered).
+		if (last or now[category.FIELDS[1]] or registered) and not (last and same(category, now, last)) then
 			now.revision = nextRevision(self, last and last.revision)
-			milestone.shared = now
+			read.shared = now
 		end
 	end
 end
 
--- What peers may see of a character's progress, as last stamped, sorted by
--- milestone ID, copies: { milestone, state, item, quest, gems, revision }, or
--- { milestone, revision } for a removal. While the character is not
--- registered or sharing progress is off, every milestone is a removal.
--- Milestones never stamped are left out.
-function Self:progress(name)
-	local shared = sharingProgress(self, name)
+-- What peers may see of a character's copies of a category, as last stamped,
+-- sorted by key, copies: { [KEY], FIELDS, revision }, or { [KEY], revision }
+-- for a removal. While the character is not registered or sharing is off,
+-- every one is a removal. Those never stamped are left out.
+function Self:stamped(name, category)
+	local shared = sharing(self, name, category)
 	local found = {}
-	for id, milestone in pairs(progressOf(self, name)) do
-		local last = milestone.shared
+	for key, read in pairs(savedOf(self, name, category.SAVED)) do
+		local last = read.shared
 		if last then
-			local cell = shared and last.state and cellOf(last) or {}
-			cell.milestone, cell.revision = id, last.revision
-			found[#found + 1] = cell
+			local stamped = shared and last[category.FIELDS[1]] and fieldsOf(category, last) or {}
+			stamped[category.KEY], stamped.revision = key, last.revision
+			found[#found + 1] = stamped
 		end
 	end
-	table.sort(found, byMilestone)
-	return found
+	return sortedBy(found, category.KEY)
 end
