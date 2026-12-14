@@ -74,6 +74,20 @@ describe("Copies", function()
 		assert.same({ { name = "Anna Conda", milestone = "onyxia", disputed = true } }, milestones:list())
 	end)
 
+	it("takes no GUID a peer passes on with a later revision of a character held without one", function()
+		local REAL, FORGED = "Player-1-00000001", "Player-1-00000002"
+		milestones:hear("Hugh Jass", { name = "Anna Conda", milestone = "onyxia", revision = 10, state = 2 })
+		milestones:hear(
+			"Bo Nanza",
+			{ name = "Anna Conda", milestone = "onyxia", revision = 20, state = 2, guid = FORGED }
+		)
+		milestones:see("Anna Conda", REAL)
+		local shown = milestones:list()
+		assert.equal(1, #shown)
+		assert.is_nil(shown[1].stale)
+		assert.equal(20, shown[1].revision)
+	end)
+
 	it("passes on no more second-hand changes than a peer takes from it in a day", function()
 		milestones:hear("Hugh Jass", { name = "Anna Conda", milestone = "onyxia", revision = 10, state = 2 })
 		milestones:hear("Hugh Jass", { name = "Anna Conda", milestone = "scholomance", revision = 10, state = 2 })

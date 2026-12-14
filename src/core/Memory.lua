@@ -487,12 +487,13 @@ local function hearSecondHand(self, name, heard, known)
 		firstHand = false,
 		source = heard.source,
 		heard = now,
-		-- The GUID held stays, whatever the peer says: if the name changed hands,
-		-- better hidden until it speaks than shown on another character, and a
-		-- forged GUID never stops it going stale. One of this account's
-		-- characters takes a peer's as anyone's would: holding none, or Self's,
-		-- would tell a peer which names are this account's.
-		guid = known and known.guid or heard.guid,
+		-- A peer's GUID is taken on a first sighting only, and the GUID held
+		-- stays: if the name changed hands, better hidden until it speaks than
+		-- shown on another character, and a forged GUID never stops it going
+		-- stale, nor makes it stale once the real character is seen. One of this
+		-- account's characters takes a peer's as anyone's would: holding none, or
+		-- Self's, would tell a peer which names are this account's.
+		guid = (known or heard).guid,
 	}
 	store(self, name, stored)
 	queue(self, name)
