@@ -1,4 +1,15 @@
-local Self = require("spec.helpers.addon")("Protocol", "Milestones", "Self").Self
+local ns = require("spec.helpers.addon")(
+	"Protocol",
+	"Digest",
+	"Memory",
+	"Self",
+	"Copies",
+	"RecipeData",
+	"Professions",
+	"Milestones",
+	"Progress"
+)
+local Self, Professions, Progress = ns.Self, ns.Professions, ns.Progress
 
 describe("Self", function()
 	local now, saved, settings, characters
@@ -398,7 +409,7 @@ describe("Self", function()
 
 		it("shares nothing about a profession before a sync stamps it", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			assert.same({}, characters:professions("Hugh Jass"))
+			assert.same({}, characters:stamped("Hugh Jass", Professions))
 		end)
 
 		it(
@@ -408,46 +419,46 @@ describe("Self", function()
 					{ skillLine = TAILORING, level = 50, maxLevel = 75 },
 					{ skillLine = COOKING, level = 1, maxLevel = 75 },
 				})
-				characters:stampProfessions("Hugh Jass")
+				characters:stamp("Hugh Jass", Professions)
 				assert.same({
 					{ skillLine = COOKING, level = 1, maxLevel = 75, revision = 1000 },
 					{ skillLine = TAILORING, level = 50, maxLevel = 75, revision = 1000 },
-				}, characters:professions("Hugh Jass"))
+				}, characters:stamped("Hugh Jass", Professions))
 			end
 		)
 
 		it("keeps the revision of a profession that has not changed since its last one", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			now = 2000
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
-			assert.equal(1000, characters:professions("Hugh Jass")[1].revision)
+			characters:stamp("Hugh Jass", Professions)
+			assert.equal(1000, characters:stamped("Hugh Jass", Professions)[1].revision)
 		end)
 
 		it("shares a skill level change only at the next stamp, with a later revision", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 60, maxLevel = 75 } })
-			assert.equal(50, characters:professions("Hugh Jass")[1].level)
-			characters:stampProfessions("Hugh Jass")
+			assert.equal(50, characters:stamped("Hugh Jass", Professions)[1].level)
+			characters:stamp("Hugh Jass", Professions)
 			assert.same(
 				{ { skillLine = TAILORING, level = 60, maxLevel = 75, revision = 1001 } },
-				characters:professions("Hugh Jass")
+				characters:stamped("Hugh Jass", Professions)
 			)
 		end)
 
 		it("shares the learned recipes, sorted, once the profession's window was opened", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 30, 10, 20 }, { 30, 10 })
-			characters:stampProfessions("Hugh Jass")
-			assert.same({ 10, 30 }, characters:professions("Hugh Jass")[1].recipes)
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({ 10, 30 }, characters:stamped("Hugh Jass", Professions)[1].recipes)
 		end)
 
 		it("ignores the recipes of a profession the character does not have", function()
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10 }, { 10 })
-			characters:stampProfessions("Hugh Jass")
-			assert.same({}, characters:professions("Hugh Jass"))
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({}, characters:stamped("Hugh Jass", Professions))
 			assert.same({}, characters:recipeIDs("Hugh Jass"))
 		end)
 
@@ -463,12 +474,12 @@ describe("Self", function()
 		it("shares a recipe learned since the last stamp, with a later revision", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10, 20 }, { 10 })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10, 20 }, { 20, 10 })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			assert.same(
 				{ { skillLine = TAILORING, level = 50, maxLevel = 75, recipes = { 10, 20 }, revision = 1001 } },
-				characters:professions("Hugh Jass")
+				characters:stamped("Hugh Jass", Professions)
 			)
 		end)
 
@@ -481,23 +492,23 @@ describe("Self", function()
 			characters:seeRecipes("Hugh Jass", COOKING, { 10, 20 }, { 10 })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10, 20, 30 }, { 10 })
 			assert.same({ [TAILORING] = { 10, 20, 30 } }, characters:recipeIDs("Hugh Jass"))
-			assert.is_nil(characters:currentProfessions("Hugh Jass")[1].recipes) -- Cooking
+			assert.is_nil(characters:current("Hugh Jass", Professions)[1].recipes) -- Cooking
 		end)
 
 		it("keeps the recipes when the skill level is read again", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10 }, { 10 })
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 51, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
-			assert.same({ 10 }, characters:professions("Hugh Jass")[1].recipes)
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({ 10 }, characters:stamped("Hugh Jass", Professions)[1].recipes)
 		end)
 
 		describe("recipes found learned", function()
 			it("adds them to a profession with no saved recipe list when the game puts them in it", function()
 				characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 				assert.is_true(characters:learnRecipes("Hugh Jass", TAILORING, { [30] = TAILORING, [20] = COOKING }))
-				characters:stampProfessions("Hugh Jass")
-				assert.same({ 30 }, characters:professions("Hugh Jass")[1].recipes)
+				characters:stamp("Hugh Jass", Professions)
+				assert.same({ 30 }, characters:stamped("Hugh Jass", Professions)[1].recipes)
 				assert.same({}, characters:recipeIDs("Hugh Jass"))
 			end)
 
@@ -506,7 +517,7 @@ describe("Self", function()
 				characters:seeRecipes("Hugh Jass", TAILORING, { 10, 30 }, { 30 })
 				assert.is_true(characters:learnRecipes("Hugh Jass", TAILORING, { [10] = TAILORING, [5] = TAILORING }))
 				assert.is_false(characters:learnRecipes("Hugh Jass", TAILORING, { [10] = TAILORING }))
-				assert.same({ 5, 10, 30 }, characters:currentProfessions("Hugh Jass")[1].recipes)
+				assert.same({ 5, 10, 30 }, characters:current("Hugh Jass", Professions)[1].recipes)
 				assert.same({ [TAILORING] = { 10, 30 } }, characters:recipeIDs("Hugh Jass"))
 			end)
 
@@ -514,7 +525,7 @@ describe("Self", function()
 				assert.is_false(characters:learnRecipes("Hugh Jass", TAILORING, { [10] = TAILORING }))
 				characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 				assert.is_false(characters:learnRecipes("Hugh Jass", TAILORING, { [10] = COOKING }))
-				assert.is_nil(characters:currentProfessions("Hugh Jass")[1].recipes)
+				assert.is_nil(characters:current("Hugh Jass", Professions)[1].recipes)
 			end)
 		end)
 
@@ -562,86 +573,89 @@ describe("Self", function()
 		it("turns a dropped profession into a removal at the next stamp", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10 }, { 10 })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", {})
 			assert.same({}, characters:recipeIDs("Hugh Jass"))
 			now = 2000
-			characters:stampProfessions("Hugh Jass")
-			assert.same({ { skillLine = TAILORING, revision = 2000 } }, characters:professions("Hugh Jass"))
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({ { skillLine = TAILORING, revision = 2000 } }, characters:stamped("Hugh Jass", Professions))
 		end)
 
 		it("stamps once a removal of each of the game's skill lines a registered character lacks", function()
 			local skillLines = { [TAILORING] = "crafting", [COOKING] = "secondary" }
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass", skillLines)
+			characters:stamp("Hugh Jass", Professions, skillLines)
 			now = 2000
-			characters:stampProfessions("Hugh Jass", skillLines)
+			characters:stamp("Hugh Jass", Professions, skillLines)
 			assert.same({
 				{ skillLine = COOKING, revision = 1000 },
 				{ skillLine = TAILORING, level = 50, maxLevel = 75, revision = 1000 },
-			}, characters:professions("Hugh Jass"))
-			characters:stampProfessions("Anna Conda", skillLines)
-			assert.same({}, characters:professions("Anna Conda")) -- not registered: shares nothing
+			}, characters:stamped("Hugh Jass", Professions))
+			characters:stamp("Anna Conda", Professions, skillLines)
+			assert.same({}, characters:stamped("Anna Conda", Professions)) -- not registered: shares nothing
 		end)
 
 		it("forgets a profession dropped before any sync stamped it", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeProfessions("Hugh Jass", {})
-			characters:stampProfessions("Hugh Jass")
-			assert.same({}, characters:professions("Hugh Jass"))
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({}, characters:stamped("Hugh Jass", Professions))
 		end)
 
 		it("shares a profession learned again after its removal, with a later revision", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", {})
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 1, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			assert.same(
 				{ { skillLine = TAILORING, level = 1, maxLevel = 75, revision = 1002 } },
-				characters:professions("Hugh Jass")
+				characters:stamped("Hugh Jass", Professions)
 			)
 		end)
 
 		it("withdraws every profession of a character that unregisters, with a new revision at the stamp", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:unregister("Hugh Jass")
-			assert.same({ { skillLine = TAILORING, revision = 1000 } }, characters:professions("Hugh Jass"))
-			characters:stampProfessions("Hugh Jass")
-			assert.same({ { skillLine = TAILORING, revision = 1001 } }, characters:professions("Hugh Jass"))
+			assert.same({ { skillLine = TAILORING, revision = 1000 } }, characters:stamped("Hugh Jass", Professions))
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({ { skillLine = TAILORING, revision = 1001 } }, characters:stamped("Hugh Jass", Professions))
 		end)
 
 		it("withdraws every profession of a character kept anonymous", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:keepAnonymous("Hugh Jass")
-			characters:stampProfessions("Hugh Jass")
-			assert.same({ { skillLine = TAILORING, revision = 1001 } }, characters:professions("Hugh Jass"))
+			characters:stamp("Hugh Jass", Professions)
+			assert.same({ { skillLine = TAILORING, revision = 1001 } }, characters:stamped("Hugh Jass", Professions))
 		end)
 
 		it(
 			"withdraws every profession when sharing professions is turned off, and shares them again when on",
 			function()
 				characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-				characters:stampProfessions("Hugh Jass")
+				characters:stamp("Hugh Jass", Professions)
 				settings.shareProfessions = false
-				characters:stampProfessions("Hugh Jass")
-				assert.same({ { skillLine = TAILORING, revision = 1001 } }, characters:professions("Hugh Jass"))
+				characters:stamp("Hugh Jass", Professions)
+				assert.same(
+					{ { skillLine = TAILORING, revision = 1001 } },
+					characters:stamped("Hugh Jass", Professions)
+				)
 				settings.shareProfessions = true
-				characters:stampProfessions("Hugh Jass")
+				characters:stamp("Hugh Jass", Professions)
 				assert.same(
 					{ { skillLine = TAILORING, level = 50, maxLevel = 75, revision = 1002 } },
-					characters:professions("Hugh Jass")
+					characters:stamped("Hugh Jass", Professions)
 				)
 			end
 		)
 
 		it("never shares the professions of a character not registered", function()
 			characters:seeProfessions("Anna Conda", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Anna Conda")
-			assert.same({}, characters:professions("Anna Conda"))
+			characters:stamp("Anna Conda", Professions)
+			assert.same({}, characters:stamped("Anna Conda", Professions))
 		end)
 
 		it("keeps a character whose professions were read but who was not asked yet not asked", function()
@@ -653,18 +667,18 @@ describe("Self", function()
 
 		it("keeps the professions when the registration changes", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:register("Hugh Jass", "Antoine")
-			assert.equal(50, characters:professions("Hugh Jass")[1].level)
+			assert.equal(50, characters:stamped("Hugh Jass", Professions)[1].level)
 		end)
 
 		it("gives copies, which changing leaves its professions as they are", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
 			characters:seeRecipes("Hugh Jass", TAILORING, { 10 }, { 10 })
-			characters:stampProfessions("Hugh Jass")
-			characters:professions("Hugh Jass")[1].recipes[1] = 99
+			characters:stamp("Hugh Jass", Professions)
+			characters:stamped("Hugh Jass", Professions)[1].recipes[1] = 99
 			characters:recipeIDs("Hugh Jass")[TAILORING][1] = 99
-			assert.same({ 10 }, characters:professions("Hugh Jass")[1].recipes)
+			assert.same({ 10 }, characters:stamped("Hugh Jass", Professions)[1].recipes)
 			assert.same({ [TAILORING] = { 10 } }, characters:recipeIDs("Hugh Jass"))
 		end)
 
@@ -675,7 +689,7 @@ describe("Self", function()
 				{ skillLine = COOKING, level = 1, maxLevel = 75 },
 			})
 			characters:seeRecipes("Hugh Jass", TAILORING, { 30, 10, 20 }, { 30, 10 })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", {
 				{ skillLine = TAILORING, level = 60, maxLevel = 75 },
 				{ skillLine = COOKING, level = 1, maxLevel = 75 },
@@ -683,14 +697,14 @@ describe("Self", function()
 			assert.same({
 				{ skillLine = COOKING, level = 1, maxLevel = 75 },
 				{ skillLine = TAILORING, level = 60, maxLevel = 75, recipes = { 10, 30 } },
-			}, characters:currentProfessions("Hugh Jass"))
+			}, characters:current("Hugh Jass", Professions))
 		end)
 
 		it("leaves a dropped profession out of the professions read now", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
+			characters:stamp("Hugh Jass", Professions)
 			characters:seeProfessions("Hugh Jass", {})
-			assert.same({}, characters:currentProfessions("Hugh Jass"))
+			assert.same({}, characters:current("Hugh Jass", Professions))
 		end)
 
 		it("lists every character with a profession read, registered or not, sorted by name", function()
@@ -698,7 +712,7 @@ describe("Self", function()
 			characters:seeProfessions("Dee Zaster", { { skillLine = COOKING, level = 1, maxLevel = 75 } })
 			characters:seeProfessions("Cole Slaw", {})
 			characters:register("Anna Conda", "Anna")
-			assert.same({ "Dee Zaster", "Hugh Jass" }, characters:withProfessions())
+			assert.same({ "Dee Zaster", "Hugh Jass" }, characters:withCurrent(Professions))
 		end)
 
 		it("says whether reading the professions or the recipes changed anything", function()
@@ -717,17 +731,17 @@ describe("Self", function()
 
 		it("keeps professions in its saved table", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			characters:stampProfessions("Hugh Jass")
-			assert.equal(50, Self.new(saved, clock, settings):professions("Hugh Jass")[1].level)
+			characters:stamp("Hugh Jass", Professions)
+			assert.equal(50, Self.new(saved, clock, settings):stamped("Hugh Jass", Professions)[1].level)
 		end)
 
 		it("loads a saved character from before professions", function()
 			local old = { ["Hugh Jass"] = { nickname = "Tony", revision = 900 } }
 			local loaded = Self.new(old, clock, {})
-			assert.same({}, loaded:professions("Hugh Jass"))
+			assert.same({}, loaded:stamped("Hugh Jass", Professions))
 			loaded:seeProfessions("Hugh Jass", { { skillLine = TAILORING, level = 50, maxLevel = 75 } })
-			loaded:stampProfessions("Hugh Jass")
-			assert.equal(50, loaded:professions("Hugh Jass")[1].level)
+			loaded:stamp("Hugh Jass", Professions)
+			assert.equal(50, loaded:stamped("Hugh Jass", Professions)[1].level)
 		end)
 	end)
 
@@ -741,114 +755,114 @@ describe("Self", function()
 
 		it("shares no milestone before a sync stamps it", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			assert.same({}, characters:progress("Hugh Jass"))
+			assert.same({}, characters:stamped("Hugh Jass", Progress))
 		end)
 
 		it("gives each milestone a revision at the server's time when a sync stamps it, sorted by ID", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done, [ONYXIA] = { state = "progress", quest = 6403 } })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			assert.same({
 				{ milestone = ONYXIA, state = "progress", quest = 6403, revision = 1000 },
 				{ milestone = DIRE_MAUL, state = "done", item = 18249, revision = 1000 },
-			}, characters:progress("Hugh Jass"))
+			}, characters:stamped("Hugh Jass", Progress))
 		end)
 
 		it("gives a milestone a new revision only when its cell changed since its last one", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			now = 2000
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = { state = "done", item = 18249 } })
-			characters:stampProgress("Hugh Jass")
-			assert.equal(1000, characters:progress("Hugh Jass")[1].revision)
+			characters:stamp("Hugh Jass", Progress)
+			assert.equal(1000, characters:stamped("Hugh Jass", Progress)[1].revision)
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = { state = "progress" } })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			assert.same(
 				{ { milestone = DIRE_MAUL, state = "progress", revision = 2000 } },
-				characters:progress("Hugh Jass")
+				characters:stamped("Hugh Jass", Progress)
 			)
 		end)
 
 		it("turns a milestone the character no longer has into a removal at the next stamp", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			characters:seeProgress("Hugh Jass", {})
 			now = 2000
-			characters:stampProgress("Hugh Jass")
-			assert.same({ { milestone = DIRE_MAUL, revision = 2000 } }, characters:progress("Hugh Jass"))
+			characters:stamp("Hugh Jass", Progress)
+			assert.same({ { milestone = DIRE_MAUL, revision = 2000 } }, characters:stamped("Hugh Jass", Progress))
 		end)
 
 		it("stamps once a removal of each tracked milestone a registered character lacks", function()
 			local ids = { [DIRE_MAUL] = true, [STRATHOLME] = true }
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass", ids)
+			characters:stamp("Hugh Jass", Progress, ids)
 			now = 2000
-			characters:stampProgress("Hugh Jass", ids)
+			characters:stamp("Hugh Jass", Progress, ids)
 			assert.same({
 				{ milestone = DIRE_MAUL, state = "done", item = 18249, revision = 1000 },
 				{ milestone = STRATHOLME, revision = 1000 },
-			}, characters:progress("Hugh Jass"))
-			characters:stampProgress("Anna Conda", ids)
-			assert.same({}, characters:progress("Anna Conda")) -- not registered: shares nothing
+			}, characters:stamped("Hugh Jass", Progress))
+			characters:stamp("Anna Conda", Progress, ids)
+			assert.same({}, characters:stamped("Anna Conda", Progress)) -- not registered: shares nothing
 		end)
 
 		it("withdraws every milestone of a character that unregisters or is kept anonymous", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			characters:unregister("Hugh Jass")
-			assert.same({ { milestone = DIRE_MAUL, revision = 1000 } }, characters:progress("Hugh Jass"))
-			characters:stampProgress("Hugh Jass")
-			assert.same({ { milestone = DIRE_MAUL, revision = 1001 } }, characters:progress("Hugh Jass"))
+			assert.same({ { milestone = DIRE_MAUL, revision = 1000 } }, characters:stamped("Hugh Jass", Progress))
+			characters:stamp("Hugh Jass", Progress)
+			assert.same({ { milestone = DIRE_MAUL, revision = 1001 } }, characters:stamped("Hugh Jass", Progress))
 			characters:register("Hugh Jass", "Tony")
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			characters:keepAnonymous("Hugh Jass")
-			characters:stampProgress("Hugh Jass")
-			assert.same({ { milestone = DIRE_MAUL, revision = 1003 } }, characters:progress("Hugh Jass"))
+			characters:stamp("Hugh Jass", Progress)
+			assert.same({ { milestone = DIRE_MAUL, revision = 1003 } }, characters:stamped("Hugh Jass", Progress))
 		end)
 
 		it("withdraws every milestone when sharing progress is turned off, and shares them again when on", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			settings.shareProgress = false
-			characters:stampProgress("Hugh Jass")
-			assert.same({ { milestone = DIRE_MAUL, revision = 1001 } }, characters:progress("Hugh Jass"))
+			characters:stamp("Hugh Jass", Progress)
+			assert.same({ { milestone = DIRE_MAUL, revision = 1001 } }, characters:stamped("Hugh Jass", Progress))
 			settings.shareProgress = true
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			assert.same(
 				{ { milestone = DIRE_MAUL, state = "done", item = 18249, revision = 1002 } },
-				characters:progress("Hugh Jass")
+				characters:stamped("Hugh Jass", Progress)
 			)
 		end)
 
 		it("shares progress whatever the professions' switch says", function()
 			settings.shareProfessions = false
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
-			assert.equal("done", characters:progress("Hugh Jass")[1].state)
+			characters:stamp("Hugh Jass", Progress)
+			assert.equal("done", characters:stamped("Hugh Jass", Progress)[1].state)
 		end)
 
 		it("never shares the progress of a character not registered", function()
 			characters:seeProgress("Anna Conda", { [DIRE_MAUL] = done })
-			characters:stampProgress("Anna Conda")
-			assert.same({}, characters:progress("Anna Conda"))
+			characters:stamp("Anna Conda", Progress)
+			assert.same({}, characters:stamped("Anna Conda", Progress))
 			assert.equal("notAsked", characters:state("Anna Conda"))
 		end)
 
 		it("gives the progress as read now, unstamped, sorted by ID, whatever is shared", function()
 			settings.shareProgress = false
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			characters:seeProgress("Hugh Jass", { [STRATHOLME] = { state = "done", item = 12382 }, [DIRE_MAUL] = done })
 			assert.same({
 				{ milestone = DIRE_MAUL, state = "done", item = 18249 },
 				{ milestone = STRATHOLME, state = "done", item = 12382 },
-			}, characters:currentProgress("Hugh Jass"))
+			}, characters:current("Hugh Jass", Progress))
 		end)
 
 		it("lists every character with a milestone read, registered or not, sorted by name", function()
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
 			characters:seeProgress("Dee Zaster", { [STRATHOLME] = { state = "done", item = 12382 } })
 			characters:seeProgress("Cole Slaw", {})
-			assert.same({ "Dee Zaster", "Hugh Jass" }, characters:withProgress())
+			assert.same({ "Dee Zaster", "Hugh Jass" }, characters:withCurrent(Progress))
 		end)
 
 		it("lists every one of this account's characters, with progress or none, sorted by name", function()
@@ -869,10 +883,10 @@ describe("Self", function()
 		it("keeps progress in its saved table, apart from the professions", function()
 			characters:seeProfessions("Hugh Jass", { { skillLine = 197, level = 50, maxLevel = 75 } })
 			characters:seeProgress("Hugh Jass", { [DIRE_MAUL] = done })
-			characters:stampProgress("Hugh Jass")
+			characters:stamp("Hugh Jass", Progress)
 			local loaded = Self.new(saved, clock, settings)
-			assert.equal("done", loaded:progress("Hugh Jass")[1].state)
-			assert.equal(50, loaded:currentProfessions("Hugh Jass")[1].level)
+			assert.equal("done", loaded:stamped("Hugh Jass", Progress)[1].state)
+			assert.equal(50, loaded:current("Hugh Jass", Professions)[1].level)
 		end)
 	end)
 end)

@@ -10,10 +10,8 @@
 --   content(name, key, copy): what a copy says, as one text: two copies say
 --     the same when it matches.
 --   write(passed): the text a copy passed on takes (its size counts).
---   stamp(name), stamped(name): stamps one of this account's characters'
---     copies, as a sync starts, and returns them, as Self holds them.
---   withCurrent(), current(name): this account's characters with a copy read
---     now, and a character's copies read now (Self).
+--   SAVED, SHARING, SAVED_AS: how Self saves this account's characters'
+--     copies, which it stamps as a sync starts and reads now (Self:stamp).
 --   clean(key, heard), optional: trims the content of a copy heard from a peer;
 --     false drops the copy whole (malformed).
 -- Pure: it takes its saved table, the clock (the server time), the memory,
@@ -200,7 +198,7 @@ end
 -- removal (disputed or stale too); first-hand while that removal is not
 -- disputed. Any peer can forge a removal that disputes a nickname: it never
 -- keeps out what the character shares itself, which for an anonymous
--- character is only removals (Self:professions).
+-- character is only removals (Self:stamped).
 function Copies:isRefused(name, firstHand)
 	local withdrawn, disputed = self.memory:isWithdrawn(name)
 	if firstHand then
@@ -459,12 +457,12 @@ function Copies:prepare()
 		end
 	end
 	for name in pairs(names) do
-		self:stamp(name)
+		self.characters:stamp(name, self, self.KEYS)
 		local character = self.held[name] or { skills = {} }
 		character.own, character.guid = true, self.characters:guid(name)
 		self.held[name] = character
 		local read = {}
-		for _, stamped in ipairs(self:stamped(name)) do
+		for _, stamped in ipairs(self.characters:stamped(name, self)) do
 			local key = stamped[self.KEY]
 			read[key] = true
 			local known = character.skills[key]
@@ -696,9 +694,9 @@ end
 -- Removals, stale ones and those refused (isRefused) are left out.
 function Copies:list()
 	local found, mine, KEY = {}, {}, self.KEY
-	for _, name in ipairs(self:withCurrent()) do
+	for _, name in ipairs(self.characters:withCurrent(self)) do
 		mine[name] = true
-		for _, copy in ipairs(self:current(name)) do
+		for _, copy in ipairs(self.characters:current(name, self)) do
 			copy.name, copy.firstHand, copy.own = name, true, true
 			found[#found + 1] = copy
 		end

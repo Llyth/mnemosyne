@@ -28,12 +28,12 @@ describe("Professions", function()
 	-- This account's characters: the real Self, over a saved table of its own.
 	-- A test sets each character's professions as last stamped (own), so it
 	-- knows the revisions they go with: stamping, which Self's own tests cover,
-	-- only records which characters a sync stamped (stamped).
+	-- only records which characters a sync stamped (stampedNames).
 	local function newCharacters()
 		local account = Self.new({}, clock, settings)
-		account.stamped = {}
-		function account:stampProfessions(name)
-			self.stamped[#self.stamped + 1] = name
+		account.stampedNames = {}
+		function account:stamp(name)
+			self.stampedNames[#self.stampedNames + 1] = name
 		end
 		return account
 	end
@@ -623,8 +623,8 @@ describe("Professions", function()
 				{ skillLine = TAILORING, revision = 950 },
 			})
 			professions:prepare()
-			table.sort(characters.stamped)
-			assert.same({ "Bea Bop", "Dee Zaster" }, characters.stamped)
+			table.sort(characters.stampedNames)
+			assert.same({ "Bea Bop", "Dee Zaster" }, characters.stampedNames)
 			assert.same(
 				{ "Dee Zaster 171", "Dee Zaster 197" },
 				names(professions:answer("Anna Conda", other():digest("Barb Dwyer")))
@@ -895,9 +895,9 @@ describe("Professions", function()
 			function()
 				seeLists(professions, scope, {}, { "Dee Zaster", "Ella Vator", "Anna Conda" })
 				withdrawTwo()
-				characters.stamped = {}
+				characters.stampedNames = {}
 				professions:prepare()
-				assert.same({ "Bea Bop" }, characters.stamped)
+				assert.same({ "Bea Bop" }, characters.stampedNames)
 				-- Their removals, as a peer drops them with their identities' removals.
 				assert.same({}, { saved.held["Dee Zaster"], saved.held["Ella Vator"] })
 			end
@@ -1002,7 +1002,7 @@ describe("Professions", function()
 				professions:prepare()
 				played = "Bea Bop"
 				characters:keepAnonymous(played)
-				characters.stamped = {}
+				characters.stampedNames = {}
 			end)
 
 			it(
@@ -1089,7 +1089,7 @@ describe("Professions", function()
 				seeLists(professions, scope, {}, ROSTER)
 				own("Dee Zaster", { { skillLine = ALCHEMY, level = 6, maxLevel = 75, revision = 1000 } })
 				professions:prepare()
-				assert.same({ "Bea Bop" }, characters.stamped)
+				assert.same({ "Bea Bop" }, characters.stampedNames)
 				local passed = professions:answer("Anna Conda", other(ROSTER):digest("Barb Dwyer"))
 				assert.same({ 900, 5 }, { passed[1].revision, passed[1].level })
 			end)
@@ -1378,7 +1378,7 @@ describe("Professions answering after the sync's digest", function()
 	end
 	local function newCharacters()
 		local account = Self.new({}, clock, settings)
-		account.stampProfessions = function() end
+		account.stamp = function() end
 		return account
 	end
 	local function own(name, list)
