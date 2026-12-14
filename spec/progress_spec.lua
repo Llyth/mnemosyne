@@ -1,6 +1,6 @@
 local addon = require("spec.helpers.addon")
 local ns = addon("Protocol", "Digest", "Memory", "Scope", "Self", "Copies", "Milestones", "Progress")
-local Memory, Progress, Scope, Self = ns.Memory, ns.Progress, ns.Scope, ns.Self
+local Memory, Progress, Protocol, Scope, Self = ns.Memory, ns.Progress, ns.Protocol, ns.Scope, ns.Self
 
 -- Progress spreads by the rules of Copies (spec/copies_spec.lua): these test
 -- through Progress' interface what matters for it, this account's characters'
@@ -263,6 +263,35 @@ describe("Progress", function()
 				tracked = tracked + 1
 			end
 			assert.equal(tracked, count(dee))
+		end)
+
+		it("writes a character's GUID once in a message, after its first milestone, and peers keep it", function()
+			local GUID = "Player-1-0000000D"
+			characters:see("Dee Zaster", GUID)
+			progress:prepare()
+			local theirs, guids, dee = other(), 0, 0
+			for _, batch in ipairs(Protocol.batchProgress(progress:answer("Anna Conda", other():digest("Barb Dwyer")))) do
+				local text = Protocol.write({ kind = "progress", progress = batch })
+				guids = guids + select(2, text:gsub("\nG:", ""))
+				local reader, message = Protocol.newReader(clock), nil
+				for _, chunk in ipairs(Protocol.newWriter():split(text)) do
+					message = reader:read("Bea Bop", chunk)
+				end
+				for _, milestone in ipairs(message.progress) do
+					theirs:hear("Bea Bop", milestone)
+					dee = dee + (milestone.name == "Dee Zaster" and 1 or 0)
+				end
+			end
+			assert.is_true(dee > 1)
+			assert.equal(1, guids) -- Bea Bop, played, has no GUID read here
+			local kept = 0
+			for _, milestone in ipairs(theirs:answer("Cole Slaw", other():digest("Barb Dwyer"))) do
+				if milestone.name == "Dee Zaster" then
+					kept = kept + 1
+					assert.equal(GUID, milestone.guid)
+				end
+			end
+			assert.equal(dee, kept)
 		end)
 
 		it("gives a milestone a new revision only when its cell changed", function()

@@ -1053,6 +1053,47 @@ describe("Protocol for progress", function()
 		assert.equal(200, count)
 	end)
 
+	it("writes a character's GUID once in each message of a batch, after its first milestone there", function()
+		local list = {}
+		for i = 1, 200 do
+			list[i] = {
+				name = "Anna Conda",
+				milestone = i,
+				revision = 1731500000,
+				state = "progress",
+				item = 12219,
+				quest = 4742,
+				gems = 7,
+				guid = "Player-1-0000ABCD",
+			}
+		end
+		local batches = Protocol.batchProgress(list)
+		assert.is_true(#batches > 1)
+		local count = 0
+		for _, batch in ipairs(batches) do
+			local text = Protocol.write({ kind = "progress", progress = batch })
+			assert.is_true(#text <= Protocol.MAX_CHUNKED_BYTES)
+			assert.equal(1, select(2, text:gsub("\nG:", "")))
+			local read = readWhole(text).progress
+			assert.equal("Player-1-0000ABCD", read[1].guid)
+			count = count + #read
+		end
+		assert.equal(200, count)
+	end)
+
+	it("gives each of a character's lines in a message the first GUID it came with there", function()
+		local read = readWhole(
+			"2:M:1:Hugh Jass:99:done:::\nG:Player-1-0000ABCD\n1:Anna Conda:4\n1:Hugh Jass:4\n"
+				.. "1:Hugh Jass:6:done:::\nG:Player-1-00000002"
+		).progress
+		assert.same({ "Player-1-0000ABCD", nil, "Player-1-0000ABCD", "Player-1-0000ABCD" }, {
+			read[1].guid,
+			read[2].guid,
+			read[3].guid,
+			read[4].guid,
+		})
+	end)
+
 	describe("drops what it cannot trust", function()
 		local function kept(line)
 			local message = readWhole("2:M:" .. line .. "\n1:Anna Conda:4")

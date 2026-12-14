@@ -37,7 +37,8 @@
 --                               the recipe IDs sorted, as base-36 differences
 --                               (the first ID, then each minus the one before),
 --                               comma-separated; followed by a line G:<guid>
---                               when its character's GUID is known
+--                               when its character's GUID is known, after
+--                               its character's first line in the message only
 --   2:O:<digest>                the sender's progress hashed in buckets, as
 --                               2:D (decision 0009), sent before it
 --   2:M:<milestone>[\n<milestone>...]
@@ -47,7 +48,8 @@
 --                               removal: the state "done" or "progress", the
 --                               others empty or a number (Milestones); followed
 --                               by a line G:<guid> when its character's GUID is
---                               known
+--                               known, after its character's first line in the
+--                               message only
 --   2:E                         the sender has sent all it had to send
 --
 -- News (decision 0002) adds, on the guild channel:
@@ -310,6 +312,24 @@ local function writeIdentity(identity, vouching)
 	return identity.revision .. ":" .. identity.name .. nickname .. guid .. vouched
 end
 
+-- Writes the professions or milestones of one message, a character's GUID
+-- after its first line only: a reader gives it to the character's every line
+-- in the message (read), and a character's copies keep the GUID they first
+-- came with (Copies:hear).
+-- shortcut: a 1.10.0 reader gives a G: line to the line before it only, so
+-- when it refuses that first line (a milestone it lacks, such as Barrow
+-- Deeps, or a revision ahead of its clock), the character's other lines are
+-- kept without the GUID until the game shows it; repeat the GUID per line if
+-- versions add keys often.
+local function writeLines(list, write)
+	local lines, named = {}, {}
+	for i, passed in ipairs(list) do
+		lines[i] = write(passed, named[passed.name])
+		named[passed.name] = true
+	end
+	return table.concat(lines, "\n")
+end
+
 -- Writes a message table ({ kind = ..., nickname = ..., revision = ... }, as
 -- read returns it) as wire text. Trusts its input: the nickname comes from
 -- Self, which checked it.
@@ -328,17 +348,9 @@ function Protocol.write(message)
 	elseif message.identity then
 		return text .. ":" .. writeIdentity(message.identity)
 	elseif message.professions then
-		local lines = {}
-		for i, profession in ipairs(message.professions) do
-			lines[i] = Protocol.writeProfession(profession)
-		end
-		return text .. ":" .. table.concat(lines, "\n")
+		return text .. ":" .. writeLines(message.professions, Protocol.writeProfession)
 	elseif message.progress then
-		local lines = {}
-		for i, milestone in ipairs(message.progress) do
-			lines[i] = Protocol.writeMilestone(milestone)
-		end
-		return text .. ":" .. table.concat(lines, "\n")
+		return text .. ":" .. writeLines(message.progress, Protocol.writeMilestone)
 	end
 	if message.revision then
 		text = text .. ":" .. tostring(message.revision)
@@ -395,40 +407,41 @@ local professionTexts = setmetatable({}, { __mode = "k" })
 
 -- Writes a profession passed on ({ name, skillLine, revision, level, maxLevel,
 -- recipes, guid }, a removal without a level), and its GUID on a line of its
--- own when known. Trusts its input: the recipe IDs sorted, from Self or a peer
--- checked by read; a table once written is never changed (the text is kept).
-function Protocol.writeProfession(profession)
-	if professionTexts[profession] then
-		return professionTexts[profession]
-	end
-	local text = profession.revision .. ":" .. profession.name .. ":" .. profession.skillLine
-	if profession.level then
-		text = text .. ":" .. profession.level .. ":" .. profession.maxLevel
-		if profession.recipes then
-			local previous, parts = 0, {}
-			for i, recipe in ipairs(profession.recipes) do
-				parts[i] = base36(recipe - previous)
-				previous = recipe
+-- own when known, unless withoutGuid. Trusts its input: the recipe IDs sorted,
+-- from Self or a peer checked by read; a table once written is never changed
+-- (the text is kept).
+function Protocol.writeProfession(profession, withoutGuid)
+	local text = professionTexts[profession]
+	if not text then
+		text = profession.revision .. ":" .. profession.name .. ":" .. profession.skillLine
+		if profession.level then
+			text = text .. ":" .. profession.level .. ":" .. profession.maxLevel
+			if profession.recipes then
+				local previous, parts = 0, {}
+				for i, recipe in ipairs(profession.recipes) do
+					parts[i] = base36(recipe - previous)
+					previous = recipe
+				end
+				text = text .. ":" .. table.concat(parts, ",")
 			end
-			text = text .. ":" .. table.concat(parts, ",")
 		end
+		professionTexts[profession] = text
 	end
-	text = text .. (profession.guid and "\nG:" .. profession.guid or "")
-	professionTexts[profession] = text
-	return text
+	return text .. (profession.guid and not withoutGuid and "\nG:" .. profession.guid or "")
 end
 
 -- Writes a milestone passed on ({ name, milestone, revision, state, item,
 -- quest, gems, guid }, a removal without a state), and its GUID on a line of
--- its own when known. Trusts its input: a cell from Self or normalized.
-function Protocol.writeMilestone(passed)
+-- its own when known, unless withoutGuid. Trusts its input: a cell from Self
+-- or normalized.
+function Protocol.writeMilestone(passed, withoutGuid)
 	local text = passed.revision .. ":" .. passed.name .. ":" .. passed.milestone
 	if passed.state then
 		text = text
 			.. ":"
 			.. table.concat({ passed.state, passed.item or "", passed.quest or "", passed.gems or "" }, ":")
 	end
-	return text .. (passed.guid and "\nG:" .. passed.guid or "")
+	return text .. (passed.guid and not withoutGuid and "\nG:" .. passed.guid or "")
 end
 
 -- Splits what write writes into batches, each the lines of one message that a
@@ -436,17 +449,21 @@ end
 -- left out.
 local function batchBytes(list, write)
 	local limit = Protocol.MAX_CHUNKED_BYTES - #"2:K:"
-	local batches, bytes = {}, limit
+	local batches, bytes, named = {}, limit, {}
 	for _, passed in ipairs(list) do
-		local cost = #write(passed) + 1
-		if cost <= limit then
-			if bytes + cost > limit then
+		local cost = #write(passed, named[passed.name]) + 1
+		if bytes + cost > limit then
+			cost = #write(passed) + 1 -- its name's first line in a new batch carries the GUID again
+			if cost <= limit then
 				batches[#batches + 1] = {}
-				bytes = 0
+				bytes, named = 0, {}
 			end
+		end
+		if bytes + cost <= limit then
 			local batch = batches[#batches]
 			batch[#batch + 1] = passed
 			bytes = bytes + cost
+			named[passed.name] = true
 		end
 	end
 	return batches
@@ -682,6 +699,16 @@ local function readWhole(text, maxBytes)
 		end
 		if not passed[1] then
 			return nil, "malformed"
+		end
+		-- A GUID comes once per message, after a character's first line
+		-- (writeLines): its other lines there take it, so a first line refused
+		-- later (a key this version lacks) does not lose it.
+		local guids = {}
+		for _, line in ipairs(passed) do
+			guids[line.name] = guids[line.name] or line.guid
+		end
+		for _, line in ipairs(passed) do
+			line.guid = guids[line.name]
 		end
 		return { kind = kind, [kind] = passed }
 	elseif kind == "news" then
