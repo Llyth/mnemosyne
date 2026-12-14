@@ -44,6 +44,10 @@ local ZONES = {
 	scarletMonastery = 189,
 	gnomeregan = 90,
 	maraudon = 349,
+	-- WoW Forever's, found by scanning GetRealZoneText in game
+	cityOfDalaran = 2959,
+	krolDokStronghold = 3039,
+	barrowDeeps = 3052,
 }
 
 -- An item's icon; the question mark until the game has it: its data is asked
