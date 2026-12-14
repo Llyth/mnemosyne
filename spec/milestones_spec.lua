@@ -8,9 +8,9 @@ describe("Milestones", function()
 			assert.is_nil(seen[milestone.id], "ID " .. tostring(milestone.id) .. " used twice")
 			seen[milestone.id] = true
 			assert.equal(milestone, Milestones.BY_ID[milestone.id])
-			assert.truthy(
-				({ attunements = true, entrances = true, summons = true, leveling = true })[milestone.category]
-			)
+			local categories =
+				{ attunements = true, entrances = true, shortcuts = true, dungeonSummons = true, t05Summons = true }
+			assert.truthy(categories[milestone.category])
 			assert.truthy(({ attunement = true, entrance = true, summon = true, quest = true })[milestone.kind])
 		end
 		assert.equal(21, #Milestones.LIST)

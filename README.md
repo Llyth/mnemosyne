@@ -182,11 +182,21 @@ and only while **Show second-hand** is on.
 
 Its **Progress** tab (the Guild & Communities window has the same tab, under
 Professions) shows who has the attunements, entrance keys and summoning items
-of WoW Forever, in four sub-tabs: Attunements, Endgame entrances, T0.5
-summons and Leveling; each window opens again on the sub-tab you last used.
-Leveling also has Dawn's Gambit (quest 4771), whose item makes Vectus in
-Scholomance an easy kill: a character gets a tick while the quest is in its log
-and once it is done.
+of WoW Forever, in five sub-tabs; each window opens again on the sub-tab you
+last used:
+
+- **Attunements**: Onyxia's Lair and Molten Core.
+- **Entrances**, the dungeon keys needed to get in: Scholomance, Upper
+  Blackrock Spire and City of Dalaran.
+- **Shortcuts**, the keys that open doors inside a dungeon: Blackrock Depths,
+  Dire Maul, Stratholme, Scarlet Monastery, Gnomeregan, Maraudon and Krol'dok
+  Stronghold. Dawn's Gambit (quest 4771) is there too: its item makes Vectus in
+  Scholomance an easy kill, and a character gets a tick while the quest is in
+  its log and once it is done.
+- **Summons**, a dungeon's extra bosses: Gahz'rilla and Lyn the Ignored.
+- **T0.5**, the Tier 0.5 summons: Theldren and the five bosses of the Braziers
+  of Beckoning.
+
 Each row is a character, named as in the Professions tab, and each column a
 milestone: a tick with the item's icon when the character holds it (in its
 bags, keyring or bank, as last seen), "In progress" with the icon of what it

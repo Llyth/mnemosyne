@@ -13,7 +13,7 @@ On WoW Forever, many raids, entrances, shortcuts and extra bosses need an attune
 - A milestone reports access now. An item counts while it is held in the bags, the keyring or the bank, the bank as last seen: each character remembers only the tracked items it saw at its last bank visit. A quest completed with the item gone counts as nothing.
 - Each milestone shows ✓, In progress or —; a summon shows ✓ or — only. A character's milestones are read again at login, when its bags or keyring change (coalesced), when a quest is accepted or turned in, and when the bank closes, never in combat. A milestone gets a new revision only when its state changes.
 - No character level is shared.
-- Milestones are split by dungeon level: a dungeon whose level range reaches 60 is endgame, one below is leveling. Item and quest IDs were checked on Wowhead's Forever database (`https://www.wowhead.com/forever/item=<id>`, `/quest=<id>`).
+- Milestones are split by what they do, whatever the dungeon's level: an attunement opens a raid, a dungeon entrance is the key needed to get in, a dungeon shortcut opens doors inside (or, for Dawn's Gambit, makes a boss easy), a dungeon summon calls an extra boss, and a T0.5 summon calls a Tier 0.5 boss. Only `category` says which sub-tab a milestone shows in: it is not on the wire, so moving a milestone between sub-tabs changes nothing for peers. Item and quest IDs were checked on Wowhead's Forever database (`https://www.wowhead.com/forever/item=<id>`, `/quest=<id>`).
 
   **Attunements**
 
@@ -22,17 +22,35 @@ On WoW Forever, many raids, entrances, shortcuts and extra bosses need an attune
   | Onyxia | Drakefire Amulet held | a quest of the chain in the log or completed, the final one not completed, the amulet not held | item 16309; Alliance quests 6403 The Great Masquerade, 6501 The Dragon's Eye, 6502 Drakefire Amulet; Horde quests 6585 The Test of Skulls, Axtroz, 6601 Ascension..., 6602 Blood of the Black Dragon Champion |
   | Molten Core | a greyed placeholder that tracks nothing ("Not in WoW Forever yet") | | quests 7848, 7487 kept for later |
 
-  **Endgame entrances**
+  **Entrances** (dungeon entrances: the key needed to get in)
+
+  | Milestone | ✓ | In progress | IDs |
+  | --- | --- | --- | --- |
+  | Scholomance | Skeleton Key held | The Key to Scholomance in the log | item 13704; quests 5505 (Alliance), 5511 (Horde) |
+  | Upper Blackrock Spire | Seal of Ascension held | a gem held, a seal quest in the log, or the Unforged or Forged Seal held | Seal 12344; Unadorned Seal 12219; gems Spirestone 12336, Smolderthorn 12335, Bloodaxe 12337; Unforged 12323, Forged 12324; quests 4742, 4743 |
+  | City of Dalaran (about 28–35) | Dalaran Sewer Key held (it opens the sewer gate) | Heart of Disruption in the log | item 277507; quests 92458 (Alliance), 96984 (Horde) |
+
+  **Shortcuts** (dungeon shortcuts: doors opened inside a dungeon)
 
   | Milestone | ✓ | In progress | IDs |
   | --- | --- | --- | --- |
   | Blackrock Depths | Shadowforge Key held | Dark Iron Legacy in the log | item 11000; quest 3802 |
   | Dire Maul | Crescent Key held (never a quest) | — | item 18249 |
-  | Scholomance | Skeleton Key held | The Key to Scholomance in the log | item 13704; quests 5505 (Alliance), 5511 (Horde) |
-  | Upper Blackrock Spire | Seal of Ascension held | a gem held, a seal quest in the log, or the Unforged or Forged Seal held | Seal 12344; Unadorned Seal 12219; gems Spirestone 12336, Smolderthorn 12335, Bloodaxe 12337; Unforged 12323, Forged 12324; quests 4742, 4743 |
   | Stratholme | Key to the City held | — | item 12382 |
+  | Scarlet Monastery | The Scarlet Key held | — | item 7146 |
+  | Gnomeregan | Workshop Key held | — | item 6893 |
+  | Maraudon | Scepter of Celebras held | its quests in the log | item 17191; quests 7044, 7046 |
+  | Krol'dok Stronghold (40–45) | Krol'dok Compound Key held (it opens two doors to Overlord Mugg) | its quests in the log | item 267089; quests 94973, 94974 (Horde), 94980, 94981 (Alliance) |
+  | Dawn's Gambit (Scholomance) | its quest in the log or completed (its item makes Vectus easy) | — | item 12368; quest 4771 |
 
-  **T0.5 Summons** (one milestone per boss, ✓ or —)
+  **Summons** (dungeon summons, ✓ or —)
+
+  | Boss | Counts when held | IDs |
+  | --- | --- | --- |
+  | Gahz'rilla (Zul'Farrak) | Mallet of Zul'Farrak | 9240 |
+  | Lyn the Ignored (City of Dalaran) | Tome of Dalaran | 275989 |
+
+  **T0.5** (Tier 0.5 summons, one milestone per boss, ✓ or —)
 
   | Boss | Counts when held | IDs |
   | --- | --- | --- |
@@ -45,21 +63,9 @@ On WoW Forever, many raids, entrances, shortcuts and extra bosses need an attune
 
   The lent Brazier of Beckoning and the kept Brazier of Invocation count as one item for the boss. The Tier 0.5 questline itself is not tracked.
 
-  **Leveling** (the same rules as their endgame kind)
-
-  | Milestone | Kind | ✓ | In progress | IDs |
-  | --- | --- | --- | --- | --- |
-  | Scarlet Monastery | entrance | The Scarlet Key held | — | item 7146 |
-  | Gnomeregan | entrance | Workshop Key held | — | item 6893 |
-  | Maraudon | entrance | Scepter of Celebras held | its quests in the log | item 17191; quests 7044, 7046 |
-  | Krol'dok Stronghold (40–45) | entrance | Krol'dok Compound Key held | its quests in the log | item 267089; quests 94973, 94974 (Horde), 94980, 94981 (Alliance) |
-  | City of Dalaran (about 28–35) | entrance | Dalaran Sewer Key held | Heart of Disruption in the log | item 277507; quests 92458 (Alliance), 96984 (Horde) |
-  | Gahz'rilla (Zul'Farrak) | summon | Mallet of Zul'Farrak held | — | item 9240 |
-  | Lyn the Ignored (City of Dalaran) | summon | Tome of Dalaran held | — | item 275989 |
-
   Left out for now, each an entry and its name to add later: the Brooch of the Wardens (277136; what it opens in the Barrow Deeps prison is unconfirmed), the Prison Cell Key (cells only), the Executioner's Key (single use), Zul'Gurub's items (not in Forever), and the Azsharan Key and the Krol'dok Ogre Key (what they open is unconfirmed).
-- Progress shows in a Progress tab after Professions, in Mnemosyne's window and in the Guild & Communities window (the same 628 px view as Professions there), with four sub-tabs: Attunements, Endgame entrances, T0.5 Summons and Leveling. Each window remembers its last sub-tab.
-- Each sub-tab is a grid: one row per character, one column per milestone, a search box, and a Whisper button on each row except your own characters'. A row reads "Nickname (Character Name)" when the identity shows, else the character's name, as in the Professions tab, and your own characters are marked. A character with no progress in the sub-tab is hidden unless "Show everyone" is ticked; the Leveling sub-tab lists anyone with a leveling milestone, level-60 characters included.
+- Progress shows in a Progress tab after Professions, in Mnemosyne's window and in the Guild & Communities window (the same 628 px view as Professions there), with five sub-tabs: Attunements, Entrances, Shortcuts, Summons and T0.5, short so the five fit in the 628 px view in every language. Each window remembers its last sub-tab; one saved before the Leveling sub-tab was dropped opens Attunements.
+- Each sub-tab is a grid: one row per character, one column per milestone, a search box, and a Whisper button on each row except your own characters'. A row reads "Nickname (Character Name)" when the identity shows, else the character's name, as in the Professions tab, and your own characters are marked. A character with no progress in the sub-tab is hidden unless "Show everyone" is ticked.
 - Rows sort by nickname, then name. Clicking a column header puts ✓ first, then In progress, then —; clicking again returns to that order. Clicking the Upper Blackrock Spire header sorts by how many gems are lacking, then which; hovering a gem mark lists who lacks it.
 - A ✓ for an item shows the item's icon next to the tick, with the game's item tooltip on hover. In progress shows a short text and the icon of the item it leads to, with the quest's name or the item's tooltip on hover. Upper Blackrock Spire without the Seal shows three gem marks (Spirestone, Smolderthorn, Bloodaxe), lit when held, each with its item tooltip; the Unforged or Forged Seal shows "In progress (seal)" with the three gems lit.
 - A second-hand copy looks as in the Professions tab, with "heard from" its source in the tooltip; one hidden by a dispute or a taken name shows —, with the reason in the tooltip.

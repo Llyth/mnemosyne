@@ -243,9 +243,10 @@ L.HELP_PROFESSIONS = "/mnemosyne professions: открыть вкладку «П
 -- The window's Progress tab.
 L.PROGRESS = "Прогресс"
 L.PROGRESS_ATTUNEMENTS = "Сродство"
-L.PROGRESS_ENTRANCES = "Входы (высокий уровень)"
-L.PROGRESS_SUMMONS = "Призывы T0.5"
-L.PROGRESS_LEVELING = "Развитие персонажа"
+L.PROGRESS_ENTRANCES = "Входы"
+L.PROGRESS_SHORTCUTS = "Срезки"
+L.PROGRESS_DUNGEON_SUMMONS = "Призывы"
+L.PROGRESS_T05_SUMMONS = "T0.5"
 L.PROGRESS_EVERYONE = "Показывать всех"
 L.PROGRESS_NAME = "%s (%s)" -- the nickname, then the character's name: "Tony (Hugh Jass)"
 L.PROGRESS_IN_PROGRESS = "Выполняется"

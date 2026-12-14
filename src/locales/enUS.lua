@@ -205,9 +205,10 @@ ns.L = {
 	-- The window's Progress tab: its sub-tabs, then a row's name, its cells and their tooltips.
 	PROGRESS = "Progress",
 	PROGRESS_ATTUNEMENTS = "Attunements",
-	PROGRESS_ENTRANCES = "Endgame entrances",
-	PROGRESS_SUMMONS = "T0.5 Summons",
-	PROGRESS_LEVELING = "Leveling",
+	PROGRESS_ENTRANCES = "Entrances", -- dungeon entrances: the keys needed to get in
+	PROGRESS_SHORTCUTS = "Shortcuts", -- dungeon shortcuts: the keys that open doors inside
+	PROGRESS_DUNGEON_SUMMONS = "Summons", -- dungeon summons: an extra boss called
+	PROGRESS_T05_SUMMONS = "T0.5", -- the Tier 0.5 bosses summoned
 	PROGRESS_EVERYONE = "Show everyone",
 	PROGRESS_NAME = "%s (%s)", -- the nickname, then the character's name: "Tony (Hugh Jass)"
 	PROGRESS_IN_PROGRESS = "In progress",
