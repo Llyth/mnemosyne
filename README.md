@@ -182,7 +182,7 @@ and only while **Show second-hand** is on.
 
 Its **Progress** tab (the Guild & Communities window has the same tab, under
 Professions) shows who has the attunements, entrance keys and summoning items
-of WoW Forever, in four sub-tabs: Attunements, Endgame entrances, Endgame
+of WoW Forever, in four sub-tabs: Attunements, Endgame entrances, T0.5
 summons and Leveling; each window opens again on the sub-tab you last used.
 Leveling also has Dawn's Gambit (quest 4771), whose item makes Vectus in
 Scholomance an easy kill: a character gets a tick while the quest is in its log
