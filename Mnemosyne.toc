@@ -55,6 +55,7 @@ src\interface\Interface.lua
 src\interface\Chat.lua
 src\interface\Commands.lua
 src\interface\Prompt.lua
+src\interface\Widgets.lua
 src\interface\Panel.lua
 src\interface\Window.lua
 src\interface\Identities.lua

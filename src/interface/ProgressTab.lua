@@ -7,16 +7,15 @@ local _, ns = ...
 local L = ns.L
 local Client = ns.Client
 local Grid = ns.Grid
-local text, button = ns.widgets.text, ns.widgets.button
+local text, button, itemIcon = ns.widgets.text, ns.widgets.button, ns.widgets.itemIcon
 
 local WIDTH = ns.Window.WIDTH
-local ROW = 20 -- as ProfessionsTab's scrolled lists
+local ROW = ns.widgets.ROW
 local WHISPER = 74 -- right of the cells: the Whisper button
 local SCROLL = 28 -- the scroll bar
 local MAX_CELL = 120
 local TOP = 78 -- the rows, under the sub-tabs, the search and the headers
 local HEADER = 26 -- a column header: two lines of its name
-local UNKNOWN_ICON = 134400 -- the question mark
 local CHECK = "Interface\\RaidFrame\\ReadyCheck-Ready"
 local NONE = "-"
 local GREY = 0.5
@@ -32,21 +31,6 @@ local CATEGORY_LABELS = {
 }
 local CATEGORIES = ns.Milestones.CATEGORIES
 
--- An item's icon; the question mark until the game has it: its data is asked
--- for, and the views' cells are drawn again once an item asked for arrives (not
--- for every item the game loads elsewhere), on the Grid they hold: an icon
--- changes no data.
-local awaited, redrawPending = {}, false
-local views = {} -- content -> its refresh, which keeps the Grid
-local function itemIcon(item)
-	local icon = C_Item.GetItemIconByID(item)
-	if not icon and not awaited[item] then
-		awaited[item] = true
-		C_Item.RequestLoadItemDataByID(item)
-	end
-	return icon or UNKNOWN_ICON
-end
-
 -- A milestone's column name: its zone's, its item's, else the locale's
 -- (MILESTONE_*); empty for one named after its item until the game has the
 -- item, whose data is asked for: the views are drawn again once it arrives.
@@ -56,35 +40,10 @@ local function milestoneName(milestone)
 		return zone
 	end
 	if milestone.itemNamed then
-		local item = milestone.items[1]
-		local name = C_Item.GetItemNameByID(item)
-		if not name and not awaited[item] then
-			awaited[item] = true
-			C_Item.RequestLoadItemDataByID(item)
-		end
-		return name or ""
+		return ns.widgets.itemName(milestone.items[1])
 	end
 	return L["MILESTONE_" .. milestone.key:upper()] or milestone.key
 end
-
-local events = CreateFrame("Frame")
-events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-events:SetScript("OnEvent", function(_, _, item)
-	if awaited[item] then
-		awaited[item] = nil
-		if not redrawPending then
-			redrawPending = true
-			C_Timer.After(0.2, function()
-				redrawPending = false
-				for content, refresh in pairs(views) do
-					if content:IsVisible() then
-						refresh()
-					end
-				end
-			end)
-		end
-	end
-end)
 
 -- A character's nickname as it shows ("~" when second-hand) and bare, or nil.
 local function nickname(name)
@@ -317,7 +276,7 @@ local function newView(content, viewWidth, place)
 		cell.text:SetText(shown)
 	end
 
-	local list = ns.ProfessionsTab.scrolledList(
+	local list = ns.widgets.scrolledList(
 		content,
 		0,
 		TOP,
@@ -404,7 +363,8 @@ local function newView(content, viewWidth, place)
 	end
 	content.refresh = rebuild
 	content:SetScript("OnShow", rebuild)
-	views[content] = refresh
+	-- An icon or name arrived: drawn again on the Grid kept, as it changes no data.
+	ns.widgets.onItemData(content, refresh)
 end
 
 local ProgressTab = {}

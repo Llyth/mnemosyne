@@ -13,10 +13,9 @@ local L = ns.L
 local Client = ns.Client
 local Catalog = ns.Catalog
 local commands = ns.commands
-local text = ns.widgets.text
+local text, itemName, scrolledList = ns.widgets.text, ns.widgets.itemName, ns.widgets.scrolledList
 
 local WIDTH = ns.Window.WIDTH
-local ROW = 20
 
 -- One of your professions' name and icon (Client.ownProfessions), or nil.
 local function ownProfession(skillLine)
@@ -65,7 +64,7 @@ local PROFESSION_ICONS = {
 	[129] = "Interface\\Icons\\Spell_Holy_SealOfSacrifice",
 	[356] = "Interface\\Icons\\Trade_Fishing",
 }
-local UNKNOWN_ICON = 134400 -- the question mark
+local UNKNOWN_ICON = ns.widgets.UNKNOWN_ICON
 
 -- A profession's icon: the game's for one of yours, else the table's.
 local function professionIcon(skillLine)
@@ -113,10 +112,6 @@ local function showRecipe(row)
 	GameTooltip:Show()
 end
 
-local function hideTooltip()
-	GameTooltip:Hide()
-end
-
 -- Pins a recipe's tooltip as a clicked chat link does (SetItemRef): the recipe
 -- link's, else its item's.
 local function pinRecipe(recipeID)
@@ -144,19 +139,6 @@ local function reagents(recipeID)
 		end
 	end
 	return found
-end
-
--- An item's name, empty until the game has it: its data is asked for, and the
--- views draw their reagents again once an item asked for arrives
--- (GET_ITEM_INFO_RECEIVED fires for every item the game loads).
-local awaited = {}
-local function itemName(item)
-	local name = C_Item.GetItemNameByID(item)
-	if not name and not awaited[item] then
-		awaited[item] = true
-		C_Item.RequestLoadItemDataByID(item)
-	end
-	return name or ""
 end
 
 -- Fills a row of the reagents list: its icon and name, and how many the recipe
@@ -219,87 +201,6 @@ local function showReagent(row)
 	GameTooltip:SetOwner(row, "ANCHOR_RIGHT")
 	GameTooltip:SetItemByID(row.item)
 	GameTooltip:Show()
-end
-
--- A scrolled list of clickable rows, at x, width wide, under top. Each row has
--- the font strings of columns ({ key, x, width }) and an icon at x 7, empty
--- until set; onClick(row) on a click, onEnter(row) on hover if given. Only the
--- rows that fit are created, and filled again as the list scrolls: peers' data
--- can make a list of thousands, and a frame is never freed. build(row), if
--- given, adds to each row as it is created.
-local function scrolledList(parent, x, top, width, columns, onClick, onEnter, build)
-	local scroll = CreateFrame("ScrollFrame", nil, parent, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", x, -top)
-	scroll:SetPoint("BOTTOMLEFT", x, 0)
-	scroll:SetWidth(width - 28)
-	local list = CreateFrame("Frame", nil, scroll)
-	list:SetSize(width - 28, 1)
-	scroll:SetScrollChild(list)
-	list.empty = text(list, "GameFontDisableSmall", 7, 4, width - 35)
-	list.rows = {}
-	local count, fill = 0, nil -- what show was last given
-
-	local function newRow()
-		local row = CreateFrame("Button", nil, list)
-		row:SetSize(width - 28, ROW)
-		row:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
-		for _, column in ipairs(columns) do
-			row[column[1]] = text(row, "GameFontHighlightSmall", column[2], 4, column[3])
-			row[column[1]]:SetWordWrap(false)
-		end
-		row.icon = row:CreateTexture(nil, "ARTWORK")
-		row.icon:SetSize(16, 16)
-		row.icon:SetPoint("LEFT", 7, 0)
-		row:SetScript("OnClick", onClick)
-		if onEnter then
-			row:SetScript("OnEnter", onEnter)
-			row:SetScript("OnLeave", hideTooltip)
-		end
-		if build then
-			build(row)
-		end
-		return row
-	end
-
-	-- Fills the rows in view at the current scroll (within the list's new
-	-- height, should it have shrunk), placed where the i-th row of the list
-	-- goes, and hides the others.
-	local function draw()
-		local height = scroll:GetHeight()
-		local offset = math.min(scroll:GetVerticalScroll(), math.max(0, list:GetHeight() - height))
-		local first = math.floor(offset / ROW) + 1
-		local last = math.min(count, first + math.ceil(height / ROW))
-		local drawn = 0
-		for i = first, last do
-			drawn = drawn + 1
-			local row = list.rows[drawn] or newRow()
-			list.rows[drawn] = row
-			row:SetPoint("TOPLEFT", 0, -((i - 1) * ROW))
-			row:UnlockHighlight()
-			row:SetAlpha(1)
-			fill(row, i)
-			row:Show()
-			-- The row under the mouse now shows another line: its tooltip follows.
-			if onEnter and GameTooltip:IsOwned(row) then
-				onEnter(row)
-			end
-		end
-		for i = drawn + 1, #list.rows do
-			list.rows[i]:Hide()
-		end
-	end
-	scroll:HookScript("OnVerticalScroll", draw)
-	scroll:HookScript("OnSizeChanged", draw)
-
-	-- Shows count rows, filling each with fill(row, i) as it comes into view;
-	-- empty when none.
-	function list:show(newCount, newFill, empty)
-		count, fill = newCount, newFill
-		self.empty:SetText(count == 0 and empty or "")
-		self:SetHeight(count * ROW + 20)
-		draw()
-	end
-	return list
 end
 
 -- Fills a row of the characters list from a Catalog row.
@@ -587,27 +488,16 @@ local function newView(content, viewWidth)
 		end
 		cost:SetText(line)
 	end
-	-- Your bags change, or an item's name arrives: the reagents shown follow.
+	-- Your bags change, or an item's name arrives: the reagents shown follow,
+	-- once for a burst of events.
+	local redrawSoon = ns.widgets.onItemData(page, function()
+		if recipe then
+			drawReagents()
+		end
+	end)
 	local events = CreateFrame("Frame", nil, page)
 	events:RegisterEvent("BAG_UPDATE_DELAYED")
-	events:RegisterEvent("GET_ITEM_INFO_RECEIVED")
-	-- A burst of events (one per item arriving) draws them once, 0.2 seconds on,
-	-- as ProgressTab does.
-	local redrawPending = false
-	events:SetScript("OnEvent", function(_, event, item)
-		-- Kept once asked for: both views (this window's, the Guild & Communities
-		-- window's) wait for the same items.
-		if event == "GET_ITEM_INFO_RECEIVED" and not awaited[item] or redrawPending then
-			return
-		end
-		redrawPending = true
-		C_Timer.After(0.2, function()
-			redrawPending = false
-			if recipe and page:IsVisible() then
-				drawReagents()
-			end
-		end)
-	end)
+	events:SetScript("OnEvent", redrawSoon)
 
 	function refresh()
 		if not Client.playerName() then
@@ -700,7 +590,6 @@ end
 local ProfessionsTab = {}
 ns.ProfessionsTab = ProfessionsTab
 ProfessionsTab.newView = newView
-ProfessionsTab.scrolledList = scrolledList
 
 newView(ns.Window.addTab("professions", L.PROFESSIONS), WIDTH)
 
