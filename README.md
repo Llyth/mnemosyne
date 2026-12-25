@@ -13,7 +13,7 @@ back: when you hover a character or read its chat line, you see who plays it.
 It also shows the professions and recipes of your guildmates and friends, which
 WoW Forever's own guild professions view no longer does.
 
-> **Status: 1.10.0.** Mnemosyne does everything version 1 set out to do:
+> **Status: 1.11.0.** Mnemosyne does everything version 1 set out to do:
 > registering, recognition on tooltips and in chat, sharing first-hand and
 > second-hand, and every language WoW Forever has. Later releases added:
 >
@@ -27,13 +27,11 @@ WoW Forever's own guild professions view no longer does.
 >   Progress's Leveling sub-tab;
 > - 1.10.0: a recipe's reagents with what they cost and how many your bags and
 >   bank hold, favorite recipes, a pinned recipe tooltip, a **Settings** tab, and
->   the settings grouped in two columns.
->
-> Not released yet, on `main` only: Progress in five sub-tabs (Attunements,
-> Entrances, Shortcuts, Summons, T0.5) in place of the Leveling sub-tab, Barrow
-> Deeps with its five Corrupted Shards, and the game's own names for City of
-> Dalaran, Krol'dok Stronghold and The Barrow Deeps. The Progress section below
-> already describes them.
+>   the settings grouped in two columns;
+> - 1.11.0: Progress in five sub-tabs (Attunements, Entrances, Shortcuts,
+>   Summons, T0.5) in place of Leveling, Barrow Deeps with its five Corrupted
+>   Shards, the game's own names for City of Dalaran, Krol'dok Stronghold and
+>   The Barrow Deeps, and lighter syncs.
 >
 > Nameplates and unit frames come later; the plan is in
 > [docs/decisions/](docs/decisions/) and the words in [CONTEXT.md](CONTEXT.md).
