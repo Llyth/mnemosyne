@@ -22,7 +22,7 @@ repos:
 
   # Downloads the StyLua release binary: no Rust toolchain needed.
   - repo: https://github.com/JohnnyMorganz/StyLua
-    rev: v2.6.0
+    rev: v2.7.0
     hooks:
       - id: stylua-github
 
